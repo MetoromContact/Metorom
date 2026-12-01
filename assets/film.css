@@ -1,0 +1,32 @@
+/* Ground Sound I — scroll-driven film (product page). The picture fills the window and its
+   edge colour carries into the page, so the render reads as part of the page, not a box. */
+.mf{position:relative;background:var(--mf-bot,#f2f2f2);font-family:Manrope,"Helvetica Neue",Arial,sans-serif;color:#101d8f}
+.mf__stage{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--mf-top,#f2f2f2)}
+.mf__canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mf__copy{position:absolute;inset:0;pointer-events:none}
+.mf__part{position:absolute;bottom:clamp(48px,11vh,120px);width:min(380px,30vw);opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.mf__part.is-on{opacity:1;transform:none;transition-delay:.05s}
+.mf__part--l{left:clamp(24px,5vw,80px)}
+.mf__part--r{right:clamp(24px,5vw,80px)}
+.mf__over{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.mf__title{margin:0;font-size:clamp(1.7rem,2.9vw,3rem);line-height:1.04;font-weight:600;letter-spacing:-.028em;text-transform:uppercase;white-space:pre-line}
+.mf__body{margin:16px 0 0;font-size:clamp(.95rem,1.05vw,1.15rem);line-height:1.55;max-width:30em}
+.mf__part--detail .mf__title,.mf__part--detail .mf__body,.mf__part--intro .mf__title,.mf__part--intro .mf__body{text-shadow:0 0 18px var(--mf-top,#f2f2f2),0 0 36px var(--mf-top,#f2f2f2)}
+.mf__part--intro{width:min(340px,22vw)}
+.mf__part--intro .mf__title{font-size:clamp(1.9rem,3.2vw,3.4rem);line-height:1.02}
+.mf__part--scene{top:clamp(104px,16vh,170px);bottom:auto;left:clamp(24px,5vw,80px);width:auto;max-width:80vw}
+.mf__part--scene .mf__title{font-size:clamp(2.1rem,4.2vw,4.5rem);line-height:1.02}
+.mf.is-dark{color:#fff}
+.mf.is-dark .mf__title,.mf.is-dark .mf__body{text-shadow:0 0 16px var(--mf-top),0 0 34px var(--mf-top)}
+.mf__fade{position:absolute;inset:0;background:var(--mf-end,#fff);opacity:0;pointer-events:none}
+.mf__progress{position:absolute;left:clamp(24px,5vw,80px);right:clamp(24px,5vw,80px);bottom:22px;height:1px;background:currentColor;opacity:.16}
+.mf__progress span{position:absolute;inset:0;background:currentColor;transform-origin:0 50%;transform:scaleX(0)}
+.mf.is-dark .mf__fade{position:absolute;inset:0;background:var(--mf-end,#fff);opacity:0;pointer-events:none}
+.mf__progress{opacity:.3}
+/* Phones and tall windows: the picture sits in the upper half, the words below it. */
+.mf.is-portrait .mf__part{left:22px;right:22px;width:auto;bottom:clamp(56px,10svh,96px)}
+.mf.is-portrait .mf__part--intro,.mf.is-portrait .mf__part--scene{top:auto}
+.mf.is-portrait .mf__title{font-size:clamp(1.6rem,7.4vw,2.6rem)}
+.mf.is-portrait .mf__part--intro .mf__title,.mf.is-portrait .mf__part--scene .mf__title{font-size:clamp(1.9rem,8.2vw,3.2rem)}
+.mf.is-portrait .mf__part--detail .mf__title,.mf.is-portrait .mf__part--detail .mf__body,.mf.is-portrait .mf__part--intro .mf__title,.mf.is-portrait .mf__part--intro .mf__body{text-shadow:none}
+@media (prefers-reduced-motion:reduce){.mf__part{transition:opacity .2s linear;transform:none}}
