@@ -29,7 +29,13 @@
     "harmonyTitle": "The harmony of\nplay and replay.",
     "harmonyNote": "Natural Resonance\nWe build what belongs to the World",
     "meetText": "MEET GROUND SOUND I",
-    "productLink": "Meet Ground Sound I"
+    "productLink": "Meet Ground Sound I",
+    "natureTitle": "Building around\nnature.",
+    "natureNote": "Nature moves and grows into something beautiful. We borrow its forms, materials, and rhythms, so what you bring home settles quietly into your space and becomes more yours with every year.",
+    "traditionTitle": "Building with\ntradition and culture.",
+    "traditionNote": "Japan is a place where culture and tradition bloom. We work with traditional craftsmanship and borrow ideas from the culture around it, so you can live with the care of generations, shaped for the way you live today.",
+    "qualityTitle": "Building with\nquality.",
+    "qualityNote": "No small detail is left unturned. Everything is equally important. Every part is considered, measured, and refined, so what reaches you sounds right on the first day and keeps sounding right for years."
   },
   "ja": {
     "brandName": "METOROM",
@@ -59,6 +65,12 @@
     "harmonyTitle": "遊ぶ・繋がる",
     "harmonyNote": "人を雑音から切り離すのではなく\n人と音と空間を自然に共鳴させる。",
     "meetText": "MEET GROUND SOUND I",
-    "productLink": "Ground Sound Iを見る"
+    "productLink": "Ground Sound Iを見る",
+    "natureTitle": "自然とともに、\nつくる。",
+    "natureNote": "自然は動き、育ち、美しいかたちになっていく。そのかたちや素材、リズムに学ぶことで、あなたの空間に静かになじみ、年月とともに愛着が深まるものを届けます。",
+    "traditionTitle": "伝統と文化と、\nともにつくる。",
+    "traditionNote": "日本は、文化と伝統が花ひらく場所。伝統の技を生かし、文化から発想を借りることで、何世代にもわたって受け継がれてきた心づかいを、いまの暮らしに合うかたちでお届けします。",
+    "qualityTitle": "品質とともに、\nつくる。",
+    "qualityNote": "どんなに小さなところも見逃さない。すべてが等しく大切だから。一つひとつの部品を考え、確かめ、磨きあげることで、届いたその日から何年先まで、正しく響きつづけるものを。"
   }
 }
