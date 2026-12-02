@@ -12,7 +12,7 @@
   // three sizes of the same frames: full HD for large/retina screens, 1280 for laptops, 640 for phones
   const SET = (() => {
     const w = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
-    return window.innerWidth / window.innerHeight < 1.2 ? (w > 1100 ? "d" : "m") : w > 1500 ? "x" : w > 800 ? "d" : "m";
+    return window.innerWidth / window.innerHeight < 1.2 ? (w > 520 ? "d" : "m") : w > 1500 ? "x" : w > 800 ? "d" : "m";
   })();
   const SRC = (i) => `/assets/film/${SET}/f${String(i + 1).padStart(4, "0")}.webp`;
 
@@ -56,6 +56,8 @@
   // words are on screen (top-left corner, as a share of the frame). Found from the render itself.
   const PLACE = [[0.037, 0.444], [0.731, 0.444], [0.731, 0.456], [0.506, 0.6], [0.731, 0.444], [0.625, 0.6], [0.037, 0.2], [0.731, 0.456], [0.037, 0.456]];
   const TAIL = 0.5; // extra screens after the last part before the page moves on
+  const STRETCH = 1.35; // more scroll for each part, so the film unfolds more slowly
+  for (const p of PARTS) p.w *= STRETCH;
   const TOTAL = PARTS.reduce((a, p) => a + p.w, 0);
   let acc = 0;
   for (const p of PARTS) { p.s0 = acc; acc += p.w; p.s1 = acc; }
@@ -169,7 +171,7 @@
   // ---------- drawing ----------
   // The picture blends between the two frames either side of the exact film position,
   // so even a slow scroll moves continuously instead of stepping frame to frame.
-  let box = null, W = 0, H = 0, DPR = 1, shown = -1, drawnKey = "", need = true, cur = 0, target = 0, last = 0, lastDark = null;
+  let panBusy = false, panX = null, box = null, W = 0, H = 0, DPR = 1, shown = -1, drawnKey = "", need = true, cur = 0, target = 0, last = 0, lastDark = null;
   function resize() {
     const r = stage.getBoundingClientRect();
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -185,7 +187,7 @@
     const na = nearest(a);
     if (na < 0) return;
     if (na !== a || !ready[b] || b === a) { a = na; b = -1; mix = 0; }
-    const key = `${a}:${b}:${Math.round(mix * 24)}:${W}:${H}`;
+    const key = `${a}:${b}:${Math.round(mix * 24)}:${W}:${H}:${panX == null ? 0 : Math.round(panX * 2000)}`;
     if (key === drawnKey && !need) return;
     drawnKey = key; need = false;
     const im = imgs[a];
@@ -194,9 +196,16 @@
     let dw, dh;
     const cover = W / H > 1.2 && Math.abs(W / H - ar) / ar < 0.3;
     if (cover) { dw = Math.max(W, H * ar); dh = dw / ar; }
-    else { dw = Math.min(W, H * ar); dh = dw / ar; }
-    const dx = (W - dw) / 2;
-    const dy = cover ? (H - dh) / 2 : Math.max(0, H * 0.42 - dh / 2);
+    else { dh = Math.max(Math.min(W, H * ar) / ar, H * 0.62); dw = dh * ar; }
+    let dx = (W - dw) / 2;
+    if (!cover && dw > W) {
+      // on phones the picture is larger than the screen; it pans to keep the part in view
+      const want = t < 39.2 ? trackAt(t)[0] : 0.5;
+      panX = panX == null ? want : panX + (want - panX) * 0.12;
+      panBusy = Math.abs(want - panX) > 0.0008;
+      dx = Math.max(W - dw, Math.min(0, W / 2 - panX * dw));
+    }
+    const dy = cover ? (H - dh) / 2 : Math.max(0, H * 0.4 - dh / 2);
     box = { dx, dy, dw, dh };
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalAlpha = 1;
@@ -208,7 +217,7 @@
     if (b >= 0 && mix > 0.04) { ctx.globalAlpha = mix; ctx.drawImage(src(b), dx, dy, dw, dh); ctx.globalAlpha = 1; }
     if (!cover) {
       // feather the picture into the page so there is no visible frame
-      const fz = Math.min(28, dh * 0.08);
+      const fz = dh * 0.22;
       let g = ctx.createLinearGradient(0, dy, 0, dy + fz);
       g.addColorStop(0, `rgb(${top})`); g.addColorStop(1, `rgba(${top},0)`);
       ctx.fillStyle = g; ctx.fillRect(0, dy - 1, W, fz + 1);
@@ -306,7 +315,7 @@
     if (inflight < 6) pump();
     draw(cur);
     updateCopy(dt);
-    if (cur !== target || need || settling()) raf = requestAnimationFrame(tick);
+    if (cur !== target || need || panBusy || settling()) raf = requestAnimationFrame(tick);
     else last = 0;
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
@@ -335,10 +344,10 @@
     const go = dir > 0 ? (f > 0.12 ? b : a) : f < 0.88 ? a : b;
     const y = sectionTop() + stops[go] * unit();
     const y0 = window.scrollY, dist = y - y0, t0 = performance.now();
-    const dur = Math.min(1100, Math.max(380, 300 + Math.abs(dist) * 0.55));
+    const dur = Math.min(2000, Math.max(800, 600 + Math.abs(dist) * 0.9));
     const step = (now) => {
       const k = Math.min(1, (now - t0) / dur);
-      const e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+      const e = 0.5 - 0.5 * Math.cos(Math.PI * k);
       window.scrollTo({ top: y0 + dist * e, behavior: "instant" });
       lastY = window.scrollY;
       glide = k < 1 ? requestAnimationFrame(step) : 0;
@@ -353,11 +362,11 @@
     if (Math.abs(y - lastY) > 0.5) dir = y > lastY ? 1 : -1;
     lastY = y;
     clearTimeout(idle);
-    idle = setTimeout(settle, 180);
+    idle = setTimeout(settle, 260);
   }, { passive: true });
   for (const ev of ["wheel", "keydown", "mousedown"]) window.addEventListener(ev, stopGlide, { passive: true });
   window.addEventListener("touchstart", () => { touching = true; stopGlide(); }, { passive: true });
-  const release = () => { touching = false; clearTimeout(idle); idle = setTimeout(settle, 220); };
+  const release = () => { touching = false; clearTimeout(idle); idle = setTimeout(settle, 300); };
   window.addEventListener("touchend", release, { passive: true });
   window.addEventListener("touchcancel", release, { passive: true });
   window.addEventListener("resize", () => { resize(); onScroll(); });
