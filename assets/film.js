@@ -7,8 +7,8 @@
   const root = document.getElementById("metorom-film");
   if (!root) return;
 
-  const FRAMES = 750; // 15 fps from the 50 s render
-  const FPS = 15;
+  const FRAMES = 1200; // every frame of the 50 s render
+  const FPS = 24;
   // three sizes of the same frames: full HD for large/retina screens, 1280 for laptops, 640 for phones
   const SET = (() => {
     const w = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
@@ -91,24 +91,46 @@
   fillCopy();
   new MutationObserver(fillCopy).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
-  // ---------- frames: coarse first, then fill in ----------
+  // ---------- frames ----------
+  // Every frame is fetched in rough passes (every 64th, 32nd … all), but frames near where the
+  // reader is always jump the queue. Each frame is decoded before it is used, and the frames just
+  // around the current position are kept as ready-to-draw bitmaps so scrolling never waits on a decode.
   const imgs = new Array(FRAMES).fill(null);
   const ready = new Uint8Array(FRAMES);
+  const asked = new Uint8Array(FRAMES);
+  // colour along the top and bottom edge of every frame (pre-computed), used to blend the page into the picture
+  const EDGES="f4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3f0e0dedaf5f4f0e0dedaf5f4f0e0dedaf6f4f0e0dedaf6f4f0e0dedaf6f4f0e0dedaf6f4f0e0dedaf6f4f0e0dedaf6f4f0dfded9f6f4f0dfded9f6f4f1dfded9f6f5f1dfded9f7f5f1dfded9f7f5f1dfddd9f7f5f1dfddd9f7f5f1dfddd9f7f6f2dfddd9f8f6f2dfddd9f8f6f2dfddd9f8f6f2dfddd9f8f6f2dfddd8f9f7f3dfddd8f9f7f3dfddd8f9f7f3dfddd8f9f7f3dfddd8f9f7f3dfdcd8f9f8f4dfdcd8f9f8f4dedcd7faf8f4dedcd7faf8f4dedcd7faf8f4dedcd7faf8f4dedcd7faf8f4dedbd6faf9f5dedbd6faf9f5dedbd6faf9f5dedbd6faf9f5dddbd5faf9f5dddad5faf9f5dddad5faf9f5dddad5faf9f5dddad5faf9f5dddad5faf9f5dddad5faf8f4dddad5faf8f4dcdad5f9f8f4dddad5f9f7f4dcdad5f9f7f3dcdad5f9f7f3dcdad5f8f7f3dcdad5f8f6f2dcdad5f7f6f2dddad6f7f5f1dddad6f6f5f1dddad6f6f4f0dddad6f5f4f0dcdad5f5f3efdcdad5f4f2eedcdad5f4f2eedcdad5f3f1eddcdad5f2f1eddcdad5f2f0ecdcdad5f1efebdcdad5f0eeeadddad5efede9dddad5edece8dddad5ebeae6dddad5e9e8e4dddad5e7e5e2dddbd5e4e3dfdddbd6e1e0dcdddbd6dedddadddbd6dcdad7dddbd6d9d7d4dddbd6d6d5d2dddbd6d3d2cfdddbd6d1cfccdcdbd6cecdcadcdad6cbcac8dcdad6c9c7c5dcdad6c6c5c3dbdad6c4c2c0dbd9d5c1c0bedad8d4c0bfbdd9d7d3bfbebcd7d6d2bebdbbd6d4d0bdbcbbd4d2cfbdbdbbd2d1cdbdbcbbd1cfccbdbcbacfcecbbdbcbacfcdcabdbcbacecdc9bdbcbaceccc9bdbbbaceccc9bdbcbaceccc9bdbcbaceccc9bdbcbacfcdc9bdbcbacfcdc9bdbcbacfcdc9bdbcbacfcdc9bdbcbacfcdc9bdbcbacfcdc9bdbcbacfcdc9bdbcbacfcdc9bdbcbacfcdc9bdbcbacfcdc9bdbcbacfcdc9bdbcbacfcdc9bdbcbad0cdc8bdbcbacfcdc8bdbcbad0cdc9bdbcbad0cdc9bdbcbad0cdc9bdbcbad0cdc9bdbcbad0cdc9bdbcbad0cdc9bdbcbad0cdc9bdbcbbd0cdc9bebcbbcfcdc9bebcbbcfcdc9bebcbbcfcdc9bebcbbcfcdc9bebcbbcfcdc9bebcbbceccc8bebdbbcecbc7bebdbccecbc7bfbdbccdcbc7bfbebdcdcac6c0bfbdcccac6c2c0bfccc9c5c3c2c0ccc9c5c5c4c2ccc9c5c7c6c4ccc9c5c9c8c6cdcac6cbcac8cdcbc7cecccacfccc8d0ceccd0cec9d2d0ced2cfcbd4d3d0d3d1ccd6d4d2d5d2ced8d7d4d6d4cfdad9d6d8d5d1dcdbd7d9d7d2deddd9dad8d3e0dfdbdbd9d4e2e0dddcdad5e4e2dfdddbd6e5e4e0dddbd7e7e5e2dedcd7e8e7e3dedcd8eae8e4dfddd8ebe9e5dfddd8eceae6dfddd8edebe7dfddd9eeece8dfddd9eeede9dfddd9efede9dfddd9f0eeeadfddd9f0eeeadfded9f0efebdfddd9f1efebdfded9f1efebdfded9f1f0ecdfded9f1f0ecdfdedaf2f0ece0dedaf2f1ede0dedaf2f1ede0dedaf2f1ede0dedaf2f1ede0dedaf2f1ede0dedaf3f1ede0dedaf3f1ede0dedaf3f1ede0dedaf3f1ede0dedaf3f1eee0dedaf3f1eee0dedaf3f2eee0dedaf3f2eee0dedaf3f2eee0dedaf4f2eee0dedaf4f2eee0dedaf4f2eee0dedaf4f2eee0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf4f3efe0dedaf5f3efe0dedaf5f3efe0dedaf5f3efe0dfdaf5f3efe0dfdbf5f3efe1dfdbf5f3efe1dfdbf5f3efe1dfdbf5f3efe1dfdbf5f3efe1dfdbf5f3efe1e0dcf5f3efe1e0dcf5f3efe2e0dcf5f3f0e2e0dcf5f4f0e2e0dcf5f4f0e2e0dcf5f4f0e2e1ddf6f4f0e2e1ddf6f4f0e3e1ddf6f4f1e3e1ddf6f4f1e3e2def6f5f1e3e2def6f5f1e3e2def7f5f1e4e2def7f5f1e4e2def7f5f1e4e3dff7f6f2e4e3dff7f6f2e5e3dff8f6f2e5e3dff8f6f2e5e3dff8f6f2e5e4e0f8f6f2e5e4e0f8f6f3e6e4e0f8f7f3e6e4e0f9f7f3e6e4e0f9f7f3e6e5e0f9f7f3e6e5e1f9f8f4e6e5e1f9f8f4e6e5e1f9f8f4e7e5e1f9f8f4e7e5e1f9f8f4e7e5e1faf8f4e7e5e1faf8f4e7e5e1faf8f4e7e5e1faf8f4e7e5e1faf8f4e7e6e2faf8f4e7e6e2faf8f4e7e6e2faf8f4e7e6e2faf8f4e7e6e2faf8f4e7e6e2faf9f5e7e6e2faf9f5e7e6e2faf9f5e7e6e2fbf9f5e8e6e2fbf9f5e8e6e2fbf9f5e8e6e2fbf9f5e8e6e2fbf9f5e8e6e2fbf9f5e8e6e2fbf9f5e8e6e2fbf9f5e8e6e2fbf9f5e8e6e2fbf9f5e8e6e2fbf9f5e8e6e2fbf9f5e8e6e2fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3fbf9f5e8e7e3faf9f5e8e7e3faf9f5e8e7e3faf8f4e8e7e3faf8f4e8e7e3faf8f4e8e7e3f9f7f3e8e7e3f9f7f3e8e7e3f9f7f3e8e7e3f9f7f3e8e7e3f8f6f2e8e7e3f8f6f2e8e7e3f7f6f2e8e7e3f7f5f1e8e7e3f6f5f1e8e7e3f6f4f0e8e7e3f6f4f0e8e7e3f5f3f0e8e7e3f4f3efe9e7e3f4f2efe9e7e3f4f2eee9e7e3f3f2eee8e7e3f3f1ede8e7e3f3f1ede8e7e3f2f0ece8e7e3f2f0ece8e7e3f2f0ece8e6e2f1efebe7e6e2f0efebe7e5e1f0eeeae5e4e0f0eeeae4e2deefeeeae1dfdbefede9dcdad6eeede9d4d3cfeeede9cac8c5eeece8bebdbaeeece8b3b2afeeece8abaaa7edebe8a5a4a1edebe7a1a09dedebe79f9e9bedebe79e9d9aedebe79e9c9aedebe79e9d9aedebe79f9d9bedebe7a09f9cedebe7a2a09eecebe7a4a29fecebe7a6a4a2ecebe7a8a7a4ecebe7aba9a6ecebe7adaca9ecebe7b0aeacecebe7b3b1afecebe7b6b5b2ecebe7b9b8b5ecebe7bcbbb8eceae6c0bebbeceae6c3c2beeceae6c6c5c1eceae6c9c7c3eceae6cbc9c5eceae6cccbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cccbc7eceae6cccbc7edebe7cccbc7edebe7cccbc7edebe7cccac6edebe7cccac6edebe7cbcac6edebe7cbcac6edebe7cbc9c5edebe7cac9c5edebe7c9c8c4edebe7c8c6c2eeece8c6c5c1eeece8c4c3bfeeece8c3c2beeeede9c2c1bdefede9c1c0bdefede9c1c0bcf0eeeac2c1bdf0eeeac4c2bff0eeeac5c4c0f0eeeac7c6c2f0efebc9c7c3f0efebcac9c5f0efebcbcac6f1efebcdcbc7f1f0ecceccc8f1f0eccecdc9f1f0eccfcecaf1efeccfcecaf1efecd0cfcbf1f0ecd0cfcbf1f0ecd1cfcbf1f0ecd1d0ccf0efecd1d0ccf0efecd1d0ccf0efebd1cfcbf0efebd0cfcbf0efebcfcecae8e7e3cecdc9d9d9d4cdccc8cacac6cccbc7bbbdb8cac8c4c3c4bfc7c6c2cecdc9c5c3bfd4d2cfc3c1bececdc9c2c0bcc6c4c0c1c0bcbebdb9c0bebab6b5b1bebdb9b4b3afbebcb8b7b5b2bebcb8bab9b4bebdb9bab8b4bebdb9b9b8b4bebdb9b9b7b3bfbdb9b8b7b3bfbdb9b8b6b2bfbebab8b6b2c0bebab8b6b2c0bfbbb7b6b2c1bfbbb7b6b2c1bfbbb7b5b1c1bfbbb7b5b1c1c0bcb7b5b1c1c0bcb7b6b1c1c0bcb7b5b1c1c0bcb7b5b1c1c0bcb7b5b1c1c0bcb7b5b1c1c0bcb7b6b2c2c0bcb7b5b1c2c0bcb7b6b2c1c0bcb8b6b2c1c0bcb8b6b2c1bfbbb8b7b3c1bfbbb9b7b3c1bfbbb9b8b4c0bfbbbab8b4c0bebabbbab6c0bebabcbab6c0bebabcbbb7bfbebabdbcb8bfbebabebdb9bfbebac0bebbbfbebac3c1bdc0bebac8c6c2c0bfbbcdcbc7c1c0bcd2d1cdc2c0bdd9d7d3c2c0bcdfddd9c2c0bde2e1ddc4c3bfe4e2dec6c5c1e5e3dfc9c7c3e7e5e1cbcac6eae8e4ceccc9eceae6d1cfcbeeece8d3d2ceeeece8d5d3cfeeece8d6d4d0eeece8d7d6d2eeece8d8d7d3eeece8dad8d4efede9dbdad6efede9dcdbd7efede9dddcd8efede9deddd9efede9deddd9efede9deddd9efede9deddd9efede9dddcd8efede9dcdbd7efede9dbdad6efede9d9d8d4eeece8d7d6d2eeece8d5d3d0eeece8d2d1cdeeece8cfcecaeeece8cccbc7eeece8cac8c5eeece8c8c7c3edebe7c7c6c2edebe7c6c5c2edebe7c7c5c2edebe7c7c6c2edebe7c8c6c3edebe7c9c7c3edebe7c9c8c4edebe7cac9c5ecebe7cbc9c5ecebe7cbcac6ecebe6cccac6eceae6cccac6eceae6cccac6eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cdcbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cccbc7eceae6cdcbc7eceae6cdcbc7eceae6cccbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc7eceae6cdcbc8eceae6cdcbc8eceae6cdccc8eceae6cdccc8eceae6ceccc8eceae6ceccc9eceae6cecdc9eceae6cfcdcaeceae6d0cecaeceae6d0cfcbeceae6d1d0cceceae6d2d0cdebeae6d3d1ceebeae6d4d2ceebe9e5d4d3cfebe9e5d4d3cfebe9e5d5d3d0eae9e5d5d4d0eae9e5d5d4d0eae9e5d5d4d0eae8e5d6d4d0e9e8e4d6d4d1e9e8e4d6d5d1e8e7e3d6d5d1e8e7e3d6d5d1e8e6e2d6d5d1e7e6e2d6d4d1e7e5e1d5d4d0e7e5e1d5d3d0e6e5e1d4d3cfe6e4e0d3d2cee6e4e0d2d1cde5e4e0d1cfcce5e3e0cfcecae4e3dfceccc9e4e3dfcccbc7e4e2decbcac6e3e2decac9c5e2e1ddc9c8c4e1dfdbc7c6c2dfdddac5c3bfdcdbd7c2c0bcd9d7d4bfbdb9d4d3d0bdbbb7cfcdcabbbab5c8c7c5b9b8b4c3c1c0b7b6b2bdbbb9b6b5b1b8b6b4b5b4b0b3b2b0b4b3afafaeacb3b2aeacaba9b3b1adabaaa8b2b1adabaaa8b2b0acabaaa8b2b0acadaba9b1b0acaeadabb1b0acb0aeacb1b0abb2b0aeb1b0abb4b2b0b1b0acb6b4b2b1afabb7b6b4b1b0abb9b7b5b1b0acbab9b7b1b0acbbbab8b1b0acbcbbb8b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbcbbb9b1b0acbdbbbab2b0acbdbcb9b2b0acbdbbbab2b1adbdbcbab2b1adbdbcbab3b1adbdbcbab3b2aebdbcbab4b2aebdbcbab4b3afbdbcbab5b3afbdbcbab6b4b0bdbcbab7b5b1bdbcbab8b6b2bdbcbab9b8b4bdbcbabab9b5bdbbbabcbbb7bdbbbabebcb8bdbcbabfbdb9bdbcbac0bfbbbdbcbac2c1bdbdbcbac4c2bebdbcbac4c3bfbdbcbac4c3bfbdbcbac4c3bfbdbcbac5c3c0bdbcbac6c4c1bdbcbbc8c6c3bebcbacac9c5bebcbacccbc8bebcbbcecdcabdbcbbd0cfccbebcbbd1d0cdbebcbbd3d2cfbebcbbd4d3d0bdbcbbd5d4d1bebcbbd6d5d2bebcbbd7d6d3bebcbbd8d6d3bebcbbd8d7d4bebcbbd8d7d4bebcbbd8d7d4bebcbbd9d7d4bebcbbd9d7d4bebcbbd8d7d4bebcbbd9d7d4bdbcbad8d7d4bdbbbad8d7d3bcbbb9d8d6d3bcbab8d8d6d3bbb9b8d7d6d3bab9b7d7d5d2b9b8b6d6d5d2b9b7b5d6d5d2b8b6b4d6d4d1b8b6b4d6d4d1b7b5b3d6d4d1b7b5b3d6d4d1b6b4b2d5d4d1b6b4b2d5d4d1b5b4b2d5d4d1b5b4b1d5d4d1b5b3b1d5d4d1b5b3b1d5d4d1b5b3b1d5d4d1b5b3b1d5d4d1b5b3b1d5d4d1b5b3b1d5d4d1b5b3b1d5d4d1b5b3b1d6d4d1b5b3b0d6d4d1b5b3b1d6d4d1b5b3b1d6d4d1b5b3b1d6d4d1b5b3b1d6d4d1b5b3b1d6d4d1b5b3b1d6d4d1b5b3b1d6d4d1b5b3b1d6d4d1b5b3b1d6d4d1b5b3b1d6d4d1b5b3b1d6d4d1b5b3b1d6d4d1b5b3b1d6d5d2b5b3b1d6d5d2b5b3b1d7d5d2b5b3b1d7d6d3b5b3b1d8d6d3b5b3b1d8d7d4b5b3b1d9d7d4b5b3b1d9d8d5b5b3b1dad8d5b5b4b1dbd9d6b5b4b1dcdad7b6b4b2dcdbd8b6b4b2dddcd8b6b4b2dedcd9b6b4b2dfdddab6b5b2e0dedab7b5b3e0dfdbb7b6b3e2e0dcb8b6b4e3e1ddb8b7b5e4e2dfb9b7b5e5e3e0b9b8b6e6e4e1bab8b6e7e5e2bbb9b7e9e7e3bbbab8eae8e4bcbab9eceae6bcbbb9edebe7bdbbbaedebe7bdbbbaedebe7bdbcbaedebe7bebcbbeceae6c0bfbdeceae6c5c3c1eceae6c9c8c5eceae6ceccc9eceae6d1cfccebeae6d5d3d0ebeae6d9d8d4ebeae6dddcd8ebe9e5e0dedaebe9e5e1dfdbebe9e5e1e0dceae9e5e2e0dceae9e5e2e0dceae9e5e2e1ddeae9e5e2e1ddeae9e5e3e1ddeae9e5e3e1ddeae9e5e3e1ddeae9e5e3e1ddeae9e5e3e2deeae9e5e4e2deeae9e5e3e2deeae9e5e3e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e2deeae9e5e4e3dfeae9e5e5e3dfeae9e5e5e4e0eae9e5e6e4e0eae9e5e7e6e1eae9e5e8e7e3eae9e5e9e8e4eae9e5ebe9e5eae9e5edece8eae9e5efeeeaeae9e5efeeeaeae9e5efeeeaeae9e5efede9eae9e5eeede9eae9e5ecebe7eae9e5e8e7e3ebe9e5e2e1ddebe9e5dcdad7ebeae6d5d4d1eceae6cfcdcbecebe7c8c7c5edebe7c3c1bfedebe7bfbdbcedebe7bdbcbaedebe7bdbcbaedebe7bdbbb9edebe7bcbbb9edebe7bcbbb9edebe7bcbbb9edebe7bcbbb9edebe7bcbbb9edebe7bdbbbaedebe7bdbbbaedebe7bdbcbaedebe7bebdbbedebe7c3c1bfeceae6c9c8c5eceae6d0cfccebeae6d7d5d2ebe9e5dddcd8eae9e5e3e2deeae9e5e9e7e4eae9e5edebe7e9e8e4f0eeeae8e7e3f1f0ece8e6e2f3f1ede7e6e2f3f2eee7e5e1f5f3efe6e5e1f5f4f0e6e4e0f6f4f0e5e4e0f6f4f1e5e3dff7f5f1e4e3dff7f5f2e4e2def7f6f2e4e2def8f6f2e3e2def8f6f2e3e2ddf8f6f2e3e1ddf8f7f3e3e1ddf9f7f3e3e1ddf9f7f3e2e1ddf9f7f3e2e1dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e2e0dcf9f7f3e1e0dbf9f7f3e1e0dbf9f7f3e1dfdbf9f7f3e1dfdbf9f7f3e0dfdaf9f7f3e0dedaf9f7f3e0ded9f9f7f3dfddd9f9f7f3dfdcd8f9f7f3dedcd7f9f7f3dddbd6f9f7f3dcdad5f8f7f3dbd8d3f8f7f3d9d7d1f8f7f3d7d4cff6f5f1d4d1cbecebe7d1cdc7dad9d5cdc9c2c1c1bdc7c3bba1a29ebfbab27a7b78b4aea6636461a7a198545553979188484a47868077404340736f664a4d4a605d5666676451504a8c8c8a43443e93949038393572767137383542494736373820272834353821282e34343a22273333333d1f22353131401c1d382e2d41191a3b2a2a4318173f27264617164324224817154822204c16144c201e4f1615501e1c531615561d1b5617155a1b195b18155c1b185e1715611b18601716621a19631716651a18651715681a18691917691a186a19166b1a176c19166d1a176d1a176e1a176e1a17701a17701a17701b18711a17701b18711a17701b18711a17701b18712524962623962523962c2a982524963a36992523964b489f2523965b58a42523966c68ad2523967a78b12523968986b82523969593bf252396a2a1c6252396ababcb252396b7b5d1252396c0bed6252396c7c6dc252396cdccde252396d1d1e3252396d5d4e5252396d7d7e7262396d8d8e8252396d8d8e8252396d8d8e8252396d8d8e8252396d8d8e8252396d8d8e8252396d7d7e7252396d5d4e5252396d5d4e5252396d1d1e3252396cfcee1252396cdccde252396c9c9dd252396c7c5dc252396c2c0d8252396bbb9d4262396b3b1d1252396aaa9cb252396a1a1c82523969797c3252396908fbf2523968786bb2523967e7cb62523967573b32523966c6aae2523966563ac2523965c5ba92523965453a52523964d4ba32523964644a02523963f3e9d2523963a389b25239635339a252396302f992523962c2b972523962928972523962726962523962525962523962424962523962424962524962424962523962525962523962726962523962928972523962c2b97252396302f9925239634339a25239639389b252396403e9e2523964744a12523964e4ca42523965655a62523965f5eab2523966867ae2523967270b22524967b79b72524968483ba2523968e8ec02524969897c5252396a1a0c9252396abaacf252396b5b4d4252396bdbcd8252396c5c4dc252396cccbdf252396d1d0e1252396d3d2e3262396d6d5e4262396d8d7e6252396dad9e7252396dcdae7262396dcdbe8252396deddea252396deddea262396dfdeea252396dfdeea252396dfdeea252396dedeea252396dfdeea252396deddea252396dddbe8252396dcdbe8252396dad9e7262396d8d8e6262396d7d6e4262396d5d3e3262396d3d1e3262396ceccdf252396c7c4dc252396bfbdd9252396b6b5d3252396acaccf252396a3a2ca2523969998c5252396908ec02523968684bb2523967c7ab72523967270b22523966a68ae252396605eab2523965756a72524964f4da42524964745a0252496403f9e2523963a399c25239635339a252396302f992523962d2b982523962928972523962726972523962525962523962424962524962424962523962424962524962524962424962726962424962928972424962c2b97242496302f9925249634339a2524963a389b252496403f9e2524964644a02424964d4ba32524965554a52523965d5ba92523966664ac2524966f6cb02524967775b4262396807eb72523968a89bd2524969391c02724969a9ac4262496a4a4ca272496aeadce272497b8b6d3272497bfbdd7272597c4c3da272597c7c6db272597cac9de272597cecddf282597d0cfe2272597d2d2e4272597d5d4e4272597d6d5e6272597d7d7e8282597d7d7e8282597d8d8e8282597d8d8e8282597d8d8e815133bd8d8e81f1d4dd7d7e7252458d7d7e72b295fd6d5e62f2d65d4d3e3333068d0d0e336346bcecde039366dcbcade3c396fc7c6dc3e3b70c3c1d9403c71bebcd6413e72b8b6d2433f73b0aece434073a7a5c94442749e9dc64542749595c14643748d8cbc4643758584b94644757d7ab54744757472b14744756d69ae4744756561a94744755d5aa84744745653a34744744f4ca14643744a459f46437344409d4643733f3b9b4542733b3699444172373398444172343097434071322e97423f70312c96423f70302b96423e6f2f2b96433f70302b96433f6f2f2b96423e6f2f2b95413e6e2f2b95413d6e2f2b95403c6e2f2a94403c6e2f2a943f3b6d2f2b933f3b6d2f2a923f3b6d2f2a913e3b6d2f2a8f3e3a6d2f2a8e3d396d2f2b8c3c396c2f2b8a3c386b2f2b873b376b2e2a843a366a2e2a823935692e2a7e3834692e2a7b3733682d2a773632672d2a733531662d296f3430652c2969332f642c2964322f642b2960312e632b285a302d622b2856302c622a27522f2c6129274e2f2b6129274a2e2b602826472e2a602826432d2a5f2826412d2a5f28263e2d295f27263d2d295e28263c2d295e28263c2d295e28263c";
+  const col = (i, o) => [0, 2, 4].map((k) => parseInt(EDGES.substr(i * 12 + o + k, 2), 16));
+  const tops = Array.from({ length: FRAMES }, (_, i) => col(i, 0)), bots = Array.from({ length: FRAMES }, (_, i) => col(i, 6));
   const order = [];
-  for (const step of [32, 16, 8, 4, 2, 1]) for (let i = 0; i < FRAMES; i += step) if (!order.includes(i)) order.push(i);
-  let next = 0, inflight = 0;
+  for (const step of [64, 32, 16, 8, 4, 2, 1]) for (let i = 0; i < FRAMES; i += step) if (!asked[i]) { asked[i] = 1; order.push(i); }
+  asked.fill(0);
+  let next = 0, inflight = 0, focus = 0;
+  function pickNext() {
+    for (let d = 0; d < 72; d++) {
+      for (const i of [focus + d, focus - d]) if (i >= 0 && i < FRAMES && !asked[i]) return i;
+    }
+    while (next < order.length && asked[order[next]]) next++;
+    return next < order.length ? order[next] : -1;
+  }
   function pump() {
-    while (inflight < 6 && next < order.length) {
-      const i = order[next++];
+    while (inflight < 6) {
+      const i = pickNext();
+      if (i < 0) return;
+      asked[i] = 1;
       const im = new Image();
-      im.decoding = "async";
       inflight++;
-      im.onload = () => { imgs[i] = im; ready[i] = 1; inflight--; if (Math.abs(i - shown) < 40) { need = true; kick(); } pump(); };
+      im.onload = () => {
+        (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => {
+          imgs[i] = im; ready[i] = 1; inflight--;
+          if (Math.abs(i - focus) < 48) { need = true; kick(); }
+          pump();
+        });
+      };
       im.onerror = () => { inflight--; pump(); };
       im.src = SRC(i);
     }
   }
-  pump();
   const nearest = (f) => {
     for (let d = 0; d < FRAMES; d++) {
       if (f - d >= 0 && ready[f - d]) return f - d;
@@ -116,6 +138,23 @@
     }
     return -1;
   };
+  // ready-to-draw bitmaps around the current frame (fewer for the large frames, to save memory)
+  const KEEP = SET === "x" ? 14 : SET === "d" ? 28 : 60;
+  const bmp = new Map(), making = new Set();
+  function keepBitmaps(c, dir) {
+    if (!window.createImageBitmap) return;
+    const lo = c - (dir < 0 ? KEEP : KEEP / 2), hi = c + (dir < 0 ? KEEP / 2 : KEEP);
+    for (const k of bmp.keys()) if (k < lo - 4 || k > hi + 4) { bmp.get(k).close?.(); bmp.delete(k); }
+    let started = 0;
+    for (let d = 0; d <= KEEP && started < 3; d++) {
+      for (const i of dir < 0 ? [c - d, c + d] : [c + d, c - d]) {
+        if (i < lo || i > hi || i < 0 || i >= FRAMES || !ready[i] || bmp.has(i) || making.has(i)) continue;
+        making.add(i); started++;
+        createImageBitmap(imgs[i]).then((b) => { making.delete(i); if (Math.abs(i - focus) <= KEEP + 4) bmp.set(i, b); else b.close?.(); }).catch(() => making.delete(i));
+      }
+    }
+  }
+  pump();
 
   // ---------- scroll → film time ----------
   const unit = () => stage.offsetHeight || window.innerHeight; // one screen
@@ -128,10 +167,9 @@
   }
 
   // ---------- drawing ----------
-  const probe = document.createElement("canvas");
-  probe.width = 32; probe.height = 18;
-  const pctx = probe.getContext("2d", { willReadFrequently: true });
-  let box = null, W = 0, H = 0, DPR = 1, shown = -1, drawnFrame = -2, need = true, cur = 0, target = 0, last = 0;
+  // The picture blends between the two frames either side of the exact film position,
+  // so even a slow scroll moves continuously instead of stepping frame to frame.
+  let box = null, W = 0, H = 0, DPR = 1, shown = -1, drawnKey = "", need = true, cur = 0, target = 0, last = 0, lastDark = null;
   function resize() {
     const r = stage.getBoundingClientRect();
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -140,32 +178,34 @@
     root.classList.toggle("is-portrait", W / H < 1.2);
     need = true;
   }
-  const avg = (d, y0, y1) => {
-    let r = 0, g = 0, b = 0, n = 0;
-    for (let y = y0; y < y1; y++) for (let x = 0; x < 32; x++) { const k = (y * 32 + x) * 4; r += d[k]; g += d[k + 1]; b += d[k + 2]; n++; }
-    return [r / n, g / n, b / n].map(Math.round);
-  };
-  function draw(f) {
-    const k = nearest(f);
-    if (k < 0) return;
-    if (k === drawnFrame && !need) return;
-    drawnFrame = k; need = false;
-    const im = imgs[k];
-    pctx.drawImage(im, 0, 0, 32, 18);
-    const px = pctx.getImageData(0, 0, 32, 18).data;
-    const top = avg(px, 0, 2), bot = avg(px, 16, 18);
+  const src = (k) => bmp.get(k) || imgs[k];
+  function draw(t) {
+    const f = Math.max(0, Math.min(FRAMES - 1, t * FPS));
+    let a = Math.floor(f), b = Math.min(FRAMES - 1, a + 1), mix = f - a;
+    const na = nearest(a);
+    if (na < 0) return;
+    if (na !== a || !ready[b] || b === a) { a = na; b = -1; mix = 0; }
+    const key = `${a}:${b}:${Math.round(mix * 24)}:${W}:${H}`;
+    if (key === drawnKey && !need) return;
+    drawnKey = key; need = false;
+    const im = imgs[a];
+    const top = tops[a], bot = bots[a];
     const ar = im.naturalWidth / im.naturalHeight;
     let dw, dh;
     const cover = W / H > 1.2 && Math.abs(W / H - ar) / ar < 0.3;
     if (cover) { dw = Math.max(W, H * ar); dh = dw / ar; }
-    else { dw = Math.min(W, H * ar * 1.0); dh = dw / ar; }
+    else { dw = Math.min(W, H * ar); dh = dw / ar; }
     const dx = (W - dw) / 2;
     const dy = cover ? (H - dh) / 2 : Math.max(0, H * 0.42 - dh / 2);
     box = { dx, dy, dw, dh };
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.fillStyle = `rgb(${top})`; ctx.fillRect(0, 0, W, dy + dh / 2);
-    ctx.fillStyle = `rgb(${bot})`; ctx.fillRect(0, dy + dh / 2, W, H - dy - dh / 2);
-    ctx.drawImage(im, dx, dy, dw, dh);
+    ctx.globalAlpha = 1;
+    if (!cover) {
+      ctx.fillStyle = `rgb(${top})`; ctx.fillRect(0, 0, W, dy + dh / 2);
+      ctx.fillStyle = `rgb(${bot})`; ctx.fillRect(0, dy + dh / 2, W, H - dy - dh / 2);
+    }
+    ctx.drawImage(src(a), dx, dy, dw, dh);
+    if (b >= 0 && mix > 0.04) { ctx.globalAlpha = mix; ctx.drawImage(src(b), dx, dy, dw, dh); ctx.globalAlpha = 1; }
     if (!cover) {
       // feather the picture into the page so there is no visible frame
       const fz = Math.min(28, dh * 0.08);
@@ -176,10 +216,13 @@
       g.addColorStop(0, `rgba(${bot},0)`); g.addColorStop(1, `rgb(${bot})`);
       ctx.fillStyle = g; ctx.fillRect(0, dy + dh - fz, W, fz + 1);
     }
+    // only touch the page styles when the colours actually change
     const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-    root.classList.toggle("is-dark", lum(W / H < 1.2 ? bot : top) < 120);
-    root.style.setProperty("--mf-top", `rgb(${top})`);
-    root.style.setProperty("--mf-bot", `rgb(${bot})`);
+    const dark = lum(W / H < 1.2 ? bot : top) < 120;
+    if (dark !== lastDark) { lastDark = dark; root.classList.toggle("is-dark", dark); }
+    const tc = `rgb(${top})`, bc = `rgb(${bot})`;
+    if (tc !== root._tc) { root._tc = tc; root.style.setProperty("--mf-top", tc); }
+    if (bc !== root._bc) { root._bc = bc; root.style.setProperty("--mf-bot", bc); }
   }
 
   function frameFor(t) { return Math.max(0, Math.min(FRAMES - 1, Math.round(t * FPS))); }
@@ -192,7 +235,7 @@
   const pos = PARTS.map(() => null);
   let moving = false;
   function trackAt(t) {
-    const f = Math.max(0, Math.min(FRAMES - 1, t * FPS)), a = Math.floor(f), b = Math.min(FRAMES - 1, a + 1), k = f - a;
+    const TN = TRACK.length / 6, f = Math.max(0, Math.min(TN - 1, t * 15)), a = Math.floor(f), b = Math.min(TN - 1, a + 1), k = f - a;
     const v = [];
     for (let j = 0; j < 6; j++) v.push((TRACK[a * 6 + j] * (1 - k) + TRACK[b * 6 + j] * k) / 999);
     return v;
@@ -255,10 +298,13 @@
     raf = 0;
     const dt = last ? Math.min(64, now - last) : 16;
     last = now;
-    cur += (target - cur) * (1 - Math.exp(-dt / 95));
-    if (Math.abs(target - cur) < 0.004) cur = target;
+    cur += (target - cur) * (1 - Math.exp(-dt / 120));
+    if (Math.abs(target - cur) < 0.002) cur = target;
     shown = frameFor(cur);
-    draw(shown);
+    focus = shown;
+    keepBitmaps(shown, target >= cur ? 1 : -1);
+    if (inflight < 6) pump();
+    draw(cur);
     updateCopy(dt);
     if (cur !== target || need || settling()) raf = requestAnimationFrame(tick);
     else last = 0;
@@ -268,6 +314,8 @@
   function onScroll() {
     scrollS = scrollPos();
     target = timeAt(scrollS);
+    focus = frameFor(target);
+    if (inflight < 6) pump();
     kick();
   }
 
