@@ -115,11 +115,24 @@
     while (next < order.length && asked[order[next]]) next++;
     return next < order.length ? order[next] : -1;
   }
+  // While the page loader is up, only the first few frames are fetched, so the loader's own
+  // images are not stuck behind the film; the rest follows once the page is open.
+  const pageOpen = () => {
+    const r = document.getElementById("root");
+    return !!(r && r.children.length && !r.inert && document.body.style.overflow !== "hidden");
+  };
+  let opened = false, started = 0;
+  (function waitOpen(n) {
+    if (pageOpen() || n > 100) { opened = true; pump(); return; }
+    setTimeout(() => waitOpen(n + 1), 150);
+  })(0);
   function pump() {
-    while (inflight < 6) {
+    while (inflight < (opened ? 6 : 2)) {
+      if (!opened && started >= 4) return;
       const i = pickNext();
       if (i < 0) return;
       asked[i] = 1;
+      started++;
       const im = new Image();
       inflight++;
       im.onload = () => {
