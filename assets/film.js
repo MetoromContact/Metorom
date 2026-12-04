@@ -94,10 +94,11 @@
   new MutationObserver(fillCopy).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
   // ---------- frames ----------
-  // Every frame is fetched in rough passes (every 64th, 32nd … all), but frames near where the
-  // reader is always jump the queue. Each frame is decoded before it is used, and the frames just
-  // around the current position are kept as ready-to-draw bitmaps so scrolling never waits on a decode.
-  const imgs = new Array(FRAMES).fill(null);
+  // Every frame is downloaded once and kept compressed (about 25 MB at most). Only the frames just
+  // around the current position are decoded into pictures; the rest are let go as the reader moves on,
+  // so memory stays small even on phones. Downloads come in rough passes (every 64th, 32nd … all),
+  // with frames near the reader always first.
+  const blobs = new Array(FRAMES).fill(null);
   const ready = new Uint8Array(FRAMES);
   const asked = new Uint8Array(FRAMES);
   // colour along the top and bottom edge of every frame (pre-computed), used to blend the page into the picture
@@ -133,42 +134,53 @@
       if (i < 0) return;
       asked[i] = 1;
       started++;
-      const im = new Image();
       inflight++;
-      im.onload = () => {
-        (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => {
-          imgs[i] = im; ready[i] = 1; inflight--;
-          if (Math.abs(i - focus) < 48) { need = true; kick(); }
+      fetch(SRC(i))
+        .then((r) => (r.ok ? r.blob() : Promise.reject()))
+        .then((b) => {
+          blobs[i] = b; ready[i] = 1; inflight--;
+          if (Math.abs(i - focus) <= KEEP) { need = true; kick(); }
           pump();
-        });
-      };
-      im.onerror = () => { inflight--; pump(); };
-      im.src = SRC(i);
+        })
+        .catch(() => { inflight--; asked[i] = 0; setTimeout(pump, 800); });
     }
   }
-  const nearest = (f) => {
-    for (let d = 0; d < FRAMES; d++) {
-      if (f - d >= 0 && ready[f - d]) return f - d;
-      if (f + d < FRAMES && ready[f + d]) return f + d;
-    }
-    return -1;
-  };
-  // ready-to-draw bitmaps around the current frame (fewer for the large frames, to save memory)
-  const KEEP = SET === "x" ? 14 : SET === "d" ? 28 : 60;
+  // decoded pictures around the current frame (fewer for the large frames)
+  const KEEP = SET === "x" ? 12 : SET === "d" ? 20 : 36;
   const bmp = new Map(), making = new Set();
+  const decode = (i) =>
+    window.createImageBitmap
+      ? createImageBitmap(blobs[i])
+      : new Promise((res, rej) => {
+          const u = URL.createObjectURL(blobs[i]), im = new Image();
+          im.onload = () => { URL.revokeObjectURL(u); res(im); };
+          im.onerror = () => { URL.revokeObjectURL(u); rej(); };
+          im.src = u;
+        });
+  const dropBmp = (k) => { const b = bmp.get(k); b && b.close && b.close(); bmp.delete(k); };
   function keepBitmaps(c, dir) {
-    if (!window.createImageBitmap) return;
     const lo = c - (dir < 0 ? KEEP : KEEP / 2), hi = c + (dir < 0 ? KEEP / 2 : KEEP);
-    for (const k of bmp.keys()) if (k < lo - 4 || k > hi + 4) { bmp.get(k).close?.(); bmp.delete(k); }
-    let started = 0;
-    for (let d = 0; d <= KEEP && started < 3; d++) {
+    for (const k of [...bmp.keys()]) if ((k < lo - 3 || k > hi + 3) && k !== drawnA && k !== drawnB) dropBmp(k);
+    for (let d = 0; d <= KEEP && making.size < 3; d++) {
       for (const i of dir < 0 ? [c - d, c + d] : [c + d, c - d]) {
-        if (i < lo || i > hi || i < 0 || i >= FRAMES || !ready[i] || bmp.has(i) || making.has(i)) continue;
-        making.add(i); started++;
-        createImageBitmap(imgs[i]).then((b) => { making.delete(i); if (Math.abs(i - focus) <= KEEP + 4) bmp.set(i, b); else b.close?.(); }).catch(() => making.delete(i));
+        if (making.size >= 3 || i < lo || i > hi || i < 0 || i >= FRAMES || !ready[i] || bmp.has(i) || making.has(i)) continue;
+        making.add(i);
+        decode(i)
+          .then((b) => {
+            making.delete(i);
+            if (Math.abs(i - focus) <= KEEP + 3) { bmp.set(i, b); need = true; kick(); } else b.close && b.close();
+          })
+          .catch(() => making.delete(i));
       }
     }
   }
+  // nearest decoded picture to frame f
+  const nearest = (f) => {
+    if (bmp.has(f)) return f;
+    let best = -1, bd = 1e9;
+    for (const k of bmp.keys()) { const d = Math.abs(k - f); if (d < bd) { bd = d; best = k; } }
+    return best;
+  };
   pump();
 
   // ---------- scroll → film time ----------
@@ -184,7 +196,7 @@
   // ---------- drawing ----------
   // The picture blends between the two frames either side of the exact film position,
   // so even a slow scroll moves continuously instead of stepping frame to frame.
-  let panBusy = false, panX = null, box = null, W = 0, H = 0, DPR = 1, shown = -1, drawnKey = "", need = true, cur = 0, target = 0, last = 0, lastDark = null;
+  let drawnA = -1, drawnB = -1, panBusy = false, panX = null, box = null, W = 0, H = 0, DPR = 1, shown = -1, drawnKey = "", need = true, cur = 0, target = 0, last = 0, lastDark = null;
   function resize() {
     const r = stage.getBoundingClientRect();
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -193,19 +205,20 @@
     root.classList.toggle("is-portrait", W / H < 1.2);
     need = true;
   }
-  const src = (k) => bmp.get(k) || imgs[k];
+  const src = (k) => bmp.get(k);
   function draw(t) {
     const f = Math.max(0, Math.min(FRAMES - 1, t * FPS));
     let a = Math.floor(f), b = Math.min(FRAMES - 1, a + 1), mix = f - a;
     const na = nearest(a);
-    if (na < 0) return;
-    if (na !== a || !ready[b] || b === a) { a = na; b = -1; mix = 0; }
+    if (na < 0) return; // nothing decoded yet: the last picture stays on screen
+    if (na !== a || !bmp.has(b) || b === a) { a = na; b = -1; mix = 0; }
     const key = `${a}:${b}:${Math.round(mix * 24)}:${W}:${H}:${panX == null ? 0 : Math.round(panX * 2000)}`;
     if (key === drawnKey && !need) return;
     drawnKey = key; need = false;
-    const im = imgs[a];
+    const im = bmp.get(a);
+    drawnA = a; drawnB = b;
     const top = tops[a], bot = bots[a];
-    const ar = im.naturalWidth / im.naturalHeight;
+    const ar = (im.width || im.naturalWidth) / (im.height || im.naturalHeight);
     let dw, dh;
     const cover = W / H > 1.2 && Math.abs(W / H - ar) / ar < 0.3;
     if (cover) { dw = Math.max(W, H * ar); dh = dw / ar; }
