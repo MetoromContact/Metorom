@@ -283,7 +283,21 @@ function Contact() {
 
         <section className="sc-contact-close sc-shell"><span className="sc-rail-label">{copy.closeRail}</span><div><h2>{copy.closeTitle}</h2><p>{copy.closeBody}</p><a className="sc-outline-link" href={previewHref("./event.html")}>{copy.closeButton} <ArrowUpRight size={17} aria-hidden="true" /></a></div></section>
       </main>
-      <SiteFooter copy={copy} backToStudy />
+        <section className="sc-contact-close sc-shell">
+          <span className="sc-rail-label">{copy.closeRail}</span>
+          <div>
+            <h2>{copy.closeTitle}</h2>
+            <p>{copy.closeBody}</p>
+            <a className="sc-outline-link" href="./event.html">
+              {copy.closeButton} <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+
+        <address className="sc-contact-address">
+          京都府京都市東山区富永町１３９−２<br />
+          ギオンサンビル4階A
+        </address><SiteFooter copy={copy} backToStudy />
       <PageEditor page="contact" settings={settings} onChange={setSettings} english={CONTACT_COPY_EN} japanese={CONTACT_COPY_JA} />
     </>
   );
