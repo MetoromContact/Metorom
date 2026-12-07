@@ -6,6 +6,13 @@
 .sc-contact-hero__earth .dotted-globe__reset:hover{color:#b8d7c1;border-color:#b8d7c1}
 @media(max-width:760px){.sc-contact-hero__earth .dotted-globe__reset{right:20px;bottom:47px}}
 
+.sc-contact-address {
+  border-top: 1px solid var(--line);
+  padding: 32px;
+  text-align: right;
+  font-size: 14px;
+  line-style: normal;
+  line-height: 1.8;}
 .sc-contact-form{scroll-margin-top:115px;margin-top:clamp(80px,10vw,150px);border-radius:30px;padding:clamp(28px,4vw,60px);background:#e7ede7}
 .sc-contact-form__intro{display:flex;justify-content:space-between;align-items:end;gap:5vw;border-bottom:1px solid #b9c7b9;padding-bottom:clamp(30px,4vw,55px)}
 .sc-contact-form h3{max-width:12ch;font-size:clamp(2.8rem,5vw,5.5rem);font-weight:300;letter-spacing:-.038em;line-height:1.06;text-wrap:balance}
@@ -29,3 +36,9 @@
 @media(prefers-reduced-motion:reduce){.sc-contact-form__actions button{transition:none}}
 [lang="ja"] .sc-contact-hero h1{font-size:clamp(3rem,5vw,5rem)}
 @media(max-width:760px){[lang="ja"] .sc-contact-hero h1{font-size:clamp(2.5rem,8vw,4.2rem)}}
+@media (max-width: 760px) {
+  .sc-contact-address {
+    padding: 24px 20px;
+    text-align: left;
+  }
+}
