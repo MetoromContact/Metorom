@@ -257,9 +257,10 @@
   // The picture blends between the two frames either side of the exact film position,
   // so even a slow scroll moves continuously instead of stepping frame to frame.
   let drawnA = -1, drawnB = -1, panBusy = false, panX = null, box = null, W = 0, H = 0, DPR = 1, shown = -1, drawnKey = "", need = true, cur = 0, target = 0, last = 0, lastDark = null;
+  const W0 = () => stage.getBoundingClientRect().width;
   function resize() {
     const r = stage.getBoundingClientRect();
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, W0() > 900 ? 1.5 : 2);
     W = Math.round(r.width); H = Math.round(r.height);
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     root.classList.toggle("is-portrait", W / H < 1.2);
@@ -390,7 +391,7 @@
     raf = 0;
     const dt = last ? Math.min(64, now - last) : 16;
     last = now;
-    cur += (target - cur) * (1 - Math.exp(-dt / 120));
+    cur += (target - cur) * (1 - Math.exp(-dt / 60));
     if (Math.abs(target - cur) < 0.002) cur = target;
     shown = frameFor(cur);
     focus = frameFor(target);
@@ -448,7 +449,7 @@
     if (Math.abs(y - lastY) > 0.5) dir = y > lastY ? 1 : -1;
     lastY = y;
     clearTimeout(idle);
-    idle = setTimeout(settle, 260);
+    idle = setTimeout(settle, 550);
   }, { passive: true });
   for (const ev of ["wheel", "keydown", "mousedown"]) window.addEventListener(ev, stopGlide, { passive: true });
   window.addEventListener("touchstart", () => { touching = true; stopGlide(); }, { passive: true });
