@@ -1,0 +1,123 @@
+/* metorom site footer: short description, newsletter sign-up, link columns that fold on phones,
+   company details, and the METOROM name set large and fading into the page.
+   Mounted into <div id="mt-footer"></div> on every page; follows the page language (html lang). */
+(() => {
+  const root = document.getElementById("mt-footer");
+  if (!root) return;
+  const KEY = "31d04c29-1092-476e-b757-a9bc68aeb89e"; // Web3Forms, same as the contact form
+  const COPY = {
+    en: {
+      desc: "Independent audio design from Kyoto. Objects that let people, sound and space resonate.",
+      nlTitle: "Join the newsletter",
+      nlBody: "News on Ground Sound I and what we are making next. No spam.",
+      nlPlaceholder: "Your email",
+      nlButton: "Join",
+      nlSending: "Joining…",
+      nlDone: "Thank you. You are on the list.",
+      nlError: "Something went wrong. Please try again, or write to contact@metorom.com.",
+      nlInvalid: "Please enter a valid email address.",
+      site: "Site",
+      company: "Company",
+      links: [["Home", "/"], ["Product", "/product/"], ["Contact", "/contact/"]],
+      nav: "Footer",
+    },
+    ja: {
+      desc: "京都発・独立系オーディオデザイン。人と、音と、空間が響きあうものをつくっています。",
+      nlTitle: "ニュースレターに登録",
+      nlBody: "地音Ⅰのこと、次につくるもののお知らせをお届けします。",
+      nlPlaceholder: "メールアドレス",
+      nlButton: "登録",
+      nlSending: "登録中…",
+      nlDone: "ありがとうございます。登録が完了しました。",
+      nlError: "送信できませんでした。もう一度お試しいただくか、contact@metorom.com までご連絡ください。",
+      nlInvalid: "正しいメールアドレスを入力してください。",
+      site: "サイト",
+      company: "会社情報",
+      links: [["ホーム", "/"], ["プロダクト", "/product/"], ["お問い合わせ", "/contact/"]],
+      nav: "フッター",
+    },
+  };
+  const COMPANY = ["合同会社カタピラ", "京都府京都市富永町139-2", "ギオンサンビル4階A"];
+  const lang = () => ((document.documentElement.lang || "ja").toLowerCase().startsWith("ja") ? "ja" : "en");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let state = "idle", msg = "";
+
+  function render() {
+    const c = COPY[lang()];
+    const year = new Date().getFullYear();
+    const cols = [
+      { title: c.site, body: c.links.map(([l, h]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("") },
+      { title: c.company, body: COMPANY.map((l, i) => `<li${i === 0 ? ' class="mtf__strong"' : ""}>${esc(l)}</li>`).join(""), translate: true },
+    ];
+    root.innerHTML = `
+<footer class="mtf" aria-label="${esc(c.nav)}">
+  <div class="mtf__top">
+    <div class="mtf__intro">
+      <span class="mtf__brand">metorom</span>
+      <p class="mtf__desc">${esc(c.desc)}</p>
+      <form class="mtf__nl" novalidate>
+        <label class="mtf__nlTitle" for="mtf-email">${esc(c.nlTitle)}</label>
+        <p class="mtf__nlBody">${esc(c.nlBody)}</p>
+        <div class="mtf__nlRow">
+          <input id="mtf-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="${esc(c.nlPlaceholder)}" ${state === "sending" ? "disabled" : ""}>
+          <button type="submit" ${state === "sending" ? "disabled" : ""}>${esc(state === "sending" ? c.nlSending : c.nlButton)}</button>
+        </div>
+        <input type="checkbox" name="botcheck" class="mtf__hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="mtf__status${state === "error" ? " is-error" : ""}" role="status" aria-live="polite">${esc(msg)}</p>
+      </form>
+    </div>
+    <nav class="mtf__cols" aria-label="${esc(c.nav)}">
+      ${cols.map((col) => `<div><p class="mtf__colTitle">${esc(col.title)}</p><ul${col.translate ? ' translate="no"' : ""}>${col.body}</ul></div>`).join("")}
+    </nav>
+    <nav class="mtf__fold" aria-label="${esc(c.nav)}">
+      ${cols.map((col) => `<details><summary><span>${esc(col.title)}</span><i aria-hidden="true"></i></summary><ul${col.translate ? ' translate="no"' : ""}>${col.body}</ul></details>`).join("")}
+    </nav>
+  </div>
+  <div class="mtf__bottom">
+    <p>© ${year} <span translate="no">合同会社カタピラ</span></p>
+    <a href="mailto:contact@metorom.com">contact@metorom.com</a>
+  </div>
+  <p class="mtf__word" aria-hidden="true">METOROM</p>
+</footer>`;
+    const form = root.querySelector(".mtf__nl");
+    form.addEventListener("submit", submit);
+  }
+
+  async function submit(ev) {
+    ev.preventDefault();
+    const c = COPY[lang()];
+    const form = ev.currentTarget;
+    const email = form.email.value.trim();
+    if (form.botcheck.checked) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      state = "error"; msg = c.nlInvalid; render();
+      root.querySelector("#mtf-email").value = email; root.querySelector("#mtf-email").focus();
+      return;
+    }
+    state = "sending"; msg = ""; render();
+    try {
+      const r = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: KEY,
+          subject: "Metorom: Newsletter sign-up",
+          from_name: "metorom.com newsletter",
+          email,
+          message: `Newsletter sign-up from the site footer (${lang() === "ja" ? "Japanese" : "English"} page: ${location.pathname})`,
+          newsletter: "Yes, add to the newsletter list",
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.success === false) throw new Error(j.message || r.status);
+      state = "done"; msg = c.nlDone;
+    } catch {
+      state = "error"; msg = c.nlError;
+    }
+    render();
+  }
+
+  render();
+  new MutationObserver(() => { if (state !== "sending") { msg = state === "done" ? COPY[lang()].nlDone : ""; if (state === "error") state = "idle"; render(); } })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+})();
