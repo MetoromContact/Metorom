@@ -123,9 +123,11 @@
   for (const step of [64, 32, 16, 8, 4, 2, 1]) for (let i = 0; i < FRAMES; i += step) if (!asked[i]) { asked[i] = 1; order.push(i); }
   asked.fill(0);
   let next = 0, inflight = 0, focus = 0;
+  const CONC = 10;
+  let fdir = 1;
   function pickNext() {
-    for (let d = 0; d < 72; d++) {
-      for (const i of [focus + d, focus - d]) if (i >= 0 && i < FRAMES && !asked[i]) return i;
+    for (let d = 0; d < 96; d++) {
+      for (const i of [focus + d * fdir, focus - (d >> 1) * fdir]) if (i >= 0 && i < FRAMES && !asked[i]) return i;
     }
     while (next < order.length && asked[order[next]]) next++;
     return next < order.length ? order[next] : -1;
@@ -142,7 +144,7 @@
     setTimeout(() => waitOpen(n + 1), 150);
   })(0);
   function pump() {
-    while (inflight < (opened ? 6 : 2)) {
+    while (inflight < (opened ? CONC : 2)) {
       if (!opened && started >= 4) return;
       const i = pickNext();
       if (i < 0) return;
@@ -172,20 +174,28 @@
           im.src = u;
         });
   const dropBmp = (k) => { const b = bmp.get(k); b && b.close && b.close(); bmp.delete(k); };
-  function keepBitmaps(c, dir) {
-    const lo = c - (dir < 0 ? KEEP : KEEP / 2), hi = c + (dir < 0 ? KEEP / 2 : KEEP);
+  // Decode around where the film is now AND where it is heading (the scroll target), so a fast
+  // scroll does not wait for every frame in between: the goal frame comes first, then the
+  // frames between at a stride that matches the speed, then the neighbours.
+  const MAXB = SET === "x" ? 30 : SET === "d" ? 44 : 72, MAKE = 4;
+  function keepBitmaps(c, g, dir) {
+    const span = Math.abs(g - c), stride = Math.max(1, Math.ceil(span / 8));
+    const lo = Math.min(c, g) - (dir < 0 ? KEEP : KEEP / 2), hi = Math.max(c, g) + (dir < 0 ? KEEP / 2 : KEEP);
     for (const k of [...bmp.keys()]) if ((k < lo - 3 || k > hi + 3) && k !== drawnA && k !== drawnB) dropBmp(k);
-    for (let d = 0; d <= KEEP && making.size < 3; d++) {
-      for (const i of dir < 0 ? [c - d, c + d] : [c + d, c - d]) {
-        if (making.size >= 3 || i < lo || i > hi || i < 0 || i >= FRAMES || !ready[i] || bmp.has(i) || making.has(i)) continue;
-        making.add(i);
-        decode(i)
-          .then((b) => {
-            making.delete(i);
-            if (Math.abs(i - focus) <= KEEP + 3) { bmp.set(i, b); need = true; kick(); } else b.close && b.close();
-          })
-          .catch(() => making.delete(i));
-      }
+    const want = [g, c];
+    for (let d = 1; d <= 3; d++) want.push(g + d * dir, g - d * dir, c + d * dir);
+    if (span > 1) for (let i = c + stride * Math.sign(g - c); Math.sign(g - i) === Math.sign(g - c) && i !== g; i += stride * Math.sign(g - c)) want.push(i);
+    for (let d = 1; d <= KEEP; d++) want.push(g + d * dir, c + d * dir, g - d * dir);
+    for (const i of want) {
+      if (making.size >= MAKE || bmp.size + making.size >= MAXB) break;
+      if (i < lo || i > hi || i < 0 || i >= FRAMES || !ready[i] || bmp.has(i) || making.has(i)) continue;
+      making.add(i);
+      decode(i)
+        .then((b) => {
+          making.delete(i);
+          if (i >= Math.min(shown, focus) - KEEP - 3 && i <= Math.max(shown, focus) + KEEP + 3) { bmp.set(i, b); need = true; kick(); } else b.close && b.close();
+        })
+        .catch(() => making.delete(i));
     }
   }
   // nearest decoded picture to frame f
@@ -343,9 +353,9 @@
     cur += (target - cur) * (1 - Math.exp(-dt / 120));
     if (Math.abs(target - cur) < 0.002) cur = target;
     shown = frameFor(cur);
-    focus = shown;
-    keepBitmaps(shown, target >= cur ? 1 : -1);
-    if (inflight < 6) pump();
+    focus = frameFor(target);
+    keepBitmaps(shown, focus, target >= cur ? 1 : -1);
+    if (inflight < CONC) pump();
     draw(cur);
     updateCopy(dt);
     if (cur !== target || need || panBusy || settling()) raf = requestAnimationFrame(tick);
@@ -355,9 +365,11 @@
   const settling = () => moving;
   function onScroll() {
     scrollS = scrollPos();
-    target = timeAt(scrollS);
+    const nt = timeAt(scrollS);
+    if (nt !== target) fdir = nt > target ? 1 : -1;
+    target = nt;
     focus = frameFor(target);
-    if (inflight < 6) pump();
+    if (inflight < CONC) pump();
     kick();
   }
 
