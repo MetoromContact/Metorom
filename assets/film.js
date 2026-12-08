@@ -144,7 +144,7 @@
     setTimeout(() => waitOpen(n + 1), 150);
   })(0);
   function pump() {
-    while (inflight < (opened ? CONC : 2)) {
+    while (inflight < (opened ? (lowBusy() ? 3 : CONC) : 2)) {
       if (!opened && started >= 4) return;
       const i = pickNext();
       if (i < 0) return;
@@ -154,13 +154,49 @@
       fetch(SRC(i))
         .then((r) => (r.ok ? r.blob() : Promise.reject()))
         .then((b) => {
-          blobs[i] = b; ready[i] = 1; inflight--;
+          blobs[i] = b; ready[i] = 1; readyCount++; inflight--;
           if (Math.abs(i - focus) <= KEEP) { need = true; kick(); }
           pump();
         })
         .catch(() => { inflight--; asked[i] = 0; setTimeout(pump, 800); });
     }
   }
+  // ---------- quick preview for first visits ----------
+  // The full-size frames take a while to arrive the first time. A light 640 px copy of every
+  // 4th frame (about 3 MB in all) comes first, so the film follows the scroll from the start
+  // and sharpens as the full frames come in.
+  const LOW = SET === "m" || !window.createImageBitmap ? null : "m";
+  const lowBlobs = new Map(), lowBmp = new Map(), lowMaking = new Set(), lowOrder = [];
+  if (LOW) { const seen = new Set(); for (const st of [64, 32, 16, 8, 4]) for (let i = 0; i < FRAMES; i += st) if (!seen.has(i)) { seen.add(i); lowOrder.push(i); } }
+  let lowNext = 0, lowIn = 0, readyCount = 0;
+  const lowBusy = () => LOW && (lowNext < lowOrder.length || lowIn > 0);
+  function pumpLow() {
+    while (LOW && lowIn < 6 && lowNext < lowOrder.length) {
+      const i = lowOrder[lowNext++];
+      lowIn++;
+      fetch(`/assets/film/${LOW}/f${String(i + 1).padStart(4, "0")}.webp`)
+        .then((r) => (r.ok ? r.blob() : Promise.reject()))
+        .then((b) => { lowBlobs.set(i, b); lowIn--; if (Math.abs(i - focus) <= 48) { need = true; kick(); } pumpLow(); if (!lowBusy()) pump(); })
+        .catch(() => { lowIn--; pumpLow(); });
+    }
+  }
+  function keepLow(g) {
+    if (!LOW || readyCount >= FRAMES) { if (lowBmp.size) { for (const b of lowBmp.values()) b.close && b.close(); lowBmp.clear(); } return; }
+    for (const k of [...lowBmp.keys()]) if (Math.abs(k - g) > 60) { const b = lowBmp.get(k); b.close && b.close(); lowBmp.delete(k); }
+    const c = Math.round(g / 4) * 4;
+    for (let d = 0; d <= 48 && lowMaking.size < 2; d += 4) {
+      for (const i of [c + d, c - d]) {
+        if (lowMaking.size >= 2 || !lowBlobs.has(i) || lowBmp.has(i) || lowMaking.has(i) || bmp.has(i)) continue;
+        lowMaking.add(i);
+        createImageBitmap(lowBlobs.get(i))
+          .then((b) => { lowMaking.delete(i); if (Math.abs(i - focus) <= 60) { lowBmp.set(i, b); need = true; kick(); } else b.close && b.close(); })
+          .catch(() => lowMaking.delete(i));
+      }
+    }
+  }
+  const lowNearest = (f) => { let best = -1, bd = 1e9; for (const k of lowBmp.keys()) { const d = Math.abs(k - f); if (d < bd) { bd = d; best = k; } } return best; };
+  pumpLow();
+
   // decoded pictures around the current frame (fewer for the large frames)
   const KEEP = SET === "x" ? 12 : SET === "d" ? 20 : 36;
   const bmp = new Map(), making = new Set();
@@ -233,14 +269,17 @@
   function draw(t) {
     const f = Math.max(0, Math.min(FRAMES - 1, t * FPS));
     let a = Math.floor(f), b = Math.min(FRAMES - 1, a + 1), mix = f - a;
-    const na = nearest(a);
-    if (na < 0) return; // nothing decoded yet: the last picture stays on screen
-    if (na !== a || !bmp.has(b) || b === a) { a = na; b = -1; mix = 0; }
-    const key = `${a}:${b}:${Math.round(mix * 24)}:${W}:${H}:${panX == null ? 0 : Math.round(panX * 2000)}`;
+    const na = nearest(a), nl = lowNearest(a);
+    const dh0 = na < 0 ? 1e9 : Math.abs(na - a);
+    const low = nl >= 0 && dh0 > 2 && Math.abs(nl - a) < dh0; // the light preview is closer than any full frame
+    if (na < 0 && !low) return; // nothing decoded yet: the last picture stays on screen
+    if (low) { a = nl; b = -1; mix = 0; }
+    else if (na !== a || !bmp.has(b) || b === a) { a = na; b = -1; mix = 0; }
+    const key = `${low ? "L" : ""}${a}:${b}:${Math.round(mix * 24)}:${W}:${H}:${panX == null ? 0 : Math.round(panX * 2000)}`;
     if (key === drawnKey && !need) return;
     drawnKey = key; need = false;
-    const im = bmp.get(a);
-    drawnA = a; drawnB = b;
+    const im = low ? lowBmp.get(a) : bmp.get(a);
+    if (low) { drawnB = -1; } else { drawnA = a; drawnB = b; }
     const top = tops[a], bot = bots[a];
     const ar = (im.width || im.naturalWidth) / (im.height || im.naturalHeight);
     let dw, dh;
@@ -256,7 +295,8 @@
       ctx.fillStyle = `rgb(${top})`; ctx.fillRect(0, 0, W, dy + dh / 2);
       ctx.fillStyle = `rgb(${bot})`; ctx.fillRect(0, dy + dh / 2, W, H - dy - dh / 2);
     }
-    ctx.drawImage(src(a), dx, dy, dw, dh);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(im, dx, dy, dw, dh);
     if (b >= 0 && mix > 0.04) { ctx.globalAlpha = mix; ctx.drawImage(src(b), dx, dy, dw, dh); ctx.globalAlpha = 1; }
     if (!cover) {
       // feather the picture into the page so there is no visible frame
@@ -355,6 +395,7 @@
     shown = frameFor(cur);
     focus = frameFor(target);
     keepBitmaps(shown, focus, target >= cur ? 1 : -1);
+    keepLow(focus);
     if (inflight < CONC) pump();
     draw(cur);
     updateCopy(dt);
