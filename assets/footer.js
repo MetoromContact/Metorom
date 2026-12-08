@@ -9,7 +9,7 @@
     en: {
       desc: "Independent audio design from Kyoto. Objects that let people, sound and space resonate.",
       nlTitle: "Join the newsletter",
-      nlBody: "News on Ground Sound I and what we are making next. No spam.",
+      nlBody: "News on Ground Sound I and what we are making next.",
       nlPlaceholder: "Your email",
       nlButton: "Join",
       nlSending: "Joining…",
