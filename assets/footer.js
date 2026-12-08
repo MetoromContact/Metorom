@@ -79,7 +79,13 @@
   </div>
   <div class="mtf__bottom">
     <p>© ${year} <span translate="no">合同会社カタピラ</span></p>
-    <a href="mailto:contact@metorom.com">contact@metorom.com</a>
+    <div class="mtf__contact">
+      <a class="mtf__ig" href="https://www.instagram.com/metorom.kyoto/" target="_blank" rel="noopener" aria-label="Instagram: metorom.kyoto">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+        <span translate="no">metorom.kyoto</span>
+      </a>
+      <a href="mailto:contact@metorom.com">contact@metorom.com</a>
+    </div>
   </div>
   <p class="mtf__word" aria-hidden="true">METOROM</p>
 </footer>`;

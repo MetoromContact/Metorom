@@ -55,3 +55,8 @@
 @keyframes mtf-wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (max-width:767px){.mtf__wave{height:360px;width:2600px}}
 @media (prefers-reduced-motion:reduce){.mtf__wave{animation:none}}
+
+.mtf__contact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.mtf__ig{display:inline-flex;align-items:center;gap:8px}
+.mtf__ig svg{flex:none}
+
