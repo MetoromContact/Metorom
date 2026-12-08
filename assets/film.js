@@ -70,7 +70,7 @@
   // words are on screen (top-left corner, as a share of the frame). Found from the render itself.
   const PLACE = [[0.037, 0.444], [0.731, 0.444], [0.731, 0.456], [0.731, 0.6], [0.731, 0.444], [0.556, 0.6], [0.037, 0.2], [0.037, 0.511], [0.394, 0.2], [0.037, 0.2], [0.731, 0.2], [0.713, 0.511], [0.037, 0.456], [0.731, 0.511], [0.731, 0.533]];
   const TAIL = 0.5; // extra screens after the last part before the page moves on
-  const STRETCH = 1.35; // more scroll for each part, so the film unfolds more slowly
+  const STRETCH = 1.8; // more scroll for each part, so the film unfolds more slowly
   for (const p of PARTS) p.w *= STRETCH;
   const TOTAL = PARTS.reduce((a, p) => a + p.w, 0);
   let acc = 0;
