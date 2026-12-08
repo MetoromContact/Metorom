@@ -14,6 +14,10 @@
     const w = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
     return window.innerWidth / window.innerHeight < 1.2 ? (w > 1100 ? "d" : "m") : w > 1500 ? "x" : w > 800 ? "d" : "m";
   })();
+  // every frame of a set has the same size; the canvas is exactly that size, so each frame is
+  // copied 1:1 (no resampling in the canvas) and the browser's compositor scales the canvas
+  // to the window, which is far cheaper than resampling every frame on the page.
+  const FW = { x: 1920, d: 1280, m: 640 }[SET], FH = Math.round((FW * 9) / 16), AR = FW / FH;
   const SRC = (i) => `/assets/film/${SET}/f${String(i + 1).padStart(4, "0")}.webp`;
 
   // [start s, end s, scroll weight (screens), side, dark text?, copy]
@@ -95,6 +99,7 @@
   });
   const lang = () => (document.documentElement.lang || "ja").toLowerCase().startsWith("ja") ? "ja" : "en";
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+  let geom = []; // per-part layout cache, filled in below
   function fillCopy() {
     const l = lang();
     PARTS.forEach((p, i) => {
@@ -102,6 +107,7 @@
       const H = p.kind === "intro" ? "h2" : "h3";
       els[i].innerHTML = `<${H} class="mf__title">${esc(c.title)}</${H}>${c.body ? `<p class="mf__body">${esc(c.body)}</p>` : ""}`;
       els[i].dataset.w = "";
+      if (geom[i]) { geom[i].ew = -1; geom[i].v = geom[i].tf = null; }
     });
   }
   fillCopy();
@@ -182,7 +188,7 @@
   }
   function keepLow(g) {
     if (!LOW || readyCount >= FRAMES) { if (lowBmp.size) { for (const b of lowBmp.values()) b.close && b.close(); lowBmp.clear(); } return; }
-    for (const k of [...lowBmp.keys()]) if (Math.abs(k - g) > 60) { const b = lowBmp.get(k); b.close && b.close(); lowBmp.delete(k); }
+    for (const [k, b] of lowBmp) if (Math.abs(k - g) > 60) { b.close && b.close(); lowBmp.delete(k); }
     const c = Math.round(g / 4) * 4;
     for (let d = 0; d <= 48 && lowMaking.size < 2; d += 4) {
       for (const i of [c + d, c - d]) {
@@ -214,11 +220,14 @@
   // scroll does not wait for every frame in between: the goal frame comes first, then the
   // frames between at a stride that matches the speed, then the neighbours.
   const MAXB = SET === "x" ? 30 : SET === "d" ? 44 : 72, MAKE = 4;
+  const want = [];
   function keepBitmaps(c, g, dir) {
     const span = Math.abs(g - c), stride = Math.max(1, Math.ceil(span / 8));
     const lo = Math.min(c, g) - (dir < 0 ? KEEP : KEEP / 2), hi = Math.max(c, g) + (dir < 0 ? KEEP / 2 : KEEP);
-    for (const k of [...bmp.keys()]) if ((k < lo - 3 || k > hi + 3) && k !== drawnA && k !== drawnB) dropBmp(k);
-    const want = [g, c];
+    for (const k of bmp.keys()) if ((k < lo - 3 || k > hi + 3) && k !== drawnA && k !== drawnB) dropBmp(k);
+    if (making.size >= MAKE || bmp.size + making.size >= MAXB) return;
+    want.length = 0;
+    want.push(g, c);
     for (let d = 1; d <= 3; d++) want.push(g + d * dir, g - d * dir, c + d * dir);
     if (span > 1) for (let i = c + stride * Math.sign(g - c); Math.sign(g - i) === Math.sign(g - c) && i !== g; i += stride * Math.sign(g - c)) want.push(i);
     for (let d = 1; d <= KEEP; d++) want.push(g + d * dir, c + d * dir, g - d * dir);
@@ -244,8 +253,12 @@
   pump();
 
   // ---------- scroll → film time ----------
-  const unit = () => stage.offsetHeight || window.innerHeight; // one screen
-  const sectionTop = () => root.getBoundingClientRect().top + window.scrollY;
+  // the section's position and one screen's height are measured once and again only when the
+  // layout changes, so a scroll event never forces the browser to lay the page out
+  let geo = null;
+  const measure = () => (geo = { top: root.getBoundingClientRect().top + window.scrollY, unit: stage.offsetHeight || window.innerHeight });
+  const unit = () => (geo || measure()).unit; // one screen
+  const sectionTop = () => (geo || measure()).top;
   const scrollPos = () => (window.scrollY - sectionTop()) / unit(); // in screens
   function timeAt(s) {
     if (s <= 0) return 0;
@@ -256,17 +269,32 @@
   // ---------- drawing ----------
   // The picture blends between the two frames either side of the exact film position,
   // so even a slow scroll moves continuously instead of stepping frame to frame.
+  let cover = true, feather = 0, gTop = null, gBot = null, gKey = "";
   let drawnA = -1, drawnB = -1, panBusy = false, panX = null, box = null, W = 0, H = 0, DPR = 1, shown = -1, drawnKey = "", need = true, cur = 0, target = 0, last = 0, lastDark = null;
-  const W0 = () => stage.getBoundingClientRect().width;
   function resize() {
     const r = stage.getBoundingClientRect();
-    DPR = Math.min(window.devicePixelRatio || 1, W0() > 900 ? 1.5 : 2);
+    DPR = window.devicePixelRatio || 1;
     W = Math.round(r.width); H = Math.round(r.height);
-    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    if (canvas.width !== FW) canvas.width = FW;
+    if (canvas.height !== FH) canvas.height = FH;
+    // fill the window when its shape is close to the film's, otherwise show the whole picture
+    cover = W / H > 1.2 && Math.abs(W / H - AR) / AR < 0.3;
+    let dw, dh;
+    if (cover) { dw = Math.max(W, H * AR); dh = dw / AR; }
+    else { dw = Math.min(W, H * AR); dh = dw / AR; }
+    const px = (v) => Math.round(v * DPR) / DPR; // whole device pixels keep the picture sharp
+    const dx = px((W - dw) / 2), dy = px(cover ? (H - dh) / 2 : Math.max(0, H * 0.42 - dh / 2));
+    box = { dx, dy, dw, dh };
+    canvas.style.width = `${dw}px`; canvas.style.height = `${dh}px`;
+    canvas.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+    root.style.setProperty("--mf-split", `${(dy + dh / 2).toFixed(1)}px`);
+    feather = cover ? 0 : Math.round((Math.min(28, dh * 0.08) * FH) / dh); // in frame pixels
     root.classList.toggle("is-portrait", W / H < 1.2);
+    geo = null;
+    for (const g of geom) g.ew = -1;
+    gKey = "";
     need = true;
   }
-  const src = (k) => bmp.get(k);
   function draw(t) {
     const f = Math.max(0, Math.min(FRAMES - 1, t * FPS));
     let a = Math.floor(f), b = Math.min(FRAMES - 1, a + 1), mix = f - a;
@@ -276,38 +304,28 @@
     if (na < 0 && !low) return; // nothing decoded yet: the last picture stays on screen
     if (low) { a = nl; b = -1; mix = 0; }
     else if (na !== a || !bmp.has(b) || b === a) { a = na; b = -1; mix = 0; }
-    const key = `${low ? "L" : ""}${a}:${b}:${Math.round(mix * 24)}:${W}:${H}:${panX == null ? 0 : Math.round(panX * 2000)}`;
+    const key = `${low ? "L" : ""}${a}:${b}:${Math.round(mix * 24)}`;
     if (key === drawnKey && !need) return;
     drawnKey = key; need = false;
     const im = low ? lowBmp.get(a) : bmp.get(a);
     if (low) { drawnB = -1; } else { drawnA = a; drawnB = b; }
     const top = tops[a], bot = bots[a];
-    const ar = (im.width || im.naturalWidth) / (im.height || im.naturalHeight);
-    let dw, dh;
-    const cover = W / H > 1.2 && Math.abs(W / H - ar) / ar < 0.3;
-    if (cover) { dw = Math.max(W, H * ar); dh = dw / ar; }
-    else { dw = Math.min(W, H * ar); dh = dw / ar; }
-    const dx = (W - dw) / 2;
-    const dy = cover ? (H - dh) / 2 : Math.max(0, H * 0.42 - dh / 2);
-    box = { dx, dy, dw, dh };
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalAlpha = 1;
-    if (!cover) {
-      ctx.fillStyle = `rgb(${top})`; ctx.fillRect(0, 0, W, dy + dh / 2);
-      ctx.fillStyle = `rgb(${bot})`; ctx.fillRect(0, dy + dh / 2, W, H - dy - dh / 2);
-    }
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(im, dx, dy, dw, dh);
-    if (b >= 0 && mix > 0.04) { ctx.globalAlpha = mix; ctx.drawImage(src(b), dx, dy, dw, dh); ctx.globalAlpha = 1; }
-    if (!cover) {
+    // full frames are the canvas's own size: a straight copy. Only the light preview is scaled.
+    if (im.width === FW) ctx.drawImage(im, 0, 0); else ctx.drawImage(im, 0, 0, FW, FH);
+    if (b >= 0 && mix > 0.04) { ctx.globalAlpha = mix; ctx.drawImage(bmp.get(b), 0, 0); ctx.globalAlpha = 1; }
+    if (feather > 0) {
       // feather the picture into the page so there is no visible frame
-      const fz = Math.min(28, dh * 0.08);
-      let g = ctx.createLinearGradient(0, dy, 0, dy + fz);
-      g.addColorStop(0, `rgb(${top})`); g.addColorStop(1, `rgba(${top},0)`);
-      ctx.fillStyle = g; ctx.fillRect(0, dy - 1, W, fz + 1);
-      g = ctx.createLinearGradient(0, dy + dh - fz, 0, dy + dh);
-      g.addColorStop(0, `rgba(${bot},0)`); g.addColorStop(1, `rgb(${bot})`);
-      ctx.fillStyle = g; ctx.fillRect(0, dy + dh - fz, W, fz + 1);
+      const gk = `${top}|${bot}`;
+      if (gk !== gKey) {
+        gKey = gk;
+        gTop = ctx.createLinearGradient(0, 0, 0, feather);
+        gTop.addColorStop(0, `rgb(${top})`); gTop.addColorStop(1, `rgba(${top},0)`);
+        gBot = ctx.createLinearGradient(0, FH - feather, 0, FH);
+        gBot.addColorStop(0, `rgba(${bot},0)`); gBot.addColorStop(1, `rgb(${bot})`);
+      }
+      ctx.fillStyle = gTop; ctx.fillRect(0, 0, FW, feather + 1);
+      ctx.fillStyle = gBot; ctx.fillRect(0, FH - feather - 1, FW, feather + 1);
     }
     // only touch the page styles when the colours actually change
     const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -333,36 +351,50 @@
     for (let j = 0; j < 6; j++) v.push((TRACK[a * 6 + j] * (1 - k) + TRACK[b * 6 + j] * k) / 999);
     return v;
   }
+  // per part: where the subject sits mid-part, and its left edge at its widest (film coordinates);
+  // fixed for the film, so worked out once
+  geom = PARTS.map((p) => {
+    const mid = trackAt(p.kind === "intro" ? 2.5 : (p.t[0] + p.t[1]) / 2);
+    const a = p.kind === "intro" ? 0 : p.t[0] + (p.t[1] - p.t[0]) * 0.15, b = p.kind === "intro" ? 5.3 : p.t[0] + (p.t[1] - p.t[0]) * 0.85;
+    let x0 = 1;
+    for (let k = 0; k <= 6; k++) x0 = Math.min(x0, trackAt(a + ((b - a) * k) / 6)[2]);
+    return { mid, x0, ew: -1, eh: 0, v: null, vis: null, leaving: null, tf: null };
+  });
   function updateCopy(dt) {
     const s = scrollS, portrait = W / H < 1.2, tr = box && trackAt(cur);
     moving = false;
     PARTS.forEach((p, i) => {
-      const el = els[i], q = (s - p.s0) / p.w;
+      const el = els[i], g = geom[i], q = (s - p.s0) / p.w;
       let vin, vout;
       if (p.kind === "intro") { vin = 1; vout = 1 - ramp(q, 0.3, 0.48); }
       else { vin = ramp(q, 0.04, 0.26); vout = 1 - ramp(q, 0.76, 0.95); }
       const v = sm(Math.min(vin, vout));
       const leaving = vout < 1;
-      el.style.setProperty("--v", v.toFixed(3));
-      el.classList.toggle("is-leaving", leaving);
-      el.style.visibility = v > 0.001 ? "visible" : "hidden";
+      // only touch an element's style when something about it actually changed
+      const vs = v.toFixed(3);
+      if (vs !== g.v) { g.v = vs; el.style.setProperty("--v", vs); }
+      if (leaving !== g.leaving) { g.leaving = leaving; el.classList.toggle("is-leaving", leaving); }
+      const vis = v > 0.001 ? "visible" : "hidden";
+      if (vis !== g.vis) { g.vis = vis; el.style.visibility = vis; }
       if (v <= 0.001) { pos[i] = null; return; }
-      if (p.kind === "scene" || portrait || !tr) { el.style.transform = ""; if (el.dataset.w) { el.dataset.w = ""; el.style.width = ""; } return; }
+      if (p.kind === "scene" || portrait || !tr) {
+        if (g.tf !== "") { g.tf = ""; el.style.transform = ""; }
+        if (el.dataset.w) { el.dataset.w = ""; el.style.width = ""; g.ew = -1; }
+        return;
+      }
       // The words rest in the quiet part of the picture and only drift a little with the camera.
       const m = Math.max(24, W * 0.05);
       const X = (n) => box.dx + n * box.dw, Y = (n) => box.dy + n * box.dh;
-      const pl = PLACE[i], mid = trackAt(p.kind === "intro" ? 2.5 : (p.t[0] + p.t[1]) / 2);
-      let ew = p.kind === "intro" ? Math.min(320, W * 0.22) : Math.min(330, W * 0.23);
-      // when the words sit left of the subject, keep them clear of it
-      if (pl[0] < mid[2]) {
-        // the subject's left edge at its widest while the words are up
-        const a = p.kind === "intro" ? 0 : p.t[0] + (p.t[1] - p.t[0]) * 0.15, b = p.kind === "intro" ? 5.3 : p.t[0] + (p.t[1] - p.t[0]) * 0.85;
-        let x0 = 1;
-        for (let k = 0; k <= 6; k++) x0 = Math.min(x0, trackAt(a + ((b - a) * k) / 6)[2]);
-        ew = Math.max(170, Math.min(ew, X(x0) - Math.max(m, X(pl[0])) - Math.max(36, W * 0.04)));
+      const pl = PLACE[i], mid = g.mid;
+      if (g.ew < 0) {
+        let ew = p.kind === "intro" ? Math.min(320, W * 0.22) : Math.min(330, W * 0.23);
+        // when the words sit left of the subject, keep them clear of it
+        if (pl[0] < mid[2]) ew = Math.max(170, Math.min(ew, X(g.x0) - Math.max(m, X(pl[0])) - Math.max(36, W * 0.04)));
+        g.ew = Math.round(ew);
+        if (el.dataset.w !== String(g.ew)) { el.dataset.w = String(g.ew); el.style.width = `${g.ew}px`; }
+        g.eh = el.offsetHeight; // measured only when the width changes, never every frame
       }
-      if (el.dataset.w !== String(Math.round(ew))) { el.dataset.w = String(Math.round(ew)); el.style.width = `${Math.round(ew)}px`; }
-      const eh = el.offsetHeight;
+      const ew = g.ew, eh = g.eh;
       const driftX = (tr[0] - mid[0]) * box.dw * 0.08, driftY = (tr[1] - mid[1]) * box.dh * 0.08 - (q - 0.5) * 14;
       let x = X(pl[0]) + driftX, y = Y(pl[1]) + driftY;
       x = Math.max(m, Math.min(W - m - ew, x));
@@ -374,7 +406,8 @@
         o[0] += (x - o[0]) * k; o[1] += (y - o[1]) * k;
         if (Math.abs(x - o[0]) > 0.5 || Math.abs(y - o[1]) > 0.5) moving = true;
       }
-      el.style.transform = `translate3d(${pos[i][0].toFixed(1)}px,${pos[i][1].toFixed(1)}px,0)`;
+      const tf = `translate3d(${pos[i][0].toFixed(1)}px,${pos[i][1].toFixed(1)}px,0)`;
+      if (tf !== g.tf) { g.tf = tf; el.style.transform = tf; }
     });
     // after the last scene the picture dissolves into the colour of the section that follows
     const kf = Math.max(0, Math.min(1, (s - TOTAL) / (TAIL + 0.6)));
@@ -383,7 +416,8 @@
       const bg = nx && getComputedStyle(nx).backgroundColor;
       root.style.setProperty("--mf-end", bg && bg !== "rgba(0, 0, 0, 0)" ? bg : "#fff");
     }
-    fade.style.opacity = kf;
+    const ks = kf.toFixed(3);
+    if (ks !== fade._o) { fade._o = ks; fade.style.opacity = ks; }
   }
 
   let raf = 0;
@@ -391,8 +425,12 @@
     raf = 0;
     const dt = last ? Math.min(64, now - last) : 16;
     last = now;
-    cur += (target - cur) * (1 - Math.exp(-dt / 60));
-    if (Math.abs(target - cur) < 0.002) cur = target;
+    // Between two frames the picture is a blend of both, so slow scrolling moves smoothly. Once
+    // scrolling stops, the film eases onto the nearest whole frame so the resting picture is crisp.
+    const resting = now - lastScroll > 150;
+    const goal = resting ? Math.round(target * FPS) / FPS : target;
+    cur += (goal - cur) * (1 - Math.exp(-dt / 60));
+    if (Math.abs(goal - cur) < 0.002) cur = goal;
     shown = frameFor(cur);
     focus = frameFor(target);
     keepBitmaps(shown, focus, target >= cur ? 1 : -1);
@@ -400,12 +438,16 @@
     if (inflight < CONC) pump();
     draw(cur);
     updateCopy(dt);
-    if (cur !== target || need || panBusy || settling()) raf = requestAnimationFrame(tick);
+    if (cur !== goal || need || panBusy || settling()) raf = requestAnimationFrame(tick);
     else last = 0;
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
   const settling = () => moving;
+  let lastScroll = 0, restT = 0;
   function onScroll() {
+    lastScroll = performance.now();
+    clearTimeout(restT);
+    restT = setTimeout(kick, 180);
     scrollS = scrollPos();
     const nt = timeAt(scrollS);
     if (nt !== target) fdir = nt > target ? 1 : -1;
@@ -457,6 +499,8 @@
   window.addEventListener("touchend", release, { passive: true });
   window.addEventListener("touchcancel", release, { passive: true });
   window.addEventListener("resize", () => { resize(); onScroll(); });
+  // fonts, images or the page above loading in can move the section: measure again then
+  if (window.ResizeObserver) new ResizeObserver(() => { geo = null; onScroll(); }).observe(document.body);
   resize();
   onScroll();
 })();

@@ -1,8 +1,9 @@
 /* Ground Sound I — scroll-driven film (product page). The picture fills the window and its
    edge colour carries into the page, so the render reads as part of the page, not a box. */
 .mf{position:relative;background:var(--mf-bot,#f2f2f2);font-family:Manrope,"Helvetica Neue",Arial,sans-serif;color:#101d8f}
-.mf__stage{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--mf-top,#f2f2f2)}
-.mf__canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mf__stage{position:sticky;top:0;height:100svh;overflow:hidden;contain:layout paint;background:linear-gradient(var(--mf-top,#f2f2f2) var(--mf-split,50%),var(--mf-bot,#f2f2f2) var(--mf-split,50%))}
+/* the canvas is the frame's own size; film.js sets its on-screen size and position, and the compositor scales it */
+.mf__canvas{position:absolute;left:0;top:0;display:block;transform-origin:0 0;will-change:transform}
 .mf__copy{position:absolute;inset:0;pointer-events:none}
 .mf__part{position:absolute;left:0;top:0;width:min(360px,27vw);--v:0;visibility:hidden;will-change:transform}
 .mf__title{margin:0;font-size:clamp(1.7rem,2.7vw,2.9rem);line-height:1.04;font-weight:600;letter-spacing:-.028em;text-transform:uppercase;white-space:pre-line;word-break:keep-all;width:max-content;max-width:calc(100vw - 48px);opacity:min(1,calc(var(--v) * 1.6));-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--v) * 140% - 40%),transparent calc(var(--v) * 140%));mask-image:linear-gradient(90deg,#000 calc(var(--v) * 140% - 40%),transparent calc(var(--v) * 140%))}
