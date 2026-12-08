@@ -51,6 +51,10 @@
     ];
     root.innerHTML = `
 <footer class="mtf" aria-label="${esc(c.nav)}">
+  <div class="mtf__waves" aria-hidden="true">
+    <svg class="mtf__wave mtf__wave--a" viewBox="0 0 3600 500" preserveAspectRatio="none"><path d="M0 250C300 140 600 140 900 250S1500 360 1800 250C2100 140 2400 140 2700 250S3300 360 3600 250V500H0Z"/></svg>
+    <svg class="mtf__wave mtf__wave--b" viewBox="0 0 3600 500" preserveAspectRatio="none"><path d="M0 290C300 220 600 220 900 290S1500 360 1800 290C2100 220 2400 220 2700 290S3300 360 3600 290V500H0Z"/></svg>
+  </div>
   <div class="mtf__top">
     <div class="mtf__intro">
       <span class="mtf__brand">metorom</span>
