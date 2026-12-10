@@ -1,0 +1,177 @@
+/* Ground Sound I — line-drawing renderer (WebGL2).
+   The speaker is drawn as hairlines. Every edge carries the normals of its two faces, so the GPU
+   picks creases and silhouettes itself for each view; a fill pass in the background colour hides
+   the lines behind surfaces. One small model file instead of a frame sequence: sharp at any size,
+   and the picture is only redrawn when the view changes. */
+window.GS1Lines = (() => {
+  const HEAD = `#version 300 es
+  uniform mat4 vp; uniform mat4 model; uniform vec3 lo; uniform float sz; uniform vec3 off;
+  vec3 world(vec3 q){ return (model * vec4(lo + (q + 32767.0) / 65534.0 * sz + off, 1.0)).xyz; }`;
+  const VS_FILL = HEAD + `
+  in vec4 p; void main(){ gl_Position = vp * vec4(world(p.xyz), 1.0); }`;
+  const VS_EDGE = HEAD + `
+  in vec4 p; in vec4 n1; in vec4 n2; uniform vec3 eye; uniform float crease;
+  void main(){
+    vec3 w = world(p.xyz);
+    mat3 r = mat3(model);
+    vec3 a = r * (n1.xyz / 127.0), b = r * (n2.xyz / 127.0), v = eye - w;
+    bool show = n2.w > 0.5 || dot(a, v) * dot(b, v) < 0.0 || dot(a, b) < crease;
+    gl_Position = show ? vp * vec4(w, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+  }`;
+  const VS_W = `#version 300 es
+  in vec3 p; uniform mat4 vp; void main(){ gl_Position = vp * vec4(p, 1.0); }`;
+  const FS = `#version 300 es
+  precision mediump float; uniform vec4 col; out vec4 o; void main(){ o = col; }`;
+
+  function prog(gl, vs, fs, attrs) {
+    const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      gl.attachShader(p, sh);
+    }
+    attrs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col"]) u[n] = gl.getUniformLocation(p, n);
+    return { p, u };
+  }
+
+  // ---------- matrices (column-major) ----------
+  const M = {
+    I: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    persp(fov, ar, n, f) { const t = 1 / Math.tan(fov / 2); return [t / ar, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0]; },
+    look(e, t) {
+      const z = M.norm([e[0] - t[0], e[1] - t[1], e[2] - t[2]]), x = M.norm(M.cross([0, 1, 0], z)), y = M.cross(z, x);
+      return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -M.dot(x, e), -M.dot(y, e), -M.dot(z, e), 1];
+    },
+    mul(a, b) { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; },
+    // translate, then turn about the vertical axis (radians; +x turns toward -z)
+    place(x, y, z, a) { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x, y, z, 1]; },
+    apply(m, p) { const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [(m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w, (m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]) / w]; },
+    cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    norm(a) { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  };
+
+  async function create(canvas, url) {
+    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, depth: true, powerPreference: "low-power" });
+    if (!gl) return null;
+    const buf = await (await fetch(url)).arrayBuffer();
+    const hl = new DataView(buf).getUint32(0, true);
+    const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
+    const base = 4 + hl + ((4 - (hl % 4)) % 4);
+    const F = prog(gl, VS_FILL, FS, ["p"]), E = prog(gl, VS_EDGE, FS, ["p", "n1", "n2"]), Wp = prog(gl, VS_W, FS, ["p"]);
+
+    function upload(fill, idx, big, edges, en, lo, sz, min, max) {
+      const fv = gl.createVertexArray(); gl.bindVertexArray(fv);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, fill, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.SHORT, false, 8, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      const ev = gl.createVertexArray(); gl.bindVertexArray(ev);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, edges, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.SHORT, false, 16, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, false, 16, 8);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.BYTE, false, 16, 12);
+      gl.bindVertexArray(null);
+      return { fv, ev, in: idx.length, big, en, lo, sz, min, max };
+    }
+    const parts = {};
+    for (const pt of head.parts) {
+      parts[pt.id] = upload(new Int16Array(buf, base + pt.fill.v, pt.fill.vn * 4),
+        pt.fill.big ? new Uint32Array(buf, base + pt.fill.i, pt.fill.in) : new Uint16Array(buf, base + pt.fill.i, pt.fill.in), pt.fill.big,
+        new Uint8Array(buf, base + pt.edge.o, pt.edge.n * 16), pt.edge.n, head.lo, head.size, pt.min, pt.max);
+    }
+
+    // a mesh made on the page (feet, figures), turned into the same format as the model's parts
+    function mesh(P, I) {
+      const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+      for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], P[i + k]); hi[k] = Math.max(hi[k], P[i + k]); }
+      const sz = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1;
+      const q = (v, k) => Math.round(((v - lo[k]) / sz) * 65534 - 32767), qn = (v) => Math.max(-127, Math.min(127, Math.round(v * 127)));
+      const fill = new Int16Array((P.length / 3) * 4);
+      for (let i = 0; i < P.length / 3; i++) for (let k = 0; k < 3; k++) fill[i * 4 + k] = q(P[i * 3 + k], k);
+      const nt = I.length / 3, FN = new Float32Array(nt * 3);
+      for (let t = 0; t < nt; t++) {
+        const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
+        const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+        FN[t * 3] = nx / l; FN[t * 3 + 1] = ny / l; FN[t * 3 + 2] = nz / l;
+      }
+      const map = new Map();
+      for (let t = 0; t < nt; t++) for (let e = 0; e < 3; e++) {
+        const a = I[t * 3 + e], b = I[t * 3 + (e + 1) % 3], k = a < b ? a * 1e6 + b : b * 1e6 + a;
+        const f = map.get(k); if (f) f.push(t); else map.set(k, [t]);
+      }
+      const list = [];
+      for (const [k, f] of map) {
+        if (f.length === 2 && FN[f[0] * 3] * FN[f[1] * 3] + FN[f[0] * 3 + 1] * FN[f[1] * 3 + 1] + FN[f[0] * 3 + 2] * FN[f[1] * 3 + 2] > 0.9995) continue;
+        list.push(Math.floor(k / 1e6), k % 1e6, f[0], f.length === 2 ? f[1] : -1);
+      }
+      const ne = list.length / 4, eb = new ArrayBuffer(ne * 32), dv = new DataView(eb);
+      for (let i = 0; i < ne; i++) for (let s = 0; s < 2; s++) {
+        const v = list[i * 4 + s], f1 = list[i * 4 + 2], f2 = list[i * 4 + 3], o = (i * 2 + s) * 16;
+        for (let k = 0; k < 3; k++) dv.setInt16(o + k * 2, q(P[v * 3 + k], k), true);
+        for (let k = 0; k < 3; k++) { dv.setInt8(o + 8 + k, qn(FN[f1 * 3 + k])); dv.setInt8(o + 12 + k, qn(FN[(f2 < 0 ? f1 : f2) * 3 + k])); }
+        dv.setInt8(o + 15, f2 < 0 ? 1 : 0);
+      }
+      const big = P.length / 3 > 65535;
+      return upload(fill, big ? Uint32Array.from(I) : Uint16Array.from(I), big, new Uint8Array(eb), ne * 2, lo, sz, lo, hi);
+    }
+    // plain world-space segments (dashed guides, screen drawings, sound arcs)
+    function lines(segs) {
+      const v = gl.createVertexArray(); gl.bindVertexArray(v);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(segs), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+      gl.bindVertexArray(null);
+      return { v, n: segs.length / 3 };
+    }
+
+    let W = 1, H = 1;
+    function size(w, h) { W = w; H = h; if (canvas.width !== w) canvas.width = w; if (canvas.height !== h) canvas.height = h; }
+    function camera(s, ar) {
+      const P = M.persp(s.fov, ar || W / H, 1, 1200);
+      // move the picture within the window (in halves of the window) without changing the view
+      if (s.shift) { P[8] -= s.shift[0]; P[9] -= s.shift[1]; }
+      return M.mul(P, M.look(s.eye, s.target));
+    }
+
+    /* s = { eye, target, fov, shift:[x,y], bg:[r,g,b], crease,
+             items: [{ mesh, m (model matrix), off:[x,y,z], col:[r,g,b,a], top (drawn over the rest), solid }],
+             lines: [{ set, col }] } */
+    function render(s) {
+      gl.viewport(0, 0, W, H);
+      gl.clearColor(s.bg[0], s.bg[1], s.bg[2], 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const vp = camera(s);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      const set = (pr, it) => { gl.uniformMatrix4fv(pr.u.model, false, it.m || M.I); gl.uniform3fv(pr.u.lo, it.mesh.lo); gl.uniform1f(pr.u.sz, it.mesh.sz); gl.uniform3fv(pr.u.off, it.off || [0, 0, 0]); };
+      const pass = (list) => {
+        gl.useProgram(F.p); gl.uniformMatrix4fv(F.u.vp, false, vp); gl.uniform4f(F.u.col, s.bg[0], s.bg[1], s.bg[2], 1);
+        gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
+        for (const it of list) if (it.solid) {
+          set(F, it); gl.bindVertexArray(it.mesh.fv);
+          gl.drawElements(gl.TRIANGLES, it.mesh.in, it.mesh.big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+        }
+        gl.disable(gl.POLYGON_OFFSET_FILL);
+        gl.useProgram(E.p); gl.uniformMatrix4fv(E.u.vp, false, vp); gl.uniform3fv(E.u.eye, s.eye); gl.uniform1f(E.u.crease, s.crease ?? 0.82);
+        for (const it of list) if (it.col[3] > 0.003) {
+          set(E, it); gl.uniform4fv(E.u.col, it.col); gl.bindVertexArray(it.mesh.ev); gl.drawArrays(gl.LINES, 0, it.mesh.en);
+        }
+      };
+      const items = s.items.filter((it) => it.col[3] > 0.003);
+      pass(items.filter((it) => !it.top));
+      if (s.lines && s.lines.length) {
+        gl.useProgram(Wp.p); gl.uniformMatrix4fv(Wp.u.vp, false, vp);
+        for (const l of s.lines) if (l.col[3] > 0.003) { gl.uniform4fv(Wp.u.col, l.col); gl.bindVertexArray(l.set.v); gl.drawArrays(gl.LINES, 0, l.set.n); }
+      }
+      const top = items.filter((it) => it.top);
+      if (top.length) { gl.clear(gl.DEPTH_BUFFER_BIT); pass(top); }
+      gl.bindVertexArray(null);
+      return vp;
+    }
+    return { gl, parts, size, render, mesh, lines, camera, M };
+  }
+  return { create, M };
+})();
