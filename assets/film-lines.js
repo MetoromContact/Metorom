@@ -276,19 +276,19 @@
       const h = hi[id] || 0;
       const a = 0.88 * (1 - 0.86 * dim * (1 - h));
       const o = OFF[id], off = o ? [o[0] * ex, o[1] * ex, o[2] * ex] : null;
-      items.push({ mesh: KIT.mesh(id), m: main, off, col: [INK[0], INK[1], INK[2], a], solid: true, top: h > 0.5 && dim > 0.3, sketch: true, w: 0.8, seed: 0.5 });
+      items.push({ mesh: KIT.mesh(id), m: main, off, col: [INK[0], INK[1], INK[2], a], solid: true, top: h > 0.5 && dim > 0.3, sketch: true, w: 0.8, seed: 0.5, wash: 0.5 });
     }
     // second speaker and the listeners
     const two = win(t, 29.3, 38.5, 0.7) * sc;
     if (two > 0.003) {
       const m2 = mm.place(S2.x, 0, S2.z, S2.a);
-      for (const id of KIT.ids) items.push({ mesh: KIT.mesh(id), m: m2, col: [INK[0], INK[1], INK[2], 0.88 * two], solid: two > 0.5, sketch: true, w: 0.8, seed: 2.5 });
+      for (const id of KIT.ids) items.push({ mesh: KIT.mesh(id), m: m2, col: [INK[0], INK[1], INK[2], 0.88 * two], solid: two > 0.5, sketch: true, w: 0.8, seed: 2.5, wash: 0.5 });
     }
     const p1 = win(t, 30.0, 38.5, 0.7), p23 = win(t, 38.8, 46.2, 0.7);
-    if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, xray: 0.42, seed: 1.7, m: mm.place(62, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
+    if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, xray: 0.42, wash: 0.36, seed: 1.7, m: mm.place(62, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
     if (p23 > 0.003) {
-      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, seed: 4.2, m: mm.place(33, FLOOR, 28, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
-      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, seed: 9.1, m: mm.place(65, FLOOR, 28, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, wash: 0.36, seed: 4.2, m: mm.place(33, FLOOR, 28, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, wash: 0.36, seed: 9.1, m: mm.place(65, FLOOR, 28, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
     }
     const lines = [
       { set: KIT.grid, col: [INK[0], INK[1], INK[2], 0.07 * sc] },
@@ -300,7 +300,7 @@
       { set: KIT.scr_prof, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 54.0, 57.4)] },
       { set: KIT.scr_now, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 57.4, END + 1)] },
     ];
-    return { ...cam, bg: BG, items, lines, crease: 0.82, dpr: DPR };
+    return { ...cam, bg: BG, items, lines, crease: 0.82, dpr: DPR, wash: [0.36, 0.43, 0.74] };
   }
 
   // where the chapter's subject sits on screen, for placing the words: centre x, y, left, right, top, bottom (0–1)
