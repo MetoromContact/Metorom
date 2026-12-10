@@ -308,12 +308,41 @@ parts['hornStand'] = ob(61); parts['connectors'] = ob(60); parts['plugs'] = ob(6
 parts['wire'] = merge(*[ob(i) for i in [63, 65, 66]])
 parts['plate'] = merge(*[ob(i) for i in [77] + list(range(78, 98)) + list(range(19, 35))])
 GUIDES = {}
-for name, J in (('figKnees', KNEES), ('figCross', CROSS)):
-    P_, T_, g_ = figure(J); parts[name] = (P_, T_); GUIDES[name] = g_
+# The listeners: Mixamo mannequins (posed in their FBX files, baked with three.js by tools/fbx-bake),
+# turned to face +x, sat on the floor and scaled so the ears are at the horn's height (16 above the floor).
+def fbx_figure(path):
+    r = json.load(open(path)); B = {k: np.array(v, float) for k, v in r['bones'].items()}
+    P = np.array(r['P'], float).reshape(-1, 3); T = np.array(r['I'], np.int64).reshape(-1, 3)
+    rot = lambda q: np.stack([q[..., 2], q[..., 1], -q[..., 0]], -1)   # +z (Mixamo forward) -> +x
+    P = rot(P); B = {k: rot(v) for k, v in B.items()}
+    floor = np.percentile(P[:, 1], 0.3)
+    top, head = B['HeadTop_End'], B['Head']
+    ear = head + 0.35 * (top - head)
+    s = 16.0 / (ear[1] - floor)
+    tf = lambda q: (q - np.array([0, floor, 0])) * s
+    P = tf(P); B = {k: tf(v) for k, v in B.items()}
+    P, T = weld(P, T, eps=1e-3); T = orient(P, T)
+    P, T = simplify(P, T, 14000)
+    nrm = lambda v: v / np.linalg.norm(v)
+    up = nrm(B['HeadTop_End'] - B['Head']); lat = nrm(B['LeftArm'] - B['RightArm'])
+    fwd = nrm(np.cross(lat, up)); fwd = fwd if fwd[0] > 0 else -fwd
+    hc = B['Head'] + 0.55 * (B['HeadTop_End'] - B['Head']); R = np.linalg.norm(B['HeadTop_End'] - B['Head']) * 0.75
+    g = []
+    g += cut(P, T, lat, hc @ lat, lambda q: np.linalg.norm(q - hc) < R and (q - hc) @ fwd > 0)            # head centre line
+    g += cut(P, T, up, hc @ up - 0.12 * R, lambda q: np.linalg.norm(q - hc) < R and (q - hc) @ fwd > -0.1)  # eye line
+    sp0, sp1 = B['Hips'], B['Neck']; sd = nrm(sp1 - sp0); tl = nrm(B['LeftShoulder'] - B['RightShoulder'])
+    tf_ = nrm(np.cross(tl, sd)); tf_ = tf_ if tf_ @ fwd > 0 else -tf_
+    def torso(q):
+        t_ = (q - sp0) @ sd
+        return 0.15 * np.linalg.norm(sp1 - sp0) < t_ < np.linalg.norm(sp1 - sp0) and (q - sp0 - sd * t_) @ tf_ > 0
+    g += cut(P, T, tl, sp0 @ tl, torso)                                                                     # centre line
+    return P, T, g
+for name, f in (('figCross', 'pose0.json'), ('figKnees', 'idle_0.json'), ('figKnees2', 'pose1.json')):
+    P_, T_, g_ = fbx_figure(f); parts[name] = (P_, T_); GUIDES[name] = g_
 
 info = {}
 # drivers and pods: only rims and outlines (no rings inside the rolled surround)
-CREASE = {'podR': -2, 'podL': -2, 'figKnees': -2, 'figCross': -2}
+CREASE = {'podR': -2, 'podL': -2, 'figKnees': -0.2, 'figCross': -0.2, 'figKnees2': -0.2}
 allP = np.vstack([p for p, t in parts.values()])
 lo = allP.min(0); size = float((allP.max(0) - lo).max())
 chunks = []; off = [0]

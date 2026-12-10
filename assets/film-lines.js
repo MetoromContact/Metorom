@@ -142,9 +142,9 @@
     three: { tg: [0.3, 5.5, 0], yaw: 0.55, pitch: 0.24, dist: 76, sx: 0.28, sy: 0 },
     level: { tg: [32, -1, 0], yaw: 0.5, pitch: 0.42, dist: 182, sx: 0, sy: -0.14 },
     level2: { tg: [32, -1, 0], yaw: 0.3, pitch: 0.36, dist: 172, sx: 0, sy: -0.14 },
-    together: { tg: [49, 3, 42], yaw: PI / 2 - 0.14, pitch: 0.07, dist: 64, sx: 0, sy: -0.12 },
-    together2: { tg: [49, 3, 42], yaw: PI / 2 - 0.02, pitch: 0.05, dist: 60, sx: 0, sy: -0.12 },
-    ears: { tg: [31, 3, 41], yaw: PI / 2, pitch: 0.03, dist: 98, sx: 0, sy: -0.1 },
+    together: { tg: [50, 3, 42], yaw: PI / 2 - 0.14, pitch: 0.07, dist: 76, sx: 0, sy: -0.12 },
+    together2: { tg: [50, 3, 42], yaw: PI / 2 - 0.02, pitch: 0.05, dist: 72, sx: 0, sy: -0.12 },
+    ears: { tg: [36, 3, 41], yaw: PI / 2, pitch: 0.03, dist: 108, sx: 0, sy: -0.1 },
     back: { tg: [-4.9, 0, -9.2], yaw: PI + 0.55, pitch: 0.12, dist: 38, sx: -0.36, sy: 0 },
     back2: { tg: [-4.9, 0.4, -9.2], yaw: PI + 0.28, pitch: 0.1, dist: 27, sx: -0.34, sy: 0 },
     room: { tg: SCREEN, yaw: PI + 0.12, pitch: 0.04, dist: 5.6, sx: 0.28, sy: 0 },
@@ -268,17 +268,17 @@
   let W = 0, H = 0, DPR = 1, box = null;
   async function start() {
     try {
-      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=7");
+      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=8");
     } catch (e) { L = null; }
     if (!L) { root.classList.add("mf--nogl"); return; }
     const parts = L.parts;
     KIT.ids = Object.keys(parts).filter((id) => !id.startsWith("fig"));
     KIT.mesh = (id) => parts[id];
-    KIT.cross = parts.figCross; KIT.knees = parts.figKnees;
+    KIT.cross = parts.figCross; KIT.knees = parts.figKnees; KIT.knees2 = parts.figKnees2 || parts.figKnees;
     // guides in the floor scenes
     const m1 = M().place(S1.x, 0, S1.z, S1.a), m2 = M().place(S2.x, 0, S2.z, S2.a);
     const horn1 = M().apply(m1, [6.6, 9.95, 0]), horn2 = M().apply(m2, [6.6, 9.95, 0]);
-    const earA = [33 - 1.5, FLOOR + 16, SZ], earB = [65 + 1.5, FLOOR + 16, SZ];
+    const earA = [27 + 3.3, FLOOR + 16, SZ], earB = [73 - 4.3, FLOOR + 16, SZ + 0.8];
     const g1 = [], g2 = [], waves = [], grid = [];
     dashed(g1, earA, earB);
     dashed(g2, horn1, earA);
@@ -339,10 +339,10 @@
         wash: MK ? two : 0.5, mcol: MK ? MCOL[id] || METAL : null, silW: MK ? 2.6 : 0, shadow: MK });
     }
     const p1 = win(t, 30.0, 38.5, 0.7), p23 = win(t, 38.8, 46.2, 0.7);
-    if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, xray: 0.42, wash: MK ? 0.5 : 0.36, mcol: MK ? SKIN : null, silW: MK ? 2.2 : 0, shadow: MK, seed: 1.7, m: mm.place(66, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
+    if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, xray: 0.17, wash: MK ? 0 : 0.3, w: 0.9, shadow: MK, seed: 1.7, m: mm.place(66, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
     if (p23 > 0.003) {
-      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, wash: MK ? 0.5 : 0.36, mcol: MK ? SKIN : null, silW: MK ? 2.2 : 0, shadow: MK, seed: 4.2, m: mm.place(33, FLOOR, SZ, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
-      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, wash: MK ? 0.5 : 0.36, mcol: MK ? SKIN : null, silW: MK ? 2.2 : 0, shadow: MK, seed: 9.1, m: mm.place(65, FLOOR, SZ, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, sketch: true, xray: 0.17, wash: MK ? 0 : 0.3, w: 0.9, shadow: MK, seed: 4.2, m: mm.place(27, FLOOR, SZ, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees2, sketch: true, xray: 0.17, wash: MK ? 0 : 0.3, w: 0.9, shadow: MK, seed: 9.1, m: mm.place(73, FLOOR, SZ, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
     }
     const build = MK ? (1 - sc) * (1 - win(t, 49.6, END + 2, 1.2)) : 0;
     const lines = [
