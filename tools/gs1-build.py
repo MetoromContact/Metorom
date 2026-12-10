@@ -306,7 +306,9 @@ parts['standL'] = ob(57); parts['standR'] = ob(58)
 parts['horn'] = ob(68); parts['hornDriver'] = ob(64); parts['hornCover'] = ob(62)
 parts['hornStand'] = ob(61); parts['connectors'] = ob(60); parts['plugs'] = ob(67)
 parts['wire'] = merge(*[ob(i) for i in [63, 65, 66]])
-parts['plate'] = merge(*[ob(i) for i in [77] + list(range(78, 98)) + list(range(19, 35))])
+# the volume / profile knob is its own part so the film can turn it
+parts['plate'] = merge(*[ob(i) for i in [77] + [i for i in range(78, 98) if i != 91] + list(range(19, 35))])
+parts['knob'] = ob(91)
 GUIDES = {}
 # The listeners: Mixamo mannequins (posed in their FBX files, baked with three.js by tools/fbx-bake),
 # turned to face +x, sat on the floor and scaled so the ears are at the horn's height (16 above the floor).
