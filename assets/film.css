@@ -28,3 +28,8 @@
 .mf--nogl .mf__stage{background:#f4f3ef url(/assets/film/d/f0001.webp) center/contain no-repeat}
 /* phones: the drawing fades into the paper above the words, so text never sits on dense lines */
 .mf--lines.is-portrait .mf__canvas{-webkit-mask-image:linear-gradient(#000 0,#000 58%,transparent 76%);mask-image:linear-gradient(#000 0,#000 58%,transparent 76%)}
+
+/* the GROUND SOUND wordmark behind the opening screen: ink on the paper, faint, leaving with the intro */
+.mf__mark{position:absolute;right:3%;bottom:4%;width:clamp(140px,15vw,260px);height:auto;aspect-ratio:308.1/146;pointer-events:none;mix-blend-mode:multiply;opacity:calc(.22 * var(--mark,1));transition:opacity .2s linear}
+.mf--lines.is-portrait .mf__mark{width:30vw;right:5%;bottom:4%}
+@media (prefers-reduced-motion:reduce){.mf__mark{transition:none}}

@@ -1,0 +1,8 @@
+/* Inter (Rasmus Andersson, rsms.me/inter), served by Google Fonts (linked in each page's head).
+   Inter draws the Latin text; Japanese has no glyphs in Inter and falls through to the device's own
+   Japanese font, in the same order everywhere on the site.
+   Headings are bold (700), paragraphs regular (400). */
+html body,html body *,html body *::before,html body *::after{
+  font-family:"Inter","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif!important}
+html body :is(h1,h2,h3,h4,h5,h6,.cp-title,.mf__title,.mtf__nlTitle){font-weight:700!important}
+html body :is(p,.mf__body,.mtf__desc,.mtf__nlBody,.cp-note){font-weight:400!important}
