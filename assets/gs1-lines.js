@@ -29,7 +29,7 @@ window.GS1Lines = (() => {
                mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
   const VS_SK = HEAD + NOISE + `
   in vec4 pa; in vec4 n1; in vec4 n2; in vec4 pb;
-  uniform vec3 eye; uniform float crease; uniform vec2 px; uniform float wbase; uniform float seed; uniform float silW;
+  uniform vec3 eye; uniform float crease; uniform vec2 px; uniform float wbase; uniform float seed; uniform float silW; uniform float pscale; uniform float wmin;
   out float vSide; out float vA; out float vSil;
   void main(){
     int id = gl_VertexID;
@@ -48,10 +48,15 @@ window.GS1Lines = (() => {
     vec2 nr = vec2(-d.y, d.x);
     vec3 W = mix(A, B, t) + seed;
     float pressure = noise(W * 0.55);
-    float width = wbase * (0.45 + 1.7 * pressure * pressure) * (sil ? silW : 1.0);
+    // the line keeps its weight relative to the drawing: about 0.09 model units wide, so it thins in
+    // wide shots and on small screens, never thinner than wmin and never heavier than the old fixed width
+    float ppu = pscale / max(ca.w, 1e-3);
+    float wmax = wbase * (sil ? silW : 1.0);
+    float wpx = clamp(0.09 * ppu * (sil ? silW : 1.0), wmin, wmax);
+    float width = wpx * (0.45 + 1.7 * pressure * pressure);
     float gap = noise(W * 0.32 + 7.3);
     vA = smoothstep(0.1, 0.2, gap) * (0.75 + 0.25 * pressure);
-    float wob = (noise(W * 1.3 + 3.1) - 0.5) * 1.6;
+    float wob = (noise(W * 1.3 + 3.1) - 0.5) * 1.6 * min(1.0, wpx / wbase);
     vec4 c = t < 0.5 ? ca : cb;
     vec2 off = (nr * (side * width * 0.5 + wob) + d * (t < 0.5 ? -1.0 : 1.0) * width * 0.6) * px;
     gl_Position = c + vec4(off * c.w, 0.0, 0.0);
@@ -134,7 +139,7 @@ window.GS1Lines = (() => {
     attrs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col", "px", "wbase", "seed", "wash", "mode", "mcol", "silW", "silCol", "silMix", "cdir"]) u[n] = gl.getUniformLocation(p, n);
+    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col", "px", "wbase", "seed", "wash", "mode", "mcol", "silW", "silCol", "silMix", "cdir", "pscale", "wmin"]) u[n] = gl.getUniformLocation(p, n);
     return { p, u };
   }
 
@@ -280,7 +285,7 @@ window.GS1Lines = (() => {
         const sk = list.filter((it) => it.sketch && it.col[3] > 0.003);
         if (sk.length) {
           gl.useProgram(SK.p); gl.uniformMatrix4fv(SK.u.vp, false, vp); gl.uniform3fv(SK.u.eye, s.eye);
-          gl.uniform2f(SK.u.px, 2 / W, 2 / H); gl.uniform1f(SK.u.wbase, (s.dpr || 1) * 2.1);
+          gl.uniform2f(SK.u.px, 2 / W, 2 / H); gl.uniform1f(SK.u.pscale, (H / 2) / Math.tan(s.fov / 2)); gl.uniform1f(SK.u.wmin, (s.dpr || 1) * 0.55); gl.uniform1f(SK.u.wbase, (s.dpr || 1) * 2.1);
           gl.depthMask(false);
           for (const it of sk) {
             gl.uniform1f(SK.u.silW, it.silW || 1); gl.uniform3fv(SK.u.silCol, s.silCol || [0, 0, 0]); gl.uniform1f(SK.u.silMix, it.silW ? 1 : 0);
