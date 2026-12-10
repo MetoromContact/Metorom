@@ -1,7 +1,7 @@
 /* Ground Sound I — scroll-driven film for the product page.
    The render is a frame sequence (assets/film/f0001.webp …) drawn to a canvas.
-   Scrolling sets the film position; the picture glides to it, and when scrolling stops
-   the page settles on the nearest part so each explanation can be read in full.
+   Scrolling sets the film position and the picture glides to it. The page scrolls freely,
+   with no snapping: it stays wherever the reader stops.
    Regenerate the frames from a new render with tools/film-frames.sh. */
 (() => {
   const root = document.getElementById("metorom-film");
@@ -457,47 +457,7 @@
     kick();
   }
 
-  // ---------- settle on the nearest part when scrolling stops ----------
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const stops = PARTS.map((p) => (p.kind === "intro" ? 0 : (p.s0 + p.s1) / 2));
-  let idle = 0, glide = 0, touching = false, lastY = window.scrollY, dir = 1;
-  function settle() {
-    if (reduce || touching || glide) return;
-    const s = scrollPos();
-    if (s < -0.02 || s > TOTAL - 0.05) return;
-    let a = 0;
-    for (let i = 0; i < stops.length; i++) if (stops[i] <= s + 0.001) a = i;
-    const b = Math.min(stops.length - 1, a + 1);
-    if (Math.abs(stops[a] - s) < 0.01 || a === b) return;
-    const f = (s - stops[a]) / (stops[b] - stops[a]);
-    const go = dir > 0 ? (f > 0.12 ? b : a) : f < 0.88 ? a : b;
-    const y = sectionTop() + stops[go] * unit();
-    const y0 = window.scrollY, dist = y - y0, t0 = performance.now();
-    const dur = Math.min(2000, Math.max(800, 600 + Math.abs(dist) * 0.9));
-    const step = (now) => {
-      const k = Math.min(1, (now - t0) / dur);
-      const e = 0.5 - 0.5 * Math.cos(Math.PI * k);
-      window.scrollTo({ top: y0 + dist * e, behavior: "instant" });
-      lastY = window.scrollY;
-      glide = k < 1 ? requestAnimationFrame(step) : 0;
-    };
-    glide = requestAnimationFrame(step);
-  }
-  const stopGlide = () => { if (glide) { cancelAnimationFrame(glide); glide = 0; } };
-  window.addEventListener("scroll", () => {
-    onScroll();
-    if (glide) return;
-    const y = window.scrollY;
-    if (Math.abs(y - lastY) > 0.5) dir = y > lastY ? 1 : -1;
-    lastY = y;
-    clearTimeout(idle);
-    idle = setTimeout(settle, 550);
-  }, { passive: true });
-  for (const ev of ["wheel", "keydown", "mousedown"]) window.addEventListener(ev, stopGlide, { passive: true });
-  window.addEventListener("touchstart", () => { touching = true; stopGlide(); }, { passive: true });
-  const release = () => { touching = false; clearTimeout(idle); idle = setTimeout(settle, 300); };
-  window.addEventListener("touchend", release, { passive: true });
-  window.addEventListener("touchcancel", release, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", () => { resize(); onScroll(); });
   // fonts, images or the page above loading in can move the section: measure again then
   if (window.ResizeObserver) new ResizeObserver(() => { geo = null; onScroll(); }).observe(document.body);
