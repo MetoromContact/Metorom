@@ -212,7 +212,7 @@ window.GS1Lines = (() => {
           gl.uniform2f(SK.u.px, 2 / W, 2 / H); gl.uniform1f(SK.u.wbase, (s.dpr || 1) * 2.1);
           gl.depthMask(false);
           for (const it of sk) {
-            set(SK, it); gl.uniform1f(SK.u.crease, it.crease ?? it.mesh.crease ?? s.crease ?? 0.82); gl.uniform1f(SK.u.seed, it.seed || 0);
+            set(SK, it); gl.uniform1f(SK.u.crease, it.crease ?? it.mesh.crease ?? s.crease ?? 0.82); gl.uniform1f(SK.u.seed, it.seed || 0); gl.uniform1f(SK.u.wbase, (s.dpr || 1) * 2.1 * (it.w || 1));
             gl.bindVertexArray(it.mesh.sv);
             if (it.xray) { // construction lines: the far side of the body shows through, lighter
               gl.disable(gl.DEPTH_TEST);
