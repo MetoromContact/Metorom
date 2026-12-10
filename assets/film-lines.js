@@ -144,7 +144,7 @@
     level2: { tg: [32, -1, 0], yaw: 0.3, pitch: 0.36, dist: 172, sx: 0, sy: -0.14 },
     together: { tg: [50, 3, 42], yaw: PI / 2 - 0.14, pitch: 0.07, dist: 76, sx: 0, sy: -0.12 },
     together2: { tg: [50, 3, 42], yaw: PI / 2 - 0.02, pitch: 0.05, dist: 72, sx: 0, sy: -0.12 },
-    ears: { tg: [36, 3, 41], yaw: PI / 2, pitch: 0.03, dist: 108, sx: 0, sy: -0.1 },
+    ears: { tg: [36, 3, 41], yaw: PI / 2 - 0.24, pitch: 0.11, dist: 108, sx: 0, sy: -0.1 },
     back: { tg: [-4.9, 0, -9.2], yaw: PI + 0.55, pitch: 0.12, dist: 38, sx: -0.36, sy: 0 },
     back2: { tg: [-4.9, 0.4, -9.2], yaw: PI + 0.28, pitch: 0.1, dist: 27, sx: -0.34, sy: 0 },
     room: { tg: [30, 16, -4], yaw: 0.95, pitch: 0.36, dist: 185, sx: 0.2, sy: -0.02 },
@@ -437,6 +437,7 @@
     for (const z of [-9.17, 9.17]) { ext([-3, 9.2, z], [5.8, 9.2, z], 3); ext([5.8, 6.2, z], [5.8, 12.2, z], 1.2); ext([5.8, 9.2, z - 3], [5.8, 9.2, z + 3], 1.2); }
     ext([6.6, 9.95, -6.3], [6.6, 9.95, 6.3], 2.5); ext([0.3, -6, 0], [0.3, 12.2, 0], 2.4);
     KIT.guides = L.lines(gd);
+    KIT.wavePath = [horn1, earB]; KIT.waveV = L.dynLines(800); KIT.waveH = L.dynLines(800);
     KIT.ears = L.lines(g1); KIT.hornLine = L.lines(g2); KIT.waves = L.lines(waves); KIT.grid = L.lines(grid);
     KIT.screen = L.dynLines(6000);
     const rs = roomStatic(); KIT.room = L.lines(rs.out); KIT.roomFaint = L.lines(rs.faint);
@@ -490,7 +491,7 @@
     const lines = [
       { set: KIT.guides, col: [0.1, 0.1, 0.16, 0.32 * build], over: true },
       { set: KIT.grid, col: [INK[0], INK[1], INK[2], 0.07 * sc] },
-      { set: KIT.ears, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 39.6, 46.2, 0.6)] },
+      { set: KIT.ears, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 43.3, 46.2, 0.6)] },
       { set: KIT.hornLine, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 43.4, 46.2, 0.6)] },
       { set: KIT.screen, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 49.6, 57.6, 0.6)] },
     ];
@@ -499,6 +500,25 @@
       const rf = roomFrame(t, performance.now() / 1000); KIT.roomA.set(rf.out); KIT.roomB.set(rf.soft);
       lines.push({ set: KIT.room, col: [INK[0], INK[1], INK[2], 0.55 * rw] }, { set: KIT.roomFaint, col: [INK[0], INK[1], INK[2], 0.22 * rw] },
         { set: KIT.roomA, col: [INK[0], INK[1], INK[2], 0.9 * rw] }, { set: KIT.roomB, col: [INK[0], INK[1], INK[2], 0.6 * rw] });
+    }
+    // ears at horn height: a sound wave grows out of the horn and runs through both listeners' ears,
+    // drawn as two sine waves at right angles (up-down and side to side) around the height line
+    const ew = win(t, 43.0, 46.2, 0.5);
+    if (ew > 0.003) {
+      const [A, B] = KIT.wavePath, clock = performance.now() / 1000, grow = sm(ramp(t, 43.0, 44.6));
+      const Lw = Math.hypot(B[0] - A[0], B[2] - A[2]), dx = (B[0] - A[0]) / Lw, dz = (B[2] - A[2]) / Lw, sx = -dz, szz = dx;
+      const V = [], Hh = [], n = 260;
+      let pv = null, ph = null;
+      for (let i = 0; i <= n * grow; i++) {
+        const s_ = (i / n) * Lw, env = Math.min(1, s_ / 4) * Math.min(1, (Lw * grow - s_) / 3 + 0.001);
+        const w = Math.sin(s_ * 0.55 - clock * 4.2) * 1.6 * Math.max(0, env);
+        const base = [A[0] + dx * s_, A[1], A[2] + dz * s_];
+        const cv = [base[0], base[1] + w, base[2]], ch = [base[0] + sx * w, base[1], base[2] + szz * w];
+        if (pv) { V.push(...pv, ...cv); Hh.push(...ph, ...ch); }
+        pv = cv; ph = ch;
+      }
+      KIT.waveV.set(V); KIT.waveH.set(Hh);
+      lines.push({ set: KIT.waveV, col: [INK[0], INK[1], INK[2], 0.9 * ew] }, { set: KIT.waveH, col: [INK[0], INK[1], INK[2], 0.45 * ew] });
     }
     const snd = soundFrame(t, cam, performance.now() / 1000);
     snd.fade.forEach(([R, G, a], i) => {
