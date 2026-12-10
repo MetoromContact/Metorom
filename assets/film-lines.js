@@ -490,7 +490,7 @@
     const lines = [
       { set: KIT.guides, col: [0.1, 0.1, 0.16, 0.32 * build], over: true },
       { set: KIT.grid, col: [INK[0], INK[1], INK[2], 0.07 * sc] },
-      { set: KIT.ears, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 39.6, 46.2, 0.6)] },
+      { set: KIT.ears, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 43.3, 46.2, 0.6)] },
       { set: KIT.hornLine, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 43.4, 46.2, 0.6)] },
       { set: KIT.screen, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 49.6, 57.6, 0.6)] },
     ];
