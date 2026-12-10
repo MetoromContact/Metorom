@@ -478,14 +478,14 @@
     const two = win(t, 29.3, 38.5, 0.7) * sc;
     if (two > 0.003) {
       const m2 = mm.place(S2.x, 0, S2.z, S2.a);
-      for (const id of KIT.ids) items.push({ mesh: KIT.mesh(id), m: m2, col: [(LINE || INK)[0], (LINE || INK)[1], (LINE || INK)[2], 0.88 * two], solid: two > 0.5, sketch: true, w: MK ? 0.7 : 0.8, seed: 2.5,
+      for (const id of KIT.ids) items.push({ mesh: KIT.mesh(id), m: m2, col: [(LINE || INK)[0], (LINE || INK)[1], (LINE || INK)[2], 0.88 * two], solid: two > 0.01, sketch: true, w: MK ? 0.7 : 0.8, seed: 2.5,
         wash: MK ? two : 0.5, mcol: MK ? MCOL[id] || METAL : null, silW: MK ? 2.6 : 0, shadow: MK });
     }
     const p1 = win(t, 30.0, 38.5, 0.7), p23 = win(t, 38.8, 46.2, 0.7);
-    if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, xray: 0.17, wash: MK ? 0 : 0.3, w: 0.9, shadow: MK, seed: 1.7, m: mm.place(66, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
+    if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, xray: 0.17, wash: MK ? 0 : 0.3, w: 0.9, shadow: MK, seed: 1.7, m: mm.place(66, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.01 });
     if (p23 > 0.003) {
-      items.push({ mesh: KIT.knees, sketch: true, xray: 0.17, wash: MK ? 0 : 0.3, w: 0.9, shadow: MK, seed: 4.2, m: mm.place(27, FLOOR, SZ, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
-      items.push({ mesh: KIT.knees2, sketch: true, xray: 0.17, wash: MK ? 0 : 0.3, w: 0.9, shadow: MK, seed: 9.1, m: mm.place(73, FLOOR, SZ, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, sketch: true, xray: 0.17, wash: MK ? 0 : 0.3, w: 0.9, shadow: MK, seed: 4.2, m: mm.place(27, FLOOR, SZ, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.01 });
+      items.push({ mesh: KIT.knees2, sketch: true, xray: 0.17, wash: MK ? 0 : 0.3, w: 0.9, shadow: MK, seed: 9.1, m: mm.place(73, FLOOR, SZ, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.01 });
     }
     const build = MK ? (1 - sc) * (1 - win(t, 49.6, END + 2, 1.2)) : 0;
     const lines = [
