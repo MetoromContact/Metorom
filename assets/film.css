@@ -23,3 +23,6 @@
 .mf.is-portrait .mf__title{font-size:clamp(1.6rem,7.4vw,2.6rem)}
 .mf.is-portrait .mf__part--intro .mf__title,.mf.is-portrait .mf__part--scene .mf__title{font-size:clamp(1.9rem,8.2vw,3.2rem)}
 .mf.is-portrait .mf__part--detail .mf__title,.mf.is-portrait .mf__part--detail .mf__body,.mf.is-portrait .mf__part--intro .mf__title,.mf.is-portrait .mf__part--intro .mf__body{text-shadow:none}
+/* line film: on phones the words can sit over the drawing, so give them a soft halo in the page colour */
+.mf--lines.is-portrait .mf__title,.mf--lines.is-portrait .mf__body{text-shadow:0 0 2px #f4f3ef,0 0 10px #f4f3ef,0 0 22px #f4f3ef,0 0 34px #f4f3ef}
+.mf--nogl .mf__stage{background:#f4f3ef url(/assets/film/d/f0001.webp) center/contain no-repeat}
