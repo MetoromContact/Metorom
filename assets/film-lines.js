@@ -285,10 +285,10 @@
       for (const id of KIT.ids) items.push({ mesh: KIT.mesh(id), m: m2, col: [INK[0], INK[1], INK[2], 0.88 * two], solid: two > 0.5 });
     }
     const p1 = win(t, 30.0, 38.5, 0.7), p23 = win(t, 38.8, 46.2, 0.7);
-    if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, seed: 1.7, m: mm.place(62, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
+    if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, xray: 0.42, seed: 1.7, m: mm.place(62, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
     if (p23 > 0.003) {
-      items.push({ mesh: KIT.knees, sketch: true, seed: 4.2, m: mm.place(33, FLOOR, 28, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
-      items.push({ mesh: KIT.knees, sketch: true, seed: 9.1, m: mm.place(65, FLOOR, 28, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, seed: 4.2, m: mm.place(33, FLOOR, 28, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, seed: 9.1, m: mm.place(65, FLOOR, 28, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
     }
     const lines = [
       { set: KIT.grid, col: [INK[0], INK[1], INK[2], 0.07 * sc] },
