@@ -69,7 +69,7 @@ window.GS1Lines = (() => {
   // with blotches and paper grain; the background colour still hides lines behind surfaces
   const FS_WASH = `#version 300 es
   precision highp float;` + NOISE + `
-  uniform vec4 col; uniform vec4 wash; uniform vec3 eye; uniform float seed; uniform int mode; uniform vec3 mcol;
+  uniform vec4 col; uniform vec4 wash; uniform vec3 eye; uniform float seed; uniform int mode; uniform vec3 mcol; uniform vec3 cdir;
   in vec3 vW; out vec4 o;
   void main(){
     vec2 fc = gl_FragCoord.xy;
@@ -81,17 +81,29 @@ window.GS1Lines = (() => {
     vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
     if (dot(n, eye - vW) < 0.0) n = -n;
     vec3 L = normalize(vec3(0.75, 0.75, 0.45));
-    if (mode == 1) { // marker rendering: a few flat tones laid in long slanted strokes, highlights left as paper
+    if (mode == 1) { // marker rendering: decisive flat tones with crisp edges, laid in straight parallel strokes
+      // lit from the viewer's upper left, whichever side the camera is on
+      vec3 Vd = normalize(vec3(cdir.x, 0.0, cdir.z) + 1e-5), rt = normalize(cross(vec3(0.0, 1.0, 0.0), Vd));
+      L = normalize(Vd * 0.9 + vec3(0.0, 1.0, 0.0) - rt * 0.35);
       float sh = 1.0 - max(dot(n, L), 0.0);
-      vec2 r = vec2(fc.x * 0.96 + fc.y * 0.28, fc.y * 0.96 - fc.x * 0.28);
-      float streak = noise(vec3(r.x * 0.11, r.y * 0.005, seed)) - 0.5;
-      float streak2 = noise(vec3(r.x * 0.35, r.y * 0.01, seed + 4.0)) - 0.5;
-      float v = sh + streak * 0.24 + streak2 * 0.08;
-      float b1 = smoothstep(0.22, 0.25, v), b2 = smoothstep(0.5, 0.53, v), b3 = smoothstep(0.76, 0.79, v);
+      float aa = max(fwidth(sh), 0.004);
+      float b1 = smoothstep(0.32 - aa, 0.32 + aa, sh), b2 = smoothstep(0.55 - aa, 0.55 + aa, sh), b3 = smoothstep(0.82 - aa, 0.82 + aa, sh);
+      if (dot(mcol, vec3(0.33)) < 0.3) { b1 = 1.0; b2 = 1.0; b3 = smoothstep(0.86 - aa, 0.86 + aa, sh) * 0.6; } // dark parts: one solid pass
+      // the marker's own strokes: straight, parallel, slightly darker where they overlap; they change
+      // the tone inside a band, never its edge
+      vec2 dir = normalize(vec2(0.22, 1.0)), across = vec2(dir.y, -dir.x);
+      float u = dot(fc, across), w = dot(fc, dir);
+      float stroke = noise(vec3(u * 0.075, w * 0.0018, seed)) * 0.65 + noise(vec3(u * 0.22, w * 0.003, seed + 7.0)) * 0.35;
+      float k = 0.9 + 0.2 * stroke;
       vec3 c = col.rgb;
-      c = mix(c, mix(col.rgb, mcol, 0.5), b1 * wash.a);
-      c = mix(c, mcol, b2 * wash.a);
-      c = mix(c, mcol * 0.5, b3 * wash.a * 0.9);
+      c = mix(c, mix(col.rgb, mcol, 0.42 * k), b1 * wash.a);
+      c = mix(c, mcol * (1.06 - 0.12 * stroke), b2 * wash.a);
+      c = mix(c, mcol * (0.42 + 0.08 * stroke), b3 * wash.a);
+      // a clean white highlight where the light glances off the surface toward the eye
+      vec3 V = normalize(eye - vW), R = reflect(-L, n);
+      float sp = dot(R, V), sa = max(fwidth(sp), 0.004);
+      float hl = dot(mcol, vec3(0.33)) < 0.3 ? 0.96 : 0.9;
+      c = mix(c, col.rgb, smoothstep(hl - sa, hl + sa, sp) * wash.a);
       o = vec4(c, 1.0); return;
     }
     float shade = 1.0 - max(dot(n, L), 0.0);                 // 0 lit … 1 away from the light
@@ -120,7 +132,7 @@ window.GS1Lines = (() => {
     attrs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col", "px", "wbase", "seed", "wash", "mode", "mcol", "silW", "silCol", "silMix"]) u[n] = gl.getUniformLocation(p, n);
+    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col", "px", "wbase", "seed", "wash", "mode", "mcol", "silW", "silCol", "silMix", "cdir"]) u[n] = gl.getUniformLocation(p, n);
     return { p, u };
   }
 
@@ -244,7 +256,7 @@ window.GS1Lines = (() => {
       const pass = (list) => {
         gl.useProgram(F.p); gl.uniformMatrix4fv(F.u.vp, false, vp); gl.uniform4f(F.u.col, s.bg[0], s.bg[1], s.bg[2], 1);
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
-        gl.uniform3fv(F.u.eye, s.eye);
+        gl.uniform3fv(F.u.eye, s.eye); gl.uniform3f(F.u.cdir, s.eye[0] - s.target[0], s.eye[1] - s.target[1], s.eye[2] - s.target[2]);
         for (const it of list) if (it.solid) {
           set(F, it); gl.bindVertexArray(it.mesh.fv);
           const w = it.wash || 0, wc = s.wash || [0.3, 0.38, 0.72];

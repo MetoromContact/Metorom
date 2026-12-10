@@ -283,6 +283,12 @@
     kick();
   }
 
+  // the marker look is lit from the viewer's upper left; the shadow falls the other way
+  function camLight(cam) {
+    const v = [cam.eye[0] - cam.target[0], 0, cam.eye[2] - cam.target[2]], l = Math.hypot(v[0], v[2]) || 1;
+    const d = [v[0] / l, 0, v[2] / l], rt = [d[2], 0, -d[0]];
+    return [d[0] * 0.9 - rt[0] * 0.35, 1.25, d[2] * 0.9 - rt[2] * 0.35];
+  }
   // everything that is drawn at film time t
   function sceneAt(t) {
     const ar = W / H, cam = shotAt(t, ar), mm = M();
@@ -325,7 +331,7 @@
       { set: KIT.scr_prof, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 54.0, 57.4)] },
       { set: KIT.scr_now, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 57.4, END + 1)] },
     ];
-    return { ...cam, bg: BG, items, lines, crease: 0.82, dpr: DPR, wash: [0.36, 0.43, 0.74], silCol: [0.05, 0.05, 0.09], shadow: MK ? { L: [0.62, 1.25, 0.42], y: FLOOR, a: 1 } : null };
+    return { ...cam, bg: BG, items, lines, crease: 0.82, dpr: DPR, wash: [0.36, 0.43, 0.74], silCol: [0.05, 0.05, 0.09], shadow: MK ? { L: camLight(cam), y: FLOOR, a: 1 } : null };
   }
 
   // where the chapter's subject sits on screen, for placing the words: centre x, y, left, right, top, bottom (0–1)
