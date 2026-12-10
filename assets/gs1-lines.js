@@ -86,14 +86,16 @@ window.GS1Lines = (() => {
       vec3 Vd = normalize(vec3(cdir.x, 0.0, cdir.z) + 1e-5), rt = normalize(cross(vec3(0.0, 1.0, 0.0), Vd));
       L = normalize(Vd * 0.9 + vec3(0.0, 1.0, 0.0) - rt * 0.35);
       float sh = 1.0 - max(dot(n, L), 0.0);
-      float aa = max(fwidth(sh), 0.004);
+      // tone edges blend over a small range, so a face moving between tones as the view turns fades
+      // gradually instead of flipping, while bands on curved parts stay crisp
+      float aa = max(fwidth(sh), 0.055);
       float b1 = smoothstep(0.32 - aa, 0.32 + aa, sh), b2 = smoothstep(0.55 - aa, 0.55 + aa, sh), b3 = smoothstep(0.82 - aa, 0.82 + aa, sh);
       if (dot(mcol, vec3(0.33)) < 0.3) { b1 = 1.0; b2 = 1.0; b3 = smoothstep(0.86 - aa, 0.86 + aa, sh) * 0.6; } // dark parts: one solid pass
       // the marker's own strokes: straight, parallel, slightly darker where they overlap; they change
       // the tone inside a band, never its edge
-      vec2 dir = normalize(vec2(0.22, 1.0)), across = vec2(dir.y, -dir.x);
-      float u = dot(fc, across), w = dot(fc, dir);
-      float stroke = noise(vec3(u * 0.075, w * 0.0018, seed)) * 0.65 + noise(vec3(u * 0.22, w * 0.003, seed + 7.0)) * 0.35;
+      // strokes are fixed to the object (not the screen), so they do not swim as the camera moves
+      float u = dot(vW, normalize(vec3(0.8, 0.12, 0.6))), w = vW.y;
+      float stroke = noise(vec3(u * 2.4, w * 0.06, seed)) * 0.65 + noise(vec3(u * 6.5, w * 0.1, seed + 7.0)) * 0.35;
       float k = 0.9 + 0.2 * stroke;
       vec3 c = col.rgb;
       c = mix(c, mix(col.rgb, mcol, 0.42 * k), b1 * wash.a);
@@ -101,7 +103,7 @@ window.GS1Lines = (() => {
       c = mix(c, mcol * (0.42 + 0.08 * stroke), b3 * wash.a);
       // a clean white highlight where the light glances off the surface toward the eye
       vec3 V = normalize(eye - vW), R = reflect(-L, n);
-      float sp = dot(R, V), sa = max(fwidth(sp), 0.004);
+      float sp = dot(R, V), sa = max(fwidth(sp), 0.025);
       float hl = dot(mcol, vec3(0.33)) < 0.3 ? 0.96 : 0.9;
       c = mix(c, col.rgb, smoothstep(hl - sa, hl + sa, sp) * wash.a);
       o = vec4(c, 1.0); return;
@@ -233,6 +235,15 @@ window.GS1Lines = (() => {
       return { v, n: segs.length / 3 };
     }
 
+    // a line set that can be redrawn every frame (the animated screen)
+    function dynLines(max) {
+      const v = gl.createVertexArray(); gl.bindVertexArray(v);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, max * 12, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+      gl.bindVertexArray(null);
+      const o = { v, n: 0, set(segs) { const a = new Float32Array(segs.slice(0, max * 3)); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, a); o.n = a.length / 3; } };
+      return o;
+    }
     let W = 1, H = 1;
     function size(w, h) { W = w; H = h; if (canvas.width !== w) canvas.width = w; if (canvas.height !== h) canvas.height = h; }
     function camera(s, ar) {
@@ -319,7 +330,7 @@ window.GS1Lines = (() => {
       gl.bindVertexArray(null);
       return vp;
     }
-    return { gl, parts, size, render, mesh, lines, camera, M };
+    return { gl, parts, size, render, mesh, lines, dynLines, camera, M };
   }
   return { create, M };
 })();
