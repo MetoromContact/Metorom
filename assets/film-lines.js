@@ -46,17 +46,17 @@
     { t: [46.2, 50.4], w: 1, side: "r",
       en: { title: "On the back", body: "A small screen, a knob and a few buttons. Everything is set right on the speaker." },
       ja: { title: "背面で操作", body: "小さな画面とノブ、いくつかのボタン。すべてスピーカー本体で設定できます。" } },
-    { t: [50.4, 54.0], w: 1, side: "l",
-      en: { title: "Room correction", body: "It measures the room it is in and corrects for it." },
-      ja: { title: "ルーム補正", body: "置かれた部屋を測定し、その響きに合わせて補正します。" } },
-    { t: [54.0, 57.4], w: 1, side: "r",
+    { t: [50.4, 53.8], w: 1, side: "r",
       en: { title: "Sound profile", body: "Flat, Warm, Clear or Night. Choose how it sounds." },
       ja: { title: "サウンドプロファイル", body: "Flat、Warm、Clear、Night。鳴り方を選べます。" } },
-    { t: [57.4, END], w: 1, side: "r",
+    { t: [53.8, 57.4], w: 1, side: "r",
       en: { title: "Now playing", body: "See what is playing, right on the speaker." },
       ja: { title: "再生中", body: "いま流れている音を、スピーカーの画面で。" } },
+    { t: [57.4, END], w: 1.3, side: "l",
+      en: { title: "Room correction", body: "It measures the room it is in and corrects for it." },
+      ja: { title: "ルーム補正", body: "置かれた部屋を測定し、その響きに合わせて補正します。" } },
   ];
-  const PLACE = [[0.037, 0.444], [0.731, 0.444], [0.731, 0.456], [0.731, 0.6], [0.731, 0.444], [0.556, 0.6], [0.037, 0.2], [0.037, 0.511], [0.394, 0.2], [0.037, 0.2], [0.731, 0.2], [0.713, 0.511], [0.037, 0.456], [0.731, 0.511], [0.731, 0.533]];
+  const PLACE = [[0.037, 0.444], [0.731, 0.444], [0.731, 0.456], [0.731, 0.6], [0.731, 0.444], [0.556, 0.6], [0.037, 0.2], [0.037, 0.511], [0.394, 0.2], [0.037, 0.2], [0.731, 0.2], [0.713, 0.511], [0.731, 0.511], [0.731, 0.533], [0.037, 0.456]];
   const TAIL = 0.5; // extra screens after the last part before the page moves on
   const STRETCH = 1.8; // more scroll for each part, so the film unfolds more slowly
   for (const p of PARTS) p.w *= STRETCH;
@@ -156,8 +156,8 @@
   const KEYS = [[0, "intro0"], [9.0, "intro1"], [10.6, "bass"], [11.7, "bass"], [13.1, "pods"], [14.3, "pods"],
     [15.6, "leg"], [16.4, "leg"], [17.8, "horn"], [19.5, "horn"], [20.9, "hleg"], [21.9, "hleg"], [23.6, "tuned"], [25.1, "tuned"],
     [26.7, "three"], [28.9, "three"], [31.0, "level"], [37.8, "level2"], [39.6, "together"], [42.2, "together2"],
-    [44.0, "ears"], [45.7, "ears"], [47.6, "back"], [49.9, "back2"], [51.3, "room"], [53.5, "room2"],
-    [54.9, "profile"], [56.9, "profile"], [58.3, "now"], [END, "now2"]];
+    [44.0, "ears"], [45.7, "ears"], [47.6, "back"], [49.9, "back2"],
+    [51.3, "profile"], [53.0, "profile"], [54.6, "now"], [56.4, "now2"], [58.9, "room"], [END, "room2"]];
   function shotAt(t, ar) {
     let i = 0;
     while (i < KEYS.length - 1 && KEYS[i + 1][0] <= t) i++;
@@ -224,7 +224,7 @@
     // header: a title stroke on the left, three dots on the right
     poly(out, [sp(0.06, 0.9), sp(0.3, 0.9)]); poly(out, [sp(0.06, 0.84), sp(0.2, 0.84)]);
     for (const u of [0.86, 0.9, 0.94]) circle(out, u, 0.88, 0.012, 6);
-    const room = win(t, 50.4, 54.0, 0.3), prof = win(t, 54.0, 57.4, 0.3), now = win(t, 57.4, END + 1, 0.3);
+    const room = 0, prof = win(t, 50.4, 53.8, 0.3), now = win(t, 53.8, 57.6, 0.3);
     if (room > 0.01) {
       // the sweep runs across, the measured response is drawn behind it, then settles flat
       const sweep = (clock / 2.4) % 1.3, k = sm2(ramp(t, 51.6, 53.4));
@@ -285,7 +285,7 @@
   const DRIVERS = [[5.8, 0, 0, 13], [5.9, 9.2, 9.17, 9], [5.9, 9.2, -9.17, 9], [6.7, 9.95, 0, 11]];
   function soundFrame(t, cam, clock) {
     const rim = [], ring = [], fade = [];
-    const lv = Math.max(win(t, 30.6, 38.5, 0.7), win(t, 50.4, 52.2, 0.5)), talk = win(t, 39.2, 46.0, 0.6);
+    const lv = Math.max(win(t, 30.6, 38.5, 0.7), win(t, 57.8, 60.0, 0.5)), talk = win(t, 39.2, 46.0, 0.6);
     const mm = M();
     let fw = [1, 0, 0];
     const add = (c, rmax, speed, k, n) => {
@@ -319,8 +319,9 @@
   }
 
   // ---------- room correction: the room, a measuring mic, reflections, and the correction ----------
-  // 1 unit is about 4.4 cm: a 3.5 x 3 m room with a 2.5 m ceiling, the speaker against the back wall
-  const RX0 = -8, RX1 = 72, RZ = 34, CEIL = FLOOR + 56, MIC = [48.5, FLOOR + 16, 0], HORN = [6.7, 9.95, 0];
+  // 1 unit is about 4.4 cm: a six-mat tatami room (about 3.6 x 2.7 m, 2.4 m ceiling), the speaker
+  // in front of the fusuma on the back wall
+  const RX0 = -8, RX1 = 74, RZ = 31, CEIL = FLOOR + 55, MIC = [48.5, FLOOR + 16, 0], HORN = [6.7, 9.95, 0];
   function roomStatic() {
     const out = [], faint = [], seg = (a, b) => out.push(...a, ...b);
     const box = (pts) => { for (let i = 0; i < pts.length; i++) seg(pts[i], pts[(i + 1) % pts.length]); };
@@ -329,11 +330,31 @@
     box([[RX0, FLOOR, -RZ], [RX0, CEIL, -RZ], [RX1, CEIL, -RZ], [RX1, FLOOR, -RZ]]);               // side wall
     dashed(faint, [RX1, FLOOR, -RZ], [RX1, CEIL, -RZ], 1.6, 1.4); dashed(faint, [RX0, CEIL, RZ], [RX1, CEIL, RZ], 1.6, 1.4);
     dashed(faint, [RX1, CEIL, -RZ], [RX1, CEIL, RZ], 1.6, 1.4); dashed(faint, [RX0, FLOOR, RZ], [RX0, CEIL, RZ], 1.6, 1.4);
-    // a window on the side wall
-    box([[26, FLOOR + 20, -RZ + 0.2], [52, FLOOR + 20, -RZ + 0.2], [52, FLOOR + 44, -RZ + 0.2], [26, FLOOR + 44, -RZ + 0.2]]);
-    seg([39, FLOOR + 20, -RZ + 0.2], [39, FLOOR + 44, -RZ + 0.2]); seg([26, FLOOR + 32, -RZ + 0.2], [52, FLOOR + 32, -RZ + 0.2]);
-    // floorboards, faint
-    for (let z = -RZ + 8; z < RZ; z += 8) faint.push(RX0, FLOOR, z, RX1, FLOOR, z);
+    // tatami: six mats in the usual layout, each with its cloth border along the long sides and a faint weave
+    const F0 = FLOOR + 0.05, mats = [[-8, 33, -31, -10.3], [33, 74, -31, -10.3], [-8, 12.7, -10.3, 31], [12.7, 53.3, -10.3, 10.35], [12.7, 53.3, 10.35, 31], [53.3, 74, -10.3, 31]];
+    for (const [x0, x1, z0, z1] of mats) {
+      box([[x0, F0, z0], [x1, F0, z0], [x1, F0, z1], [x0, F0, z1]]);
+      const alongX = x1 - x0 > z1 - z0, b = 0.9;
+      if (alongX) { seg([x0, F0, z0 + b], [x1, F0, z0 + b]); seg([x0, F0, z1 - b], [x1, F0, z1 - b]); for (let z = z0 + 2.2; z < z1 - 1.5; z += 1.6) faint.push(x0 + 0.3, F0, z, x1 - 0.3, F0, z); }
+      else { seg([x0 + b, F0, z0], [x0 + b, F0, z1]); seg([x1 - b, F0, z0], [x1 - b, F0, z1]); for (let x = x0 + 2.2; x < x1 - 1.5; x += 1.6) faint.push(x, F0, z0 + 0.3, x, F0, z1 - 0.3); }
+    }
+    // nageshi: the rail around the walls at door height
+    const NY = FLOOR + 41;
+    seg([RX0, NY, -RZ], [RX0, NY, RZ]); seg([RX0, NY, -RZ], [RX1, NY, -RZ]);
+    faint.push(RX0, NY + 1.2, -RZ, RX0, NY + 1.2, RZ, RX0, NY + 1.2, -RZ, RX1, NY + 1.2, -RZ);
+    // fusuma on the back wall: four sliding panels with round pulls
+    const fx = RX0 + 0.15;
+    for (let i = 0; i <= 4; i++) { const z = -RZ + (2 * RZ * i) / 4; seg([fx, FLOOR, z], [fx, NY, z]); }
+    for (let i = 0; i < 4; i++) { const zc = -RZ + (2 * RZ * (i + (i % 2 ? 0.15 : 0.85))) / 4, yc = FLOOR + 19;
+      for (let k = 0; k < 10; k++) { const a0 = k / 10 * 2 * PI, a1 = (k + 1) / 10 * 2 * PI; faint.push(fx, yc + 0.9 * Math.sin(a0), zc + 0.9 * Math.cos(a0), fx, yc + 0.9 * Math.sin(a1), zc + 0.9 * Math.cos(a1)); } }
+    // shoji on the side wall: a wooden lattice over paper
+    const sz = -RZ + 0.15, SX0 = 14, SX1 = 66;
+    box([[SX0, FLOOR, sz], [SX1, FLOOR, sz], [SX1, NY, sz], [SX0, NY, sz]]); seg([(SX0 + SX1) / 2, FLOOR, sz], [(SX0 + SX1) / 2, NY, sz]);
+    for (let x = SX0 + 4.33; x < SX1 - 1; x += 4.33) faint.push(x, FLOOR + 6, sz, x, NY, sz);
+    for (let y = FLOOR + 6; y < NY; y += 5.6) faint.push(SX0, y, sz, SX1, y, sz);
+    seg([SX0, FLOOR + 6, sz], [SX1, FLOOR + 6, sz]);
+    // ceiling battens
+    for (let x = RX0 + 9; x < RX1; x += 9) dashed(faint, [x, CEIL, -RZ], [x, CEIL, RZ], 2.2, 2.6);
     // measuring mic on a tripod at the listening position
     const foot = MIC[0] + 1.2;
     for (const [dx, dz] of [[2.6, 0], [-1.3, 2.3], [-1.3, -2.3]]) seg([foot + dx, FLOOR, dz], [foot, FLOOR + 6, 0]);
@@ -361,9 +382,9 @@
   function roomFrame(t, clock) {
     const out = [], soft = [];
     const gx = RX0 + 0.25, G = (u, v) => [gx, FLOOR + 24 + 24 * v, -26 + 52 * u];
-    const pMeas = ramp(t, 50.8, 51.9), pInv = ramp(t, 51.9, 52.7), k = sm(ramp(t, 52.6, 53.5));
+    const pMeas = ramp(t, 58.4, 59.9), pInv = ramp(t, 59.9, 60.9), k = sm(ramp(t, 60.8, 62.2));
     // reflections: moving dashes from the horn to the mic (the direct sound solid)
-    const refl = win(t, 50.6, 53.6, 0.5) * (1 - 0.6 * k);
+    const refl = win(t, 58.0, END + 2, 0.5) * (1 - 0.6 * k);
     if (refl > 0.01) {
       out.push(...HORN, ...MIC);
       for (const path of reflections()) for (let j = 0; j < 2; j++) {
@@ -471,9 +492,9 @@
       { set: KIT.grid, col: [INK[0], INK[1], INK[2], 0.07 * sc] },
       { set: KIT.ears, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 39.6, 46.2, 0.6)] },
       { set: KIT.hornLine, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 43.4, 46.2, 0.6)] },
-      { set: KIT.screen, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 49.6, END + 2, 0.6)] },
+      { set: KIT.screen, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 49.6, 57.6, 0.6)] },
     ];
-    const rw = win(t, 50.2, 54.0, 0.6);
+    const rw = win(t, 57.3, END + 2, 0.7);
     if (rw > 0.003) {
       const rf = roomFrame(t, performance.now() / 1000); KIT.roomA.set(rf.out); KIT.roomB.set(rf.soft);
       lines.push({ set: KIT.room, col: [INK[0], INK[1], INK[2], 0.55 * rw] }, { set: KIT.roomFaint, col: [INK[0], INK[1], INK[2], 0.22 * rw] },
