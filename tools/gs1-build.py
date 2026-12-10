@@ -285,9 +285,9 @@ podR, (ycR, zcR, rR, xR) = pod(56)
 podL, (ycL, zcL, rL, xL) = pod(59)
 # midrange: trim ring, surround, cone and centre plug (the fabric cover is left out so the cone shows)
 parts['podR'] = podR
-parts['midR'] = merge(trim(0, (ycR, zcR)), *[simplify(*ob(i), 6000) for i in [39, 44, 38]])
+parts['midR'] = merge(trim(0, (ycR, zcR)), *[simplify(*ob(i), 6000) for i in [39, 48, 38]])
 parts['podL'] = podL
-parts['midL'] = merge(trim(1, (ycL, zcL)), *[simplify(*ob(i), 6000) for i in [36, 40, 35]])
+parts['midL'] = merge(trim(1, (ycL, zcL)), *[simplify(*ob(i), 6000) for i in [36, 47, 35]])
 parts['standL'] = ob(57); parts['standR'] = ob(58)
 parts['horn'] = ob(68); parts['hornDriver'] = ob(64); parts['hornCover'] = ob(62)
 parts['hornStand'] = ob(61); parts['connectors'] = ob(60); parts['plugs'] = ob(67)
