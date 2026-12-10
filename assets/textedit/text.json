@@ -1,0 +1,953 @@
+{
+ "version": 1,
+ "built": "2026-12-10T23:38Z",
+ "pages": [
+  {
+   "id": "home",
+   "name": "Home",
+   "name_ja": "ホーム",
+   "url": "/",
+   "sections": [
+    {
+     "title": "Hero",
+     "title_ja": "ヒーロー",
+     "items": [
+      {
+       "id": "home.heroBefore",
+       "label": "Words before the changing word",
+       "en": "Designing relationships between",
+       "ja": "",
+       "hint": "English reads “Designing relationships between ___”. Japanese puts its words after the changing word (next field down).",
+       "label_ja": "切り替わる語の前の言葉",
+       "hint_ja": "英語は「Designing relationships between ___」の形です。日本語は切り替わる語の後に言葉が続きます（下の欄）。"
+      },
+      {
+       "id": "home.heroWord1",
+       "label": "Changing word 1",
+       "en": "people.",
+       "ja": "人",
+       "label_ja": "切り替わる語 1"
+      },
+      {
+       "id": "home.heroWord2",
+       "label": "Changing word 2",
+       "en": "sound.",
+       "ja": "音",
+       "label_ja": "切り替わる語 2"
+      },
+      {
+       "id": "home.heroWord3",
+       "label": "Changing word 3",
+       "en": "space.",
+       "ja": "空間",
+       "label_ja": "切り替わる語 3"
+      },
+      {
+       "id": "home.heroWord4",
+       "label": "Changing word 4",
+       "en": "resonance.",
+       "ja": "響き",
+       "label_ja": "切り替わる語 4"
+      },
+      {
+       "id": "home.heroAfter",
+       "label": "Words after the changing word",
+       "en": "",
+       "ja": "との関係を",
+       "multiline": true,
+       "label_ja": "切り替わる語の後の言葉"
+      },
+      {
+       "id": "home.heroTitle",
+       "label": "Whole hero sentence (read out by screen readers and search engines)",
+       "en": "Designing relationships between people, sound, space, and resonance.",
+       "ja": "人と、音と、空間と、響きとの関係をデザイン",
+       "label_ja": "ヒーローの文全体（読み上げソフトと検索エンジン用）"
+      }
+     ]
+    },
+    {
+     "title": "Chapters",
+     "title_ja": "チャプター",
+     "items": [
+      {
+       "id": "home.natureTitle",
+       "label": "I — nature",
+       "en": "Building around nature,\nin symbiosis.",
+       "ja": "自然と共生して、\nつくる。",
+       "multiline": true,
+       "label_ja": "I — 自然"
+      },
+      {
+       "id": "home.traditionTitle",
+       "label": "II — tradition and culture",
+       "en": "Building with\ntradition and culture.",
+       "ja": "伝統と文化と、\nともにつくる。",
+       "multiline": true,
+       "label_ja": "II — 伝統と文化"
+      },
+      {
+       "id": "home.qualityTitle",
+       "label": "III — quality",
+       "en": "Building with\nquality.",
+       "ja": "品質とともに、\nつくる。",
+       "multiline": true,
+       "label_ja": "III — 品質"
+      }
+     ],
+     "note": "In English everything after “Building” or “Building with” is coloured. In Japanese everything before “して、つくる。”, “と、ともにつくる。” or “とともに、つくる。” is coloured. A title without those words is coloured all the way through.",
+     "note_ja": "英語では「Building」「Building with」の後ろがすべて色付きになります。日本語では「して、つくる。」「と、ともにつくる。」「とともに、つくる。」の前がすべて色付きになります。これらの言葉がないタイトルは全体が色付きになります。"
+    },
+    {
+     "title": "Browser tab and search results",
+     "title_ja": "ブラウザーのタブと検索結果",
+     "items": [
+      {
+       "id": "home.metaTitle",
+       "label": "Tab title",
+       "en": "metorom — People, sound, and space in resonance",
+       "ja": "metorom — 人と、音と、空間が響きあう。",
+       "label_ja": "タブのタイトル"
+      },
+      {
+       "id": "home.metaDescription",
+       "label": "Description in search results",
+       "en": "metorom explores acoustic space design from Kyoto, bringing people, sound, and space into resonance through human-centered and modular design.",
+       "ja": "京都を拠点に、人と、音と、空間の関係を考えるmetorom。人間中心の視点とモジュラー音響設計から、誰もがくつろぎ、心躍る音の世界を目指します。",
+       "multiline": true,
+       "label_ja": "検索結果の説明文"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "product",
+   "name": "Product",
+   "name_ja": "プロダクト",
+   "url": "/product/",
+   "sections": [
+    {
+     "title": "Film captions",
+     "title_ja": "フィルムのキャプション",
+     "items": [
+      {
+       "id": "film.0.title",
+       "label": "1. Opening — heading",
+       "en": "Earthed\nsound.",
+       "ja": "腰を下せば、\n心は静まる。",
+       "hint": "Line breaks are kept.",
+       "multiline": true,
+       "label_ja": "1. オープニング — 見出し",
+       "hint_ja": "改行はそのまま反映されます。"
+      },
+      {
+       "id": "film.0.body",
+       "label": "1. Opening — text",
+       "en": "A three-way monitor speaker for listening on the floor.",
+       "ja": "床で聴くための3ウェイモニタースピーカー。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "1. オープニング — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.1.title",
+       "label": "2. Bass cabinet — heading",
+       "en": "Bass cabinet",
+       "ja": "低域キャビネット",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "2. 低域キャビネット — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.1.body",
+       "label": "2. Bass cabinet — text",
+       "en": "A LAB 12 woofer in a sealed cabinet handles the low end.",
+       "ja": "密閉キャビネットのLAB 12が低域を担当します。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "2. 低域キャビネット — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.2.title",
+       "label": "3. Midrange pods — heading",
+       "en": "Midrange pods",
+       "ja": "中域ポッド",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "3. 中域ポッド — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.2.body",
+       "label": "3. Midrange pods — text",
+       "en": "An Alpha 6A in each pod covers voices and most instruments.",
+       "ja": "各ポッドのAlpha 6Aが、声と多くの楽器の帯域を担当します。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "3. 中域ポッド — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.3.title",
+       "label": "4. Midrange leg — heading",
+       "en": "Midrange leg",
+       "ja": "中域の脚",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "4. 中域の脚 — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.3.body",
+       "label": "4. Midrange leg — text",
+       "en": "Each pod sits on its own leg, separate from the cabinet.",
+       "ja": "各ポッドは専用の脚で、キャビネットから離して置かれます。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "4. 中域の脚 — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.4.title",
+       "label": "5. The horn — heading",
+       "en": "The horn",
+       "ja": "ホーン",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "5. ホーン — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.4.body",
+       "label": "5. The horn — text",
+       "en": "A compression driver and biradial horn handle the highs. The horn is aged Japanese maple.",
+       "ja": "コンプレッションドライバーとバイラジアル・ホーンが高域を担当。ホーンは熟成させた日本のメープル材です。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "5. ホーン — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.5.title",
+       "label": "6. Horn leg — heading",
+       "en": "Horn leg",
+       "ja": "ホーンの脚",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "6. ホーンの脚 — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.5.body",
+       "label": "6. Horn leg — text",
+       "en": "One leg holds the horn between the pods.",
+       "ja": "1本の脚がポッドの間でホーンを支えます。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "6. ホーンの脚 — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.6.title",
+       "label": "7. Tuned to your room — heading",
+       "en": "Tuned to your room",
+       "ja": "部屋に合わせて整える",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "7. 部屋に合わせて整える — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.6.body",
+       "label": "7. Tuned to your room — text",
+       "en": "Built-in amplifiers and 96 kHz DSP set crossover, EQ and delay for your room.",
+       "ja": "アンプと96 kHz DSPを内蔵。部屋に合わせてクロスオーバー、EQ、ディレイを設定します。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "7. 部屋に合わせて整える — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.7.title",
+       "label": "8. Three parts, one system — heading",
+       "en": "Three parts,\none system.",
+       "ja": "3つのパート、\nひとつのシステム。",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "8. 3つのパート、ひとつのシステム — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.7.body",
+       "label": "8. Three parts, one system — text",
+       "en": "Horn, midrange pods and bass cabinet work as one system.",
+       "ja": "ホーン、中域ポッド、低域キャビネットがひとつのシステムとして鳴ります。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "8. 3つのパート、ひとつのシステム — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.8.title",
+       "label": "9. Scene: sitting on the floor — heading",
+       "en": "Leveled listening",
+       "ja": "目線をそろえて聴く",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "9. シーン：床に座る — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.8.body",
+       "label": "9. Scene: sitting on the floor — text",
+       "en": "Sit on the floor. Every driver points at you.",
+       "ja": "床に座ると、すべてのドライバーがあなたに向きます。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "9. シーン：床に座る — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.9.title",
+       "label": "10. Scene: people together — heading",
+       "en": "Together, on the floor",
+       "ja": "床で、ともに",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "10. シーン：みんなで — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.9.body",
+       "label": "10. Scene: people together — text",
+       "en": "",
+       "ja": "",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "10. シーン：みんなで — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.10.title",
+       "label": "11. Scene: ears at horn height — heading",
+       "en": "Ears at horn height",
+       "ja": "耳とホーンが同じ高さに",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "11. シーン：耳とホーンの高さ — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.10.body",
+       "label": "11. Scene: ears at horn height — text",
+       "en": "Seated on the floor, your ears are level with the horn.",
+       "ja": "床に座ると、耳がホーンと同じ高さになります。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "11. シーン：耳とホーンの高さ — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.11.title",
+       "label": "12. Back panel — heading",
+       "en": "On the back",
+       "ja": "背面で操作",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "12. 背面 — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.11.body",
+       "label": "12. Back panel — text",
+       "en": "A screen, a knob and a few buttons. All settings are on the speaker.",
+       "ja": "画面、ノブ、ボタン。設定はすべて本体で行います。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "12. 背面 — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.12.title",
+       "label": "13. Back panel: sound profile — heading",
+       "en": "Sound profile",
+       "ja": "サウンドプロファイル",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "13. 背面：サウンドプロファイル — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.12.body",
+       "label": "13. Back panel: sound profile — text",
+       "en": "Choose Flat, Warm, Clear or Night.",
+       "ja": "Flat、Warm、Clear、Nightから選べます。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "13. 背面：サウンドプロファイル — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.13.title",
+       "label": "14. Back panel: now playing — heading",
+       "en": "Now playing",
+       "ja": "再生中",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "14. 背面：再生中 — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.13.body",
+       "label": "14. Back panel: now playing — text",
+       "en": "The screen shows what is playing.",
+       "ja": "画面に再生中の曲を表示します。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "14. 背面：再生中 — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.14.title",
+       "label": "15. Back panel: room correction — heading",
+       "en": "Room correction",
+       "ja": "ルーム補正",
+       "hint": "Leave it empty to remove the heading.",
+       "multiline": true,
+       "label_ja": "15. 背面：ルーム補正 — 見出し",
+       "hint_ja": "空にすると見出しが消えます。"
+      },
+      {
+       "id": "film.14.body",
+       "label": "15. Back panel: room correction — text",
+       "en": "A mic measures the room. The DSP corrects the response.",
+       "ja": "マイクで部屋を測定し、DSPが特性を補正します。",
+       "hint": "Leave it empty for no text under the heading.",
+       "label_ja": "15. 背面：ルーム補正 — 文",
+       "hint_ja": "空にすると見出しの下の文がなくなります。"
+      }
+     ],
+     "note": "The captions that appear as the speaker film plays, in order.",
+     "note_ja": "スピーカーのフィルムに合わせて現れるキャプション（順番どおり）。"
+    },
+    {
+     "title": "Specifications",
+     "title_ja": "仕様",
+     "items": [
+      {
+       "id": "spec.title",
+       "label": "Heading",
+       "en": "Specifications",
+       "ja": "仕様",
+       "label_ja": "見出し"
+      },
+      {
+       "id": "spec.systemLabel",
+       "label": "Row 1 — label",
+       "en": "System",
+       "ja": "システム",
+       "label_ja": "1行目 — 項目名"
+      },
+      {
+       "id": "spec.systemValue",
+       "label": "Row 1 — value",
+       "en": "Three-way monitor",
+       "ja": "3ウェイモニター",
+       "label_ja": "1行目 — 内容"
+      },
+      {
+       "id": "spec.lowLabel",
+       "label": "Row 2 — label",
+       "en": "Low frequency",
+       "ja": "低域",
+       "label_ja": "2行目 — 項目名"
+      },
+      {
+       "id": "spec.lowValue",
+       "label": "Row 2 — value",
+       "en": "1 × LAB 12",
+       "ja": "1 × LAB 12",
+       "single": true,
+       "label_ja": "2行目 — 内容"
+      },
+      {
+       "id": "spec.midLabel",
+       "label": "Row 3 — label",
+       "en": "Midrange",
+       "ja": "中域",
+       "label_ja": "3行目 — 項目名"
+      },
+      {
+       "id": "spec.midValue",
+       "label": "Row 3 — value",
+       "en": "2 × Alpha 6A (parallel)",
+       "ja": "Alpha 6A × 2（並列接続）",
+       "label_ja": "3行目 — 内容"
+      },
+      {
+       "id": "spec.highLabel",
+       "label": "Row 4 — label",
+       "en": "High frequency",
+       "ja": "高域",
+       "label_ja": "4行目 — 項目名"
+      },
+      {
+       "id": "spec.highValue",
+       "label": "Row 4 — value",
+       "en": "1 × BMS 4540ND + horn",
+       "ja": "BMS 4540ND × 1 + ホーン",
+       "label_ja": "4行目 — 内容"
+      },
+      {
+       "id": "spec.dspLabel",
+       "label": "Row 5 — label",
+       "en": "DSP",
+       "ja": "DSP",
+       "single": true,
+       "label_ja": "5行目 — 項目名"
+      },
+      {
+       "id": "spec.dspValue",
+       "label": "Row 5 — value",
+       "en": "96 kHz · FIR + parametric EQ",
+       "ja": "96 kHz · FIR + パラメトリック EQ",
+       "label_ja": "5行目 — 内容"
+      },
+      {
+       "id": "spec.dimLabel",
+       "label": "Row 6 — label",
+       "en": "Dimensions (W × H × D)",
+       "ja": "寸法（幅 × 高さ × 奥行）",
+       "label_ja": "6行目 — 項目名"
+      },
+      {
+       "id": "spec.dimValue",
+       "label": "Row 6 — value",
+       "en": "798 × 600 × 340 mm",
+       "ja": "798 × 600 × 340 mm",
+       "single": true,
+       "label_ja": "6行目 — 内容"
+      },
+      {
+       "id": "spec.materialsLabel",
+       "label": "Row 7 — label",
+       "en": "Materials",
+       "ja": "素材",
+       "label_ja": "7行目 — 項目名"
+      },
+      {
+       "id": "spec.materialsValue",
+       "label": "Row 7 — value",
+       "en": "Local MDF Main and Midrange Cabinet· Biradial Horn from Japanese Aged Maple",
+       "ja": "主構造と中域の構造：MDF · ホルン：国産楓",
+       "multiline": true,
+       "label_ja": "7行目 — 内容"
+      },
+      {
+       "id": "spec.finishLabel",
+       "label": "Row 8 — label",
+       "en": "Finish",
+       "ja": "仕上げ",
+       "label_ja": "8行目 — 項目名"
+      },
+      {
+       "id": "spec.finishValue",
+       "label": "Row 8 — value",
+       "en": "Sealed, Primed, Painted, and Clear-Coated",
+       "ja": "シーラー処理、下塗り、塗装、クリアコート",
+       "multiline": true,
+       "label_ja": "8行目 — 内容"
+      }
+     ]
+    },
+    {
+     "title": "Ending",
+     "title_ja": "ページの最後",
+     "items": [
+      {
+       "id": "product.comingSoon",
+       "label": "Last line of the page",
+       "en": "Coming soon.",
+       "ja": "まもなく登場。",
+       "label_ja": "ページ最後の一文"
+      }
+     ]
+    },
+    {
+     "title": "Browser tab and search results",
+     "title_ja": "ブラウザーのタブと検索結果",
+     "items": [
+      {
+       "id": "product.tabTitle",
+       "label": "Tab title (shown after “METOROM — ”)",
+       "en": "Earthed Sound\n",
+       "ja": "腰を下せば\n心は静まる",
+       "label_ja": "タブのタイトル（「METOROM — 」の後）"
+      },
+      {
+       "id": "product.description",
+       "label": "Description in search results",
+       "en": "Ground Sound Ⅰ is a Three-Way Monitor Speaker made for Floor-Based Full Body Listening for a Natural Sound Experience",
+       "ja": "地音Ⅰ\n畳・絨毯など床で最高峰の音を堪能する3ウェイモニタースピーカーです。",
+       "multiline": true,
+       "label_ja": "検索結果の説明文"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "contact",
+   "name": "Contact",
+   "name_ja": "お問い合わせ",
+   "url": "/contact/",
+   "sections": [
+    {
+     "title": "Contact card",
+     "title_ja": "お問い合わせカード",
+     "items": [
+      {
+       "id": "contact.cardTitle",
+       "label": "Heading",
+       "en": "Start a conversation",
+       "ja": "対話を始める",
+       "label_ja": "見出し"
+      },
+      {
+       "id": "contact.cardDescription",
+       "label": "Text under the heading",
+       "en": "Have a room, a question, or an idea in mind? We would like to hear it.",
+       "ja": "部屋のこと、疑問、アイデア。どんなことでもお聞かせください。",
+       "multiline": true,
+       "label_ja": "見出しの下の文"
+      }
+     ]
+    },
+    {
+     "title": "Form",
+     "title_ja": "フォーム",
+     "items": [
+      {
+       "id": "contact.topicLabel",
+       "label": "Topic — label",
+       "en": "Topic",
+       "ja": "ご用件",
+       "label_ja": "ご用件 — 項目名"
+      },
+      {
+       "id": "contact.topicInquiry",
+       "label": "Topic — choice 1",
+       "en": "General inquiry",
+       "ja": "一般的なお問い合わせ",
+       "label_ja": "ご用件 — 選択肢 1"
+      },
+      {
+       "id": "contact.topicWork",
+       "label": "Topic — choice 2",
+       "en": "Work with us",
+       "ja": "一緒に働きたい・協業のご相談",
+       "label_ja": "ご用件 — 選択肢 2"
+      },
+      {
+       "id": "contact.topicPurchase",
+       "label": "Topic — choice 3",
+       "en": "Interest in purchase / lease",
+       "ja": "ご購入・リースのご相談",
+       "label_ja": "ご用件 — 選択肢 3"
+      },
+      {
+       "id": "contact.topicPress",
+       "label": "Topic — choice 4",
+       "en": "Press",
+       "ja": "取材・プレス",
+       "label_ja": "ご用件 — 選択肢 4"
+      },
+      {
+       "id": "contact.nameLabel",
+       "label": "Name — label",
+       "en": "Your name",
+       "ja": "お名前",
+       "label_ja": "お名前 — 項目名"
+      },
+      {
+       "id": "contact.emailLabel",
+       "label": "Email — label",
+       "en": "Your email",
+       "ja": "メールアドレス",
+       "label_ja": "メール — 項目名"
+      },
+      {
+       "id": "contact.messageLabel",
+       "label": "Message — label",
+       "en": "Your message",
+       "ja": "メッセージ",
+       "label_ja": "メッセージ — 項目名"
+      },
+      {
+       "id": "contact.sendButton",
+       "label": "Send button",
+       "en": "Send message",
+       "ja": "送信する",
+       "label_ja": "送信ボタン"
+      }
+     ]
+    },
+    {
+     "title": "After sending",
+     "title_ja": "送信後",
+     "items": [
+      {
+       "id": "contact.sent",
+       "label": "Word on the button after the paper plane lands",
+       "en": "Sent",
+       "ja": "送信しました",
+       "label_ja": "紙飛行機が着いた後のボタンの言葉"
+      },
+      {
+       "id": "contact.sentMessage",
+       "label": "Message after it is sent",
+       "en": "Thank you. Your message has been sent, and we will reply by email.",
+       "ja": "ありがとうございます。メッセージを送信しました。メールでお返事します。",
+       "multiline": true,
+       "label_ja": "送信後のメッセージ"
+      },
+      {
+       "id": "contact.failedMessage",
+       "label": "Message if sending fails",
+       "en": "The message could not be sent. Please write to {email} directly.",
+       "ja": "送信できませんでした。{email} まで直接ご連絡ください。",
+       "hint": "Keep {email} — it is replaced by the contact address.",
+       "multiline": true,
+       "label_ja": "送信できなかった時のメッセージ",
+       "hint_ja": "{email} は残してください。お問い合わせ先のアドレスに置き換わります。"
+      }
+     ]
+    },
+    {
+     "title": "Form errors",
+     "title_ja": "入力エラー",
+     "items": [
+      {
+       "id": "contact.vName",
+       "label": "Name missing",
+       "en": "Please enter your name.",
+       "ja": "お名前を入力してください。",
+       "label_ja": "お名前が未入力"
+      },
+      {
+       "id": "contact.vEmail",
+       "label": "Email missing",
+       "en": "Please enter your email address.",
+       "ja": "メールアドレスを入力してください。",
+       "label_ja": "メールが未入力"
+      },
+      {
+       "id": "contact.vEmailInvalid",
+       "label": "Email not valid",
+       "en": "Please enter a valid email address.",
+       "ja": "有効なメールアドレスを入力してください。",
+       "label_ja": "メールの形式が正しくない"
+      },
+      {
+       "id": "contact.vMessage",
+       "label": "Message missing",
+       "en": "Please enter your message.",
+       "ja": "メッセージを入力してください。",
+       "label_ja": "メッセージが未入力"
+      }
+     ]
+    },
+    {
+     "title": "Browser tab and search results",
+     "title_ja": "ブラウザーのタブと検索結果",
+     "items": [
+      {
+       "id": "contact.pageTitle",
+       "label": "Tab title",
+       "en": "Conversation — Metorom",
+       "ja": "お問い合わせ — Metorom",
+       "label_ja": "タブのタイトル"
+      },
+      {
+       "id": "contact.pageDescription",
+       "label": "Description in search results",
+       "en": "Start a conversation with Metorom about listening, collaboration, or the engineering behind its three-way loudspeaker.",
+       "ja": "Metoromに、試聴やコラボレーション、3ウェイスピーカーの設計についてお問い合わせください。",
+       "multiline": true,
+       "label_ja": "検索結果の説明文"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shared",
+   "name": "Navbar & footer",
+   "name_ja": "ナビバーとフッター",
+   "url": "/",
+   "sections": [
+    {
+     "title": "Navbar",
+     "title_ja": "ナビバー",
+     "items": [
+      {
+       "id": "nav.home",
+       "label": "Home link",
+       "en": "Home",
+       "ja": "ホーム",
+       "label_ja": "ホームのリンク"
+      },
+      {
+       "id": "nav.product",
+       "label": "Product link",
+       "en": "Product",
+       "ja": "商品",
+       "label_ja": "プロダクトのリンク"
+      },
+      {
+       "id": "nav.contact",
+       "label": "Contact button",
+       "en": "Contact",
+       "ja": "お問い合わせ",
+       "label_ja": "お問い合わせボタン"
+      },
+      {
+       "id": "nav.language",
+       "label": "Language button",
+       "en": "日本語",
+       "ja": "English",
+       "hint": "English pages show the Japanese label and the other way round.",
+       "label_ja": "言語ボタン",
+       "hint_ja": "英語のページでは日本語の表記が、日本語のページでは英語の表記が表示されます。"
+      }
+     ],
+     "note": "Shown on every page.",
+     "note_ja": "すべてのページに表示されます。"
+    },
+    {
+     "title": "Footer",
+     "title_ja": "フッター",
+     "items": [
+      {
+       "id": "foot.desc",
+       "label": "Line under “metorom”",
+       "en": "Independent audio design from Kyoto. Objects that let people, sound and space resonate.",
+       "ja": "京都発・独立系オーディオデザイン。人と、音と、空間が響きあうものをつくっています。",
+       "multiline": true,
+       "label_ja": "「metorom」の下の一文"
+      },
+      {
+       "id": "foot.nlTitle",
+       "label": "Newsletter — heading",
+       "en": "Join the newsletter",
+       "ja": "ニュースレターに登録",
+       "label_ja": "ニュースレター — 見出し"
+      },
+      {
+       "id": "foot.nlBody",
+       "label": "Newsletter — text",
+       "en": "News on Ground Sound I and what we are making next.",
+       "ja": "地音Ⅰのこと、次につくるもののお知らせをお届けします。",
+       "multiline": true,
+       "label_ja": "ニュースレター — 文"
+      },
+      {
+       "id": "foot.nlPlaceholder",
+       "label": "Newsletter — email box",
+       "en": "Your email",
+       "ja": "メールアドレス",
+       "label_ja": "ニュースレター — メール欄"
+      },
+      {
+       "id": "foot.nlButton",
+       "label": "Newsletter — button",
+       "en": "Join",
+       "ja": "登録",
+       "label_ja": "ニュースレター — ボタン"
+      },
+      {
+       "id": "foot.nlJoined",
+       "label": "Newsletter — button after joining",
+       "en": "Joined",
+       "ja": "登録しました",
+       "label_ja": "ニュースレター — 登録後のボタン"
+      },
+      {
+       "id": "foot.nlDone",
+       "label": "Newsletter — thank-you message",
+       "en": "Thank you. You are on the list.",
+       "ja": "ありがとうございます。登録が完了しました。",
+       "label_ja": "ニュースレター — お礼のメッセージ"
+      },
+      {
+       "id": "foot.nlInvalid",
+       "label": "Newsletter — email not valid",
+       "en": "Please enter a valid email address.",
+       "ja": "正しいメールアドレスを入力してください。",
+       "label_ja": "ニュースレター — メールの形式が正しくない"
+      },
+      {
+       "id": "foot.nlError",
+       "label": "Newsletter — sending failed",
+       "en": "Something went wrong. Please try again, or write to contact@metorom.com.",
+       "ja": "送信できませんでした。もう一度お試しいただくか、contact@metorom.com までご連絡ください。",
+       "multiline": true,
+       "label_ja": "ニュースレター — 送信できなかった時"
+      },
+      {
+       "id": "foot.site",
+       "label": "Column heading 1",
+       "en": "Site",
+       "ja": "サイト",
+       "label_ja": "列の見出し 1"
+      },
+      {
+       "id": "foot.linkHome",
+       "label": "Column 1 — Home link",
+       "en": "Home",
+       "ja": "ホーム",
+       "label_ja": "列 1 — ホームのリンク"
+      },
+      {
+       "id": "foot.linkProduct",
+       "label": "Column 1 — Product link",
+       "en": "Product",
+       "ja": "プロダクト",
+       "label_ja": "列 1 — プロダクトのリンク"
+      },
+      {
+       "id": "foot.linkContact",
+       "label": "Column 1 — Contact link",
+       "en": "Contact",
+       "ja": "お問い合わせ",
+       "label_ja": "列 1 — お問い合わせのリンク"
+      },
+      {
+       "id": "foot.company",
+       "label": "Column heading 2",
+       "en": "Company",
+       "ja": "会社情報",
+       "label_ja": "列の見出し 2"
+      },
+      {
+       "id": "foot.co1",
+       "label": "Column 2 — line 1",
+       "en": "合同会社カタピラ",
+       "ja": "合同会社カタピラ",
+       "single": true,
+       "label_ja": "列 2 — 1行目"
+      },
+      {
+       "id": "foot.co2",
+       "label": "Column 2 — line 2",
+       "en": "京都府京都市富永町139-2",
+       "ja": "京都府京都市富永町139-2",
+       "single": true,
+       "label_ja": "列 2 — 2行目"
+      },
+      {
+       "id": "foot.co3",
+       "label": "Column 2 — line 3",
+       "en": "ギオンサンビル4階A",
+       "ja": "ギオンサンビル4階A",
+       "single": true,
+       "label_ja": "列 2 — 3行目"
+      }
+     ],
+     "note": "Shown at the bottom of every page.",
+     "note_ja": "すべてのページの一番下に表示されます。"
+    }
+   ]
+  }
+ ]
+}
