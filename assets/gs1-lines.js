@@ -8,7 +8,7 @@ window.GS1Lines = (() => {
   uniform mat4 vp; uniform mat4 model; uniform vec3 lo; uniform float sz; uniform vec3 off;
   vec3 world(vec3 q){ return (model * vec4(lo + (q + 32767.0) / 65534.0 * sz + off, 1.0)).xyz; }`;
   const VS_FILL = HEAD + `
-  in vec4 p; void main(){ gl_Position = vp * vec4(world(p.xyz), 1.0); }`;
+  in vec4 p; out vec3 vW; void main(){ vW = world(p.xyz); gl_Position = vp * vec4(vW, 1.0); }`;
   const VS_EDGE = HEAD + `
   in vec4 p; in vec4 n1; in vec4 n2; uniform vec3 eye; uniform float crease;
   void main(){
@@ -24,7 +24,7 @@ window.GS1Lines = (() => {
   // noise, wobbles a little, leaves small gaps, and has a paper grain
   const NOISE = `
   float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-  float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
     return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
                mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
   const VS_SK = HEAD + NOISE + `
@@ -63,6 +63,29 @@ window.GS1Lines = (() => {
     float grain = 0.72 + 0.28 * h(floor(gl_FragCoord.xy));
     o = vec4(col.rgb, col.a * vA * edge * grain);
   }`;
+  // watercolour wash on the surfaces: shade from a soft light, broken into uneven pigment layers,
+  // with blotches and paper grain; the background colour still hides lines behind surfaces
+  const FS_WASH = `#version 300 es
+  precision highp float;` + NOISE + `
+  uniform vec4 col; uniform vec4 wash; uniform vec3 eye; uniform float seed;
+  in vec3 vW; out vec4 o;
+  void main(){
+    vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
+    if (dot(n, eye - vW) < 0.0) n = -n;
+    vec3 L = normalize(vec3(0.75, 0.75, 0.45));
+    float shade = 1.0 - max(dot(n, L), 0.0);                 // 0 lit … 1 away from the light
+    vec3 q = vW * 0.13 + seed;
+    float blot = (0.5 * noise(q) + 0.27 * noise(q * 2.07 + 5.1) + 0.15 * noise(q * 4.13 + 9.7) + 0.08 * noise(q * 8.3 + 2.3)) - 0.5;
+    float fine = noise(vW * 1.2 + seed * 3.0) - 0.5;         // pigment granulation
+    float v = shade * 1.05 - 0.14 + blot * 0.36;
+    // two washes; where each one dried its edge holds a little more pigment
+    float l1 = smoothstep(0.34, 0.43, v), l2 = smoothstep(0.64, 0.72, v);
+    float e1 = l1 * (1.0 - smoothstep(0.43, 0.56, v)), e2 = l2 * (1.0 - smoothstep(0.72, 0.84, v));
+    float a = (0.42 * l1 + 0.38 * l2 + 0.3 * e1 + 0.26 * e2) * (1.0 + 0.35 * fine);
+    float paper = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+    a = clamp(a, 0.0, 1.0) * wash.a * (0.86 + 0.14 * paper);
+    o = vec4(mix(col.rgb, wash.rgb, a), 1.0);
+  }`;
   const FS = `#version 300 es
   precision mediump float; uniform vec4 col; out vec4 o; void main(){ o = col; }`;
 
@@ -76,7 +99,7 @@ window.GS1Lines = (() => {
     attrs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col", "px", "wbase", "seed"]) u[n] = gl.getUniformLocation(p, n);
+    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col", "px", "wbase", "seed", "wash"]) u[n] = gl.getUniformLocation(p, n);
     return { p, u };
   }
 
@@ -104,7 +127,7 @@ window.GS1Lines = (() => {
     const hl = new DataView(buf).getUint32(0, true);
     const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
     const base = 4 + hl + ((4 - (hl % 4)) % 4);
-    const F = prog(gl, VS_FILL, FS, ["p"]), E = prog(gl, VS_EDGE, FS, ["p", "n1", "n2"]), Wp = prog(gl, VS_W, FS, ["p"]), SK = prog(gl, VS_SK, FS_SK, ["pa", "n1", "n2", "pb"]);
+    const F = prog(gl, VS_FILL, FS_WASH, ["p"]), E = prog(gl, VS_EDGE, FS, ["p", "n1", "n2"]), Wp = prog(gl, VS_W, FS, ["p"]), SK = prog(gl, VS_SK, FS_SK, ["pa", "n1", "n2", "pb"]);
 
     function upload(fill, idx, big, edges, en, lo, sz, min, max, crease) {
       const fv = gl.createVertexArray(); gl.bindVertexArray(fv);
@@ -200,8 +223,11 @@ window.GS1Lines = (() => {
       const pass = (list) => {
         gl.useProgram(F.p); gl.uniformMatrix4fv(F.u.vp, false, vp); gl.uniform4f(F.u.col, s.bg[0], s.bg[1], s.bg[2], 1);
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
+        gl.uniform3fv(F.u.eye, s.eye);
         for (const it of list) if (it.solid) {
           set(F, it); gl.bindVertexArray(it.mesh.fv);
+          const w = it.wash || 0, wc = s.wash || [0.3, 0.38, 0.72];
+          gl.uniform4f(F.u.wash, wc[0], wc[1], wc[2], w * (it.col[3] > 0 ? Math.min(1, it.col[3] / 0.88) : 0)); gl.uniform1f(F.u.seed, it.seed || 0);
           gl.drawElements(gl.TRIANGLES, it.mesh.in, it.mesh.big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
         }
         gl.disable(gl.POLYGON_OFFSET_FILL);
