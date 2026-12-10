@@ -178,7 +178,7 @@
     legs: ["standL", "standR"],
     horn: ["horn", "hornDriver", "hornCover"],
     hleg: ["hornStand"],
-    back: ["plate", "connectors", "plugs", "wire"],
+    back: ["plate", "knob", "connectors", "plugs", "wire"],
   };
   const DETAIL = [[1, "bass"], [2, "pods"], [3, "legs"], [4, "horn"], [5, "hleg"], [6, "back"]];
   const chapterWin = (i, t) => win(t, PARTS[i].t[0], PARTS[i].t[1]);
@@ -219,6 +219,24 @@
   const rnd = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
   const sm2 = (x) => x * x * (3 - 2 * x);
   function circle(out, u, v, r, n = 10) { const pts = []; for (let i = 0; i <= n; i++) { const a = (i / n) * 2 * PI; pts.push([SCR.x, lerp(SCR.y0, SCR.y1, v) + Math.sin(a) * r, lerp(SCR.z0, SCR.z1, u) + Math.cos(a) * r]); } poly(out, pts); }
+  // the knob right of the screen: one click per profile on the screen, then a volume turn while music plays
+  const KNOB = { x: -5.13, y: 1.548, z: -8.01, r: 0.3, pos: [-60, -20, 20, 60].map((d) => (d * PI) / 180) };
+  function knobAt(t, clock) {
+    const prof = win(t, 50.4, 53.8, 0.3), now = win(t, 53.8, 57.6, 0.3);
+    let ang = KNOB.pos[0], from = null;
+    if (prof > 0.01) {
+      const ph = (clock / 1.8) % 4, i0 = Math.floor(ph), f = sm2(Math.min(1, (ph - i0) / 0.45)), i1 = (i0 + 1) % 4;
+      ang = lerp(ang, lerp(KNOB.pos[i0], KNOB.pos[i1], f), prof);
+      if (f > 0.02 && f < 0.98) from = lerp(KNOB.pos[0], KNOB.pos[i0], prof);
+    }
+    if (now > 0.01) ang = lerp(ang, 0.61 + 0.12 * Math.sin(clock * 0.9) + 0.05 * Math.sin(clock * 2.3), sm2(Math.min(1, now * 1.4)));
+    return { ang, from };
+  }
+  function knobMatrix(ang) {
+    // turn about the knob's own axis (x), around its centre
+    const c = Math.cos(ang), s = Math.sin(ang), y = KNOB.y, z = KNOB.z;
+    return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, y - c * y + s * z, z - s * y - c * z, 1];
+  }
   function screenFrame(t, clock) {
     const out = [];
     // header: a title stroke on the left, three dots on the right
@@ -248,6 +266,16 @@
       for (let j = 0; j < 4; j++) { const u = 0.14 + j * 0.22; poly(out, [sp(u, 0.1), sp(u + 0.12, 0.1)]); }
       const sel = f < 1 ? lerp(i0, i0 + 1, f) % 4 : i1, su = 0.14 + sel * 0.22;
       poly(out, [sp(su, 0.07), sp(su + 0.12, 0.07)]); poly(out, [sp(su, 0.065), sp(su + 0.12, 0.065)]);
+    }
+    // dial ticks around the knob and a short arc while it turns (the knob itself is turned in sceneAt)
+    {
+      const k = knobAt(t, clock), kp = (a, r) => [KNOB.x, KNOB.y + Math.cos(a) * r, KNOB.z + Math.sin(a) * r];
+      for (const a of KNOB.pos) poly(out, [kp(a, KNOB.r + 0.07), kp(a, KNOB.r + 0.14)]);
+      if (k.from !== null && Math.abs(k.ang - k.from) > 0.035) {
+        const n = 14, arcp = []; for (let i = 0; i <= n; i++) arcp.push(kp(lerp(k.from, k.ang, i / n), KNOB.r + 0.24)); poly(out, arcp);
+        const sgn = Math.sign(k.ang - k.from), d9 = 0.157;
+        poly(out, [kp(k.ang - sgn * d9, KNOB.r + 0.3), kp(k.ang, KNOB.r + 0.24), kp(k.ang - sgn * d9, KNOB.r + 0.18)]);
+      }
     }
     if (now > 0.01) {
       // level bars moving with the music, and the track's progress
@@ -407,7 +435,7 @@
   let W = 0, H = 0, DPR = 1, box = null;
   async function start() {
     try {
-      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=8");
+      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=9");
     } catch (e) { L = null; }
     if (!L) { root.classList.add("mf--nogl"); return; }
     const parts = L.parts;
@@ -471,7 +499,7 @@
       const a = 0.88 * (1 - 0.86 * dim * (1 - h));
       const o = OFF[id], off = o ? [o[0] * ex, o[1] * ex, o[2] * ex] : null;
       const ink = LINE || INK;
-      items.push({ mesh: KIT.mesh(id), m: main, off, col: [ink[0], ink[1], ink[2], a], solid: true, top: h > 0.5 && dim > 0.3, sketch: true, w: MK ? 0.7 : 0.8, seed: 0.5,
+      items.push({ mesh: KIT.mesh(id), m: id === "knob" ? mm.mul(main, knobMatrix(knobAt(t, performance.now() / 1000).ang)) : main, off, col: [ink[0], ink[1], ink[2], a], solid: true, top: h > 0.5 && dim > 0.3, sketch: true, w: MK ? 0.7 : 0.8, seed: 0.5,
         wash: MK ? 1 : 0.5, mcol: MK ? MCOL[id] || METAL : null, silW: MK ? 2.6 : 0, shadow: MK });
     }
     // second speaker and the listeners
@@ -533,7 +561,7 @@
     const p = PARTS[i];
     if (p.kind === "intro" || i === 7) return null; // the whole speaker
     for (const [j, g] of DETAIL) if (j === i) return GROUP[g];
-    return ["plate"];
+    return ["plate", "knob"];
   };
   function trackAt(t, i) {
     if (!ready) return [0.5, 0.5, 0.35, 0.65, 0.3, 0.7];
