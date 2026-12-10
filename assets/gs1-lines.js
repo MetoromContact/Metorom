@@ -20,6 +20,49 @@ window.GS1Lines = (() => {
   }`;
   const VS_W = `#version 300 es
   in vec3 p; uniform mat4 vp; void main(){ gl_Position = vp * vec4(p, 1.0); }`;
+  // pencil strokes for the figures: each edge becomes a band whose width follows a slow "pressure"
+  // noise, wobbles a little, leaves small gaps, and has a paper grain
+  const NOISE = `
+  float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+               mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
+  const VS_SK = HEAD + NOISE + `
+  in vec4 pa; in vec4 n1; in vec4 n2; in vec4 pb;
+  uniform vec3 eye; uniform float crease; uniform vec2 px; uniform float wbase; uniform float seed;
+  out float vSide; out float vA;
+  void main(){
+    int id = gl_VertexID;
+    float t = (id == 1 || id == 4 || id == 5) ? 1.0 : 0.0;
+    float side = (id == 2 || id == 3 || id == 5) ? 1.0 : -1.0;
+    vec3 A = world(pa.xyz), B = world(pb.xyz), M = (A + B) * 0.5;
+    mat3 r = mat3(model);
+    vec3 a = r * (n1.xyz / 127.0), b = r * (n2.xyz / 127.0), v = eye - M;
+    bool show = n2.w > 0.5 || dot(a, v) * dot(b, v) < 0.0 || dot(a, b) < crease;
+    if (!show) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vSide = 0.0; vA = 0.0; return; }
+    vec4 ca = vp * vec4(A, 1.0), cb = vp * vec4(B, 1.0);
+    vec2 sa = ca.xy / ca.w, sb = cb.xy / cb.w;
+    vec2 d = (sb - sa) / px; float L = length(d); d = L > 1e-4 ? d / L : vec2(1.0, 0.0);
+    vec2 nr = vec2(-d.y, d.x);
+    vec3 W = mix(A, B, t) + seed;
+    float pressure = noise(W * 0.55);
+    float width = wbase * (0.45 + 1.7 * pressure * pressure);
+    float gap = noise(W * 0.32 + 7.3);
+    vA = smoothstep(0.1, 0.2, gap) * (0.75 + 0.25 * pressure);
+    float wob = (noise(W * 1.3 + 3.1) - 0.5) * 1.6;
+    vec4 c = t < 0.5 ? ca : cb;
+    vec2 off = (nr * (side * width * 0.5 + wob) + d * (t < 0.5 ? -1.0 : 1.0) * width * 0.6) * px;
+    gl_Position = c + vec4(off * c.w, 0.0, 0.0);
+    vSide = side;
+  }`;
+  const FS_SK = `#version 300 es
+  precision mediump float; uniform vec4 col; in float vSide; in float vA; out vec4 o;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  void main(){
+    float edge = 1.0 - smoothstep(0.35, 1.0, abs(vSide));
+    float grain = 0.72 + 0.28 * h(floor(gl_FragCoord.xy));
+    o = vec4(col.rgb, col.a * vA * edge * grain);
+  }`;
   const FS = `#version 300 es
   precision mediump float; uniform vec4 col; out vec4 o; void main(){ o = col; }`;
 
@@ -33,7 +76,7 @@ window.GS1Lines = (() => {
     attrs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col"]) u[n] = gl.getUniformLocation(p, n);
+    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col", "px", "wbase", "seed"]) u[n] = gl.getUniformLocation(p, n);
     return { p, u };
   }
 
@@ -61,7 +104,7 @@ window.GS1Lines = (() => {
     const hl = new DataView(buf).getUint32(0, true);
     const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
     const base = 4 + hl + ((4 - (hl % 4)) % 4);
-    const F = prog(gl, VS_FILL, FS, ["p"]), E = prog(gl, VS_EDGE, FS, ["p", "n1", "n2"]), Wp = prog(gl, VS_W, FS, ["p"]);
+    const F = prog(gl, VS_FILL, FS, ["p"]), E = prog(gl, VS_EDGE, FS, ["p", "n1", "n2"]), Wp = prog(gl, VS_W, FS, ["p"]), SK = prog(gl, VS_SK, FS_SK, ["pa", "n1", "n2", "pb"]);
 
     function upload(fill, idx, big, edges, en, lo, sz, min, max, crease) {
       const fv = gl.createVertexArray(); gl.bindVertexArray(fv);
@@ -73,8 +116,15 @@ window.GS1Lines = (() => {
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.SHORT, false, 16, 0);
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, false, 16, 8);
       gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.BYTE, false, 16, 12);
+      const eBuf = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+      // the same edges read one per instance (both ends at once), for pencil strokes
+      const sv = gl.createVertexArray(); gl.bindVertexArray(sv); gl.bindBuffer(gl.ARRAY_BUFFER, eBuf);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.SHORT, false, 32, 0); gl.vertexAttribDivisor(0, 1);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, false, 32, 8); gl.vertexAttribDivisor(1, 1);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.BYTE, false, 32, 12); gl.vertexAttribDivisor(2, 1);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.SHORT, false, 32, 16); gl.vertexAttribDivisor(3, 1);
       gl.bindVertexArray(null);
-      return { fv, ev, in: idx.length, big, en, lo, sz, min, max, crease };
+      return { fv, ev, sv, in: idx.length, big, en, lo, sz, min, max, crease };
     }
     const parts = {};
     for (const pt of head.parts) {
@@ -156,7 +206,19 @@ window.GS1Lines = (() => {
         }
         gl.disable(gl.POLYGON_OFFSET_FILL);
         gl.useProgram(E.p); gl.uniformMatrix4fv(E.u.vp, false, vp); gl.uniform3fv(E.u.eye, s.eye); gl.uniform1f(E.u.crease, s.crease ?? 0.82);
-        for (const it of list) if (it.col[3] > 0.003) {
+        const sk = list.filter((it) => it.sketch && it.col[3] > 0.003);
+        if (sk.length) {
+          gl.useProgram(SK.p); gl.uniformMatrix4fv(SK.u.vp, false, vp); gl.uniform3fv(SK.u.eye, s.eye);
+          gl.uniform2f(SK.u.px, 2 / W, 2 / H); gl.uniform1f(SK.u.wbase, (s.dpr || 1) * 2.1);
+          gl.depthMask(false);
+          for (const it of sk) {
+            set(SK, it); gl.uniform1f(SK.u.crease, it.crease ?? it.mesh.crease ?? s.crease ?? 0.82); gl.uniform1f(SK.u.seed, it.seed || 0);
+            gl.uniform4fv(SK.u.col, it.col); gl.bindVertexArray(it.mesh.sv); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, it.mesh.en / 2);
+          }
+          gl.depthMask(true);
+          gl.useProgram(E.p);
+        }
+        for (const it of list) if (it.col[3] > 0.003 && !it.sketch) {
           set(E, it); gl.uniform1f(E.u.crease, it.crease ?? it.mesh.crease ?? s.crease ?? 0.82); gl.uniform4fv(E.u.col, it.col); gl.bindVertexArray(it.mesh.ev); gl.drawArrays(gl.LINES, 0, it.mesh.en);
         }
       };

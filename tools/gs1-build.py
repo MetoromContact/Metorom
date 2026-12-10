@@ -150,7 +150,7 @@ def superq(c, R, r, pw=2.4, taper=None):
         return (np.abs(q / rr) ** pw).sum(1) ** (1 / pw) - 1
     ext = r.max() * 1.15
     return f, c - ext, c + ext
-def limb(a, b, ra, rb, flat=1.0, pw=2.3):
+def limb(a, b, ra, rb, flat=1.0, pw=2.9):
     a, b = np.asarray(a, float), np.asarray(b, float); L = np.linalg.norm(b - a)
     rm = max(ra, rb); hx = L / 2 + 0.35 * min(ra, rb)
     R = frame(b - a)
@@ -196,14 +196,14 @@ def figure(J):
     # torso: ribcage and belly as one form (narrowing at the waist), the pelvis as its own block
     cc, wc, pc = (np.array(J[k], float) for k in ('chest', 'waist', 'pelvis'))
     Rt = tilt(lean)
-    f1, lo1, hi1 = superq(cc, Rt, [2.0, 3.0, 3.25], 2.6)
+    f1, lo1, hi1 = superq(cc, Rt, [2.0, 3.0, 3.25], 3.2)
     f2, lo2, hi2 = superq(wc, Rt, [1.6, 1.9, 2.4], 2.3)
     P, T = add((lambda p: smin(f1(p), f2(p), 0.45), np.minimum(lo1, lo2) - 0.3, np.maximum(hi1, hi2) + 0.3), 2200)
     front = lambda q: (q - cc) @ Rt[0] > 0.2 or (q - wc) @ Rt[0] > 0.2
     guides += cut(P, T, np.array([0, 0, 1.0]), cc[2], lambda q: ((q - (cc + wc) / 2) @ Rt[0]) > 0.25)
     guides += cut(P, T, Rt[1], cc @ Rt[1] - 1.7, lambda q: (q - cc) @ Rt[0] > 0.2)   # bottom of the ribs
     Rp = tilt(lean * 0.3)
-    P, T = add(superq(pc, Rp, [2.05, 1.85, 3.0], 2.6), 1800)
+    P, T = add(superq(pc, Rp, [2.05, 1.85, 3.0], 3.2), 1800)
     guides += cut(P, T, np.array([0, 0, 1.0]), pc[2], lambda q: (q - pc) @ Rp[0] > 0.2)
     guides += cut(P, T, Rp[1], pc @ Rp[1] + 0.9, lambda q: (q - pc) @ Rp[0] > 0.2)  # the belt line
     for side in (lambda v: v, m):
@@ -277,12 +277,17 @@ R = lambda *a: list(a)
 parts = {}
 parts['housing'] = merge(*[ob(i) for i in [69, 70, 71, 72, 73, 74, 75, 76]])
 # woofer: trim ring, frame, surround, cone and dust cap, drawn from the front
-parts['lab12'] = driver([2, 46, 53, 49, 54, 50, 55, 51, 37, 42], (0.0, 0.0), 5.02)
+def trim(i, c):
+    P, _ = ob(i); r = np.hypot(P[:, 1] - c[0], P[:, 2] - c[1]); x0, x1 = P[:, 0].min(), P[:, 0].max()
+    return sheet([(x0, r.max()), (x1 - 0.06, r.max()), (x1, r.max() - 0.06), (x1, r.min() + 0.06), (x1 - 0.06, r.min()), (x0, r.min())], c)
+parts['lab12'] = merge(trim(2, (0.0, 0.0)), *[simplify(*ob(i), 8000) for i in [46, 49, 50, 51]])
 podR, (ycR, zcR, rR, xR) = pod(56)
 podL, (ycL, zcL, rL, xL) = pod(59)
 # midrange: trim ring, surround, cone and centre plug (the fabric cover is left out so the cone shows)
-parts['podR'] = merge(podR, driver([0, 39, 45, 44, 38], (ycR, zcR), 2.66))
-parts['podL'] = merge(podL, driver([1, 36, 41, 40, 35], (ycL, zcL), 2.66))
+parts['podR'] = podR
+parts['midR'] = merge(trim(0, (ycR, zcR)), *[simplify(*ob(i), 6000) for i in [39, 44, 38]])
+parts['podL'] = podL
+parts['midL'] = merge(trim(1, (ycL, zcL)), *[simplify(*ob(i), 6000) for i in [36, 40, 35]])
 parts['standL'] = ob(57); parts['standR'] = ob(58)
 parts['horn'] = ob(68); parts['hornDriver'] = ob(64); parts['hornCover'] = ob(62)
 parts['hornStand'] = ob(61); parts['connectors'] = ob(60); parts['plugs'] = ob(67)
@@ -294,7 +299,7 @@ for name, J in (('figKnees', KNEES), ('figCross', CROSS)):
 
 info = {}
 # drivers and pods: only rims and outlines (no rings inside the rolled surround)
-CREASE = {'lab12': -2, 'podR': -2, 'podL': -2, 'figKnees': -2, 'figCross': -2}
+CREASE = {'podR': -2, 'podL': -2, 'figKnees': -2, 'figCross': -2}
 allP = np.vstack([p for p, t in parts.values()])
 lo = allP.min(0); size = float((allP.max(0) - lo).max())
 chunks = []; off = [0]

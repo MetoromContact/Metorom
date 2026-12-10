@@ -165,7 +165,7 @@
   // which parts each chapter is about
   const GROUP = {
     bass: ["housing", "lab12"],
-    pods: ["podL", "podR"],
+    pods: ["podL", "podR", "midL", "midR"],
     legs: ["standL", "standR"],
     horn: ["horn", "hornDriver", "hornCover"],
     hleg: ["hornStand"],
@@ -178,8 +178,8 @@
   const OFF = {
     horn: [0, 7, 0], hornDriver: [0, 7, 0], hornCover: [0, 7, 0],
     hornStand: [0, 3.5, 0], connectors: [0, 3.5, 0], plugs: [0, 3.5, 0], wire: [0, 3.5, 0],
-    podL: [0, 4.5, 4], standL: [0, 2, 4],
-    podR: [0, 4.5, -4], standR: [0, 2, -4],
+    podL: [0, 4.5, 4], midL: [0, 4.5, 4], standL: [0, 2, 4],
+    podR: [0, 4.5, -4], midR: [0, 4.5, -4], standR: [0, 2, -4],
   };
   // the floor scenes: the speaker moves out to its place in a listening room and a second one joins
   const SCENE = (t) => sm(ramp(t, 29.2, 30.6)) * (1 - sm(ramp(t, 46.0, 47.3)));
@@ -236,7 +236,7 @@
   let W = 0, H = 0, DPR = 1, box = null;
   async function start() {
     try {
-      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=4");
+      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=5");
     } catch (e) { L = null; }
     if (!L) { root.classList.add("mf--nogl"); return; }
     const parts = L.parts;
@@ -285,10 +285,10 @@
       for (const id of KIT.ids) items.push({ mesh: KIT.mesh(id), m: m2, col: [INK[0], INK[1], INK[2], 0.88 * two], solid: two > 0.5 });
     }
     const p1 = win(t, 30.0, 38.5, 0.7), p23 = win(t, 38.8, 46.2, 0.7);
-    if (p1 > 0.003) items.push({ mesh: KIT.cross, crease: -2, m: mm.place(62, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
+    if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, seed: 1.7, m: mm.place(62, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
     if (p23 > 0.003) {
-      items.push({ mesh: KIT.knees, crease: -2, m: mm.place(33, FLOOR, 28, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
-      items.push({ mesh: KIT.knees, crease: -2, m: mm.place(65, FLOOR, 28, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, sketch: true, seed: 4.2, m: mm.place(33, FLOOR, 28, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, sketch: true, seed: 9.1, m: mm.place(65, FLOOR, 28, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
     }
     const lines = [
       { set: KIT.grid, col: [INK[0], INK[1], INK[2], 0.07 * sc] },
@@ -300,7 +300,7 @@
       { set: KIT.scr_prof, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 54.0, 57.4)] },
       { set: KIT.scr_now, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 57.4, END + 1)] },
     ];
-    return { ...cam, bg: BG, items, lines, crease: 0.82 };
+    return { ...cam, bg: BG, items, lines, crease: 0.82, dpr: DPR };
   }
 
   // where the chapter's subject sits on screen, for placing the words: centre x, y, left, right, top, bottom (0–1)
