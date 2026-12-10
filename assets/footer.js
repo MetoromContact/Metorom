@@ -14,6 +14,7 @@
       nlButton: "Join",
       nlSending: "Joining…",
       nlDone: "Thank you. You are on the list.",
+      nlJoined: "Joined",
       nlError: "Something went wrong. Please try again, or write to contact@metorom.com.",
       nlInvalid: "Please enter a valid email address.",
       site: "Site",
@@ -29,6 +30,7 @@
       nlButton: "登録",
       nlSending: "登録中…",
       nlDone: "ありがとうございます。登録が完了しました。",
+      nlJoined: "登録しました",
       nlError: "送信できませんでした。もう一度お試しいただくか、contact@metorom.com までご連絡ください。",
       nlInvalid: "正しいメールアドレスを入力してください。",
       site: "サイト",
@@ -40,7 +42,7 @@
   const COMPANY = ["合同会社カタピラ", "京都府京都市富永町139-2", "ギオンサンビル4階A"];
   const lang = () => ((document.documentElement.lang || "ja").toLowerCase().startsWith("ja") ? "ja" : "en");
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  let state = "idle", msg = "";
+  let state = "idle", msg = "", flying = false, res = null; // flying: the paper plane (assets/dart-send.js) is in the air
 
   function render() {
     const c = COPY[lang()];
@@ -64,7 +66,7 @@
         <p class="mtf__nlBody">${esc(c.nlBody)}</p>
         <div class="mtf__nlRow">
           <input id="mtf-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="${esc(c.nlPlaceholder)}" ${state === "sending" ? "disabled" : ""}>
-          <button type="submit" ${state === "sending" ? "disabled" : ""}>${esc(state === "sending" ? c.nlSending : c.nlButton)}</button>
+          <button type="submit" ${state === "sending" ? "disabled" : ""}${flying ? ' style="visibility:hidden"' : ""}>${esc(state === "sending" ? c.nlSending : c.nlButton)}</button>
         </div>
         <input type="checkbox" name="botcheck" class="mtf__hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="mtf__status${state === "error" ? " is-error" : ""}" role="status" aria-live="polite">${esc(msg)}</p>
@@ -104,6 +106,11 @@
       root.querySelector("#mtf-email").value = email; root.querySelector("#mtf-email").focus();
       return;
     }
+    // the Join button folds into a paper plane and flies; "Joined" shows only once the sign-up is accepted
+    const btn0 = form.querySelector('button[type="submit"]');
+    res = null;
+    flying = !!(btn0 && window.MTDart && window.MTDart.fly({ rect: btn0.getBoundingClientRect(), label: btn0.textContent,
+      getBtn: () => root.querySelector(".mtf__nlRow button"), result: () => res, sent: c.nlJoined, onBack: () => { flying = false; } }));
     state = "sending"; msg = ""; render();
     try {
       const r = await fetch("https://api.web3forms.com/submit", {
@@ -120,9 +127,9 @@
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || j.success === false) throw new Error(j.message || r.status);
-      state = "done"; msg = c.nlDone;
+      state = "done"; msg = c.nlDone; res = "sent";
     } catch {
-      state = "error"; msg = c.nlError;
+      state = "error"; msg = c.nlError; res = "failed";
     }
     render();
   }

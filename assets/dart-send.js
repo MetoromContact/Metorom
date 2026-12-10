@@ -89,24 +89,33 @@
   .dt-verdict path{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100}`;
 
   let busy = false;
-  function run(btn, status) {
-    if (busy || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* fly({ rect, label, getBtn, result, sent, onBack })
+     rect: the button's box when pressed; getBtn(): the button now (pages may redraw it);
+     result(): null while waiting, then "sent" or "failed"; sent: the word shown on success */
+  function fly(o) {
+    if (busy || reduced()) return false;
     busy = true;
+    const r = o.rect, label = o.label || "";
     if (!document.getElementById("dt-style")) { const st = document.createElement("style"); st.id = "dt-style"; st.textContent = css; document.head.appendChild(st); }
-    const r = btn.getBoundingClientRect(), H = r.height, W = H / A; // the sheet: the button's height, the reference's proportions
-    const ja = /[぀-ヿ一-鿿]/.test(btn.textContent || "");
+    // the sheet: the reference's proportions, as large as fits in the button
+    const H = r.height, W = Math.min(r.width, H / A), Hs = W * A;
     const over = document.createElement("div");
     over.className = "dt-over";
     Object.assign(over.style, { left: `${r.left + scrollX}px`, top: `${r.top + scrollY}px`, width: `${r.width}px`, height: `${H}px` });
-    const inset = Math.max(0, (r.width - W) / 2);
-    over.innerHTML = `<div class="dt-face"><span>${btn.textContent}</span></div>
+    const inset = Math.max(0, (r.width - W) / 2), insetY = Math.max(0, (H - Hs) / 2);
+    over.innerHTML = `<div class="dt-face"><span></span></div>
       <svg class="dt-air" viewBox="-1.5 -1.9 4.2 2.9" aria-hidden="true" style="left:${r.width / 2 - 1.5 * W}px;top:${H / 2 - 1.9 * W}px;width:${4.2 * W}px;height:${2.9 * W}px">
         <g class="dt-wake"><path/><path/></g><g><path class="dt-facet"/><path class="dt-facet"/><path class="dt-facet"/><path class="dt-facet"/></g></svg>
-      <span class="dt-verdict" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.4 12.6 9.4 18.4 20.6 5.8" pathLength="100"/></svg><span>${ja ? "送信しました" : "Sent"}</span></span>`;
+      <span class="dt-verdict" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.4 12.6 9.4 18.4 20.6 5.8" pathLength="100"/></svg><span></span></span>`;
     document.body.appendChild(over);
     const face = over.querySelector(".dt-face"), air = over.querySelector(".dt-air"), slots = [...over.querySelectorAll(".dt-facet")];
     const wakes = [...over.querySelectorAll(".dt-wake path")], verdict = over.querySelector(".dt-verdict"), tick = verdict.querySelector("path"), word = verdict.querySelector("span");
-    btn.style.visibility = "hidden";
+    over.querySelector(".dt-face span").textContent = label;
+    over.querySelector(".dt-verdict > span").textContent = o.sent || "Sent";
+    const btnNow = () => o.getBtn && o.getBtn();
+    const hide = () => { const b = btnNow(); if (b) b.style.visibility = "hidden"; };
+    hide();
 
     function paint(t) {
       const s = sample(t), F = facets(s);
@@ -124,22 +133,18 @@
       air.style.opacity = s.fade.toFixed(3);
     }
 
-    // the result of the request, read from the form's own status line: it empties while sending,
+    // the result of the request: null until the page knows
     // then holds the thank-you (success) or a message with the email address in it (failure)
-    let sawEmpty = !(status && status.textContent.trim()), result = null;
-    const readResult = () => {
-      if (!status || result) return;
-      const tx = status.textContent.trim();
-      if (!tx) { sawEmpty = true; return; }
-      if (sawEmpty) result = tx.includes("@") ? "failed" : "sent";
-    };
+    let result = null;
+    const readResult = () => { if (!result) result = o.result ? o.result() : "sent"; };
 
     const t0 = performance.now();
     let verdictAt = 0, backAt = 0;
-    requestAnimationFrame(() => { face.style.left = face.style.right = `${inset}px`; face.querySelector("span").style.opacity = "0"; });
+    requestAnimationFrame(() => { face.style.left = face.style.right = `${inset}px`; face.style.top = face.style.bottom = `${insetY}px`; face.querySelector("span").style.opacity = "0"; });
     function frame(now) {
       const t = now - t0, tf = t - SHRINK;
       readResult();
+      if (!backAt) hide();
       if (tf >= 0) { if (face.style.display !== "none") { face.style.display = "none"; } paint(tf); }
       if (tf >= T_SENT && !verdictAt && !backAt) {
         if (result === "sent") verdictAt = now;
@@ -157,15 +162,20 @@
       if (backAt) {
         const k = easeOut(span([0, BACK], now - backAt));
         verdict.style.opacity = (1 - k).toFixed(3);
-        btn.style.visibility = "";
-        btn.style.opacity = k.toFixed(3);
-        btn.style.transform = `translateY(${(-0.097 * H * (1 - k)).toFixed(2)}px)`;
-        if (k >= 1) { btn.style.opacity = ""; btn.style.transform = ""; over.remove(); busy = false; return; }
+        const btn = btnNow();
+        if (btn) {
+          btn.style.visibility = "";
+          btn.style.opacity = k.toFixed(3);
+          btn.style.transform = `translateY(${(-0.097 * H * (1 - k)).toFixed(2)}px)`;
+        }
+        if (k >= 1) { if (btn) { btn.style.opacity = ""; btn.style.transform = ""; } over.remove(); busy = false; o.onBack && o.onBack(); return; }
       }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
+    return true;
   }
+  window.MTDart = { fly };
 
   // the form is drawn by the page's own script; listen once it is there.
   // A submit event only fires when the form is valid, so the plane only flies for a real send.
@@ -173,12 +183,21 @@
     const form = document.getElementById("sc-contact-compose");
     if (!form) return false;
     form.addEventListener("submit", () => {
-      const btn = form.querySelector('button[type="submit"]'), status = form.querySelector(".sc-talk__status");
-      if (btn) run(btn, status);
+      const sel = 'button[type="submit"]', btn = form.querySelector(sel), status = form.querySelector(".sc-talk__status");
+      if (!btn) return;
+      // the status line empties while sending, then holds the thank-you, or a message with the email address
+      let sawEmpty = !(status && status.textContent.trim());
+      const result = () => {
+        const tx = status ? status.textContent.trim() : "x";
+        if (!tx) { sawEmpty = true; return null; }
+        return sawEmpty ? (tx.includes("@") ? "failed" : "sent") : null;
+      };
+      const ja = /[\u3040-\u30ff\u4e00-\u9fff]/.test(btn.textContent || "");
+      fly({ rect: btn.getBoundingClientRect(), label: btn.textContent, getBtn: () => form.querySelector(sel), result, sent: ja ? "\u9001\u4fe1\u3057\u307e\u3057\u305f" : "Sent" });
     });
     return true;
   }
-  if (!hook()) {
+  if (location.pathname.startsWith("/contact") && !hook()) {
     const mo = new MutationObserver(() => { if (hook()) mo.disconnect(); });
     mo.observe(document.documentElement, { childList: true, subtree: true });
   }
