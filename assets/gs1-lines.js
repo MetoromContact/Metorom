@@ -29,8 +29,8 @@ window.GS1Lines = (() => {
                mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
   const VS_SK = HEAD + NOISE + `
   in vec4 pa; in vec4 n1; in vec4 n2; in vec4 pb;
-  uniform vec3 eye; uniform float crease; uniform vec2 px; uniform float wbase; uniform float seed;
-  out float vSide; out float vA;
+  uniform vec3 eye; uniform float crease; uniform vec2 px; uniform float wbase; uniform float seed; uniform float silW;
+  out float vSide; out float vA; out float vSil;
   void main(){
     int id = gl_VertexID;
     float t = (id == 1 || id == 4 || id == 5) ? 1.0 : 0.0;
@@ -38,15 +38,17 @@ window.GS1Lines = (() => {
     vec3 A = world(pa.xyz), B = world(pb.xyz), M = (A + B) * 0.5;
     mat3 r = mat3(model);
     vec3 a = r * (n1.xyz / 127.0), b = r * (n2.xyz / 127.0), v = eye - M;
-    bool show = n2.w > 0.5 || dot(a, v) * dot(b, v) < 0.0 || dot(a, b) < crease;
-    if (!show) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vSide = 0.0; vA = 0.0; return; }
+    bool sil = (n2.w > 0.5 && dot(n1.xyz, n1.xyz) > 1.0) || dot(a, v) * dot(b, v) < 0.0;
+    bool show = n2.w > 0.5 || sil || dot(a, b) < crease;
+    if (!show) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vSide = 0.0; vA = 0.0; vSil = 0.0; return; }
+    vSil = sil ? 1.0 : 0.0;
     vec4 ca = vp * vec4(A, 1.0), cb = vp * vec4(B, 1.0);
     vec2 sa = ca.xy / ca.w, sb = cb.xy / cb.w;
     vec2 d = (sb - sa) / px; float L = length(d); d = L > 1e-4 ? d / L : vec2(1.0, 0.0);
     vec2 nr = vec2(-d.y, d.x);
     vec3 W = mix(A, B, t) + seed;
     float pressure = noise(W * 0.55);
-    float width = wbase * (0.45 + 1.7 * pressure * pressure);
+    float width = wbase * (0.45 + 1.7 * pressure * pressure) * (sil ? silW : 1.0);
     float gap = noise(W * 0.32 + 7.3);
     vA = smoothstep(0.1, 0.2, gap) * (0.75 + 0.25 * pressure);
     float wob = (noise(W * 1.3 + 3.1) - 0.5) * 1.6;
@@ -56,23 +58,42 @@ window.GS1Lines = (() => {
     vSide = side;
   }`;
   const FS_SK = `#version 300 es
-  precision mediump float; uniform vec4 col; in float vSide; in float vA; out vec4 o;
+  precision mediump float; uniform vec4 col; uniform vec3 silCol; uniform float silMix; in float vSide; in float vA; in float vSil; out vec4 o;
   float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   void main(){
     float edge = 1.0 - smoothstep(0.35, 1.0, abs(vSide));
     float grain = 0.72 + 0.28 * h(floor(gl_FragCoord.xy));
-    o = vec4(col.rgb, col.a * vA * edge * grain);
+    o = vec4(mix(col.rgb, silCol, vSil * silMix), col.a * vA * edge * grain);
   }`;
   // watercolour wash on the surfaces: shade from a soft light, broken into uneven pigment layers,
   // with blotches and paper grain; the background colour still hides lines behind surfaces
   const FS_WASH = `#version 300 es
   precision highp float;` + NOISE + `
-  uniform vec4 col; uniform vec4 wash; uniform vec3 eye; uniform float seed;
+  uniform vec4 col; uniform vec4 wash; uniform vec3 eye; uniform float seed; uniform int mode; uniform vec3 mcol;
   in vec3 vW; out vec4 o;
   void main(){
+    vec2 fc = gl_FragCoord.xy;
+    if (mode == 2) { // cast shadow on the floor: grey marker with diagonal hatching
+      float h = smoothstep(0.42, 0.5, fract((fc.x + fc.y) * 0.09)) * (1.0 - smoothstep(0.5, 0.58, fract((fc.x + fc.y) * 0.09)));
+      float st = noise(vec3(fc.x * 0.05, fc.y * 0.004, 3.0));
+      o = vec4(mix(col.rgb, vec3(0.42, 0.43, 0.47), wash.a * (0.38 + 0.12 * st + 0.35 * h)), 1.0); return;
+    }
     vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
     if (dot(n, eye - vW) < 0.0) n = -n;
     vec3 L = normalize(vec3(0.75, 0.75, 0.45));
+    if (mode == 1) { // marker rendering: a few flat tones laid in long slanted strokes, highlights left as paper
+      float sh = 1.0 - max(dot(n, L), 0.0);
+      vec2 r = vec2(fc.x * 0.96 + fc.y * 0.28, fc.y * 0.96 - fc.x * 0.28);
+      float streak = noise(vec3(r.x * 0.11, r.y * 0.005, seed)) - 0.5;
+      float streak2 = noise(vec3(r.x * 0.35, r.y * 0.01, seed + 4.0)) - 0.5;
+      float v = sh + streak * 0.24 + streak2 * 0.08;
+      float b1 = smoothstep(0.22, 0.25, v), b2 = smoothstep(0.5, 0.53, v), b3 = smoothstep(0.76, 0.79, v);
+      vec3 c = col.rgb;
+      c = mix(c, mix(col.rgb, mcol, 0.5), b1 * wash.a);
+      c = mix(c, mcol, b2 * wash.a);
+      c = mix(c, mcol * 0.5, b3 * wash.a * 0.9);
+      o = vec4(c, 1.0); return;
+    }
     float shade = 1.0 - max(dot(n, L), 0.0);                 // 0 lit … 1 away from the light
     vec3 q = vW * 0.13 + seed;
     float blot = (0.5 * noise(q) + 0.27 * noise(q * 2.07 + 5.1) + 0.15 * noise(q * 4.13 + 9.7) + 0.08 * noise(q * 8.3 + 2.3)) - 0.5;
@@ -99,7 +120,7 @@ window.GS1Lines = (() => {
     attrs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col", "px", "wbase", "seed", "wash"]) u[n] = gl.getUniformLocation(p, n);
+    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col", "px", "wbase", "seed", "wash", "mode", "mcol", "silW", "silCol", "silMix"]) u[n] = gl.getUniformLocation(p, n);
     return { p, u };
   }
 
@@ -121,7 +142,7 @@ window.GS1Lines = (() => {
   };
 
   async function create(canvas, url) {
-    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, depth: true, powerPreference: "low-power" });
+    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, depth: true, stencil: true, powerPreference: "low-power" });
     if (!gl) return null;
     const buf = await (await fetch(url)).arrayBuffer();
     const hl = new DataView(buf).getUint32(0, true);
@@ -215,7 +236,7 @@ window.GS1Lines = (() => {
     function render(s) {
       gl.viewport(0, 0, W, H);
       gl.clearColor(s.bg[0], s.bg[1], s.bg[2], 1);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       const vp = camera(s);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -228,6 +249,7 @@ window.GS1Lines = (() => {
           set(F, it); gl.bindVertexArray(it.mesh.fv);
           const w = it.wash || 0, wc = s.wash || [0.3, 0.38, 0.72];
           gl.uniform4f(F.u.wash, wc[0], wc[1], wc[2], w * (it.col[3] > 0 ? Math.min(1, it.col[3] / 0.88) : 0)); gl.uniform1f(F.u.seed, it.seed || 0);
+          gl.uniform1i(F.u.mode, it.mcol ? 1 : 0); if (it.mcol) gl.uniform3fv(F.u.mcol, it.mcol);
           gl.drawElements(gl.TRIANGLES, it.mesh.in, it.mesh.big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
         }
         gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -238,6 +260,7 @@ window.GS1Lines = (() => {
           gl.uniform2f(SK.u.px, 2 / W, 2 / H); gl.uniform1f(SK.u.wbase, (s.dpr || 1) * 2.1);
           gl.depthMask(false);
           for (const it of sk) {
+            gl.uniform1f(SK.u.silW, it.silW || 1); gl.uniform3fv(SK.u.silCol, s.silCol || [0, 0, 0]); gl.uniform1f(SK.u.silMix, it.silW ? 1 : 0);
             set(SK, it); gl.uniform1f(SK.u.crease, it.crease ?? it.mesh.crease ?? s.crease ?? 0.82); gl.uniform1f(SK.u.seed, it.seed || 0); gl.uniform1f(SK.u.wbase, (s.dpr || 1) * 2.1 * (it.w || 1));
             gl.bindVertexArray(it.mesh.sv);
             if (it.xray) { // construction lines: the far side of the body shows through, lighter
@@ -256,10 +279,28 @@ window.GS1Lines = (() => {
         }
       };
       const items = s.items.filter((it) => it.col[3] > 0.003);
+      if (s.shadow && s.shadow.a > 0.003) {
+        // the speaker's shadow on the floor: its surfaces flattened onto the floor along the light
+        const L = s.shadow.L, Fy = s.shadow.y;
+        const S = [1, 0, 0, 0, -L[0] / L[1], 0, -L[2] / L[1], 0, 0, 0, 1, 0, (L[0] * Fy) / L[1], Fy, (L[2] * Fy) / L[1], 1];
+        gl.useProgram(F.p); gl.uniformMatrix4fv(F.u.vp, false, vp); gl.uniform4f(F.u.col, s.bg[0], s.bg[1], s.bg[2], 1); gl.uniform3fv(F.u.eye, s.eye);
+        gl.uniform1i(F.u.mode, 2); gl.uniform4f(F.u.wash, 0, 0, 0, s.shadow.a);
+        gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+        gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
+        for (const it of items) if (it.shadow) {
+          gl.uniformMatrix4fv(F.u.model, false, M.mul(S, it.m || M.I)); gl.uniform3fv(F.u.lo, it.mesh.lo); gl.uniform1f(F.u.sz, it.mesh.sz); gl.uniform3fv(F.u.off, it.off || [0, 0, 0]);
+          gl.bindVertexArray(it.mesh.fv); gl.drawElements(gl.TRIANGLES, it.mesh.in, it.mesh.big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+        }
+        gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
+      }
       pass(items.filter((it) => !it.top));
       if (s.lines && s.lines.length) {
         gl.useProgram(Wp.p); gl.uniformMatrix4fv(Wp.u.vp, false, vp);
-        for (const l of s.lines) if (l.col[3] > 0.003) { gl.uniform4fv(Wp.u.col, l.col); gl.bindVertexArray(l.set.v); gl.drawArrays(gl.LINES, 0, l.set.n); }
+        for (const l of s.lines) if (l.col[3] > 0.003) {
+          if (l.over) gl.disable(gl.DEPTH_TEST);
+          gl.uniform4fv(Wp.u.col, l.col); gl.bindVertexArray(l.set.v); gl.drawArrays(gl.LINES, 0, l.set.n);
+          if (l.over) gl.enable(gl.DEPTH_TEST);
+        }
       }
       const top = items.filter((it) => it.top);
       if (top.length) { gl.clear(gl.DEPTH_BUFFER_BIT); pass(top); }
