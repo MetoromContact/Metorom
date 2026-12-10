@@ -3,7 +3,7 @@
    a frame sequence: about 2 MB instead of 76 MB, sharp at every size, and the picture is only redrawn
    while the view is moving. Scrolling sets the film position and the camera glides to it. The page
    scrolls freely, with no snapping: it stays wherever the reader stops.
-   The model data is made from public/models/assembly.glb with tools/gs1-convert.mjs. */
+   The model data is made from the Blender OBJ export with tools/gs1-parse-obj.py + tools/gs1-build.py. */
 (() => {
   const root = document.getElementById("metorom-film");
   if (!root) return;
@@ -112,7 +112,7 @@
   // ---------- the drawing ----------
   const BG = [0.957, 0.953, 0.937]; // #f4f3ef
   const INK = [0.118, 0.141, 0.537]; // #1E2489
-  const FLOOR = -6.9; // the floor under the wooden feet
+  const FLOOR = -6.0; // the floor the cabinet stands on
   const ramp = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
   const sm = (x) => x * x * (3 - 2 * x);
   const win = (t, a, b, f = 0.45) => sm(ramp(t, a - f, a + f)) * (1 - sm(ramp(t, b - f, b + f)));
@@ -121,24 +121,24 @@
 
   // camera shots: what it looks at, from which side (yaw from the front, toward the left side),
   // how high, how far, and where the subject sits in the window (sx, sy: halves of the window)
-  const C = [0, 3.5, -0.7], SCREEN = [-5.84, 2.17, -10.24];
+  const C = [0.3, 3.0, 0], SCREEN = [-4.83, 1.45, -9.5];
   const SHOT = {
     intro0: { tg: C, yaw: -0.75, pitch: 0.2, dist: 64, sx: 0.3, sy: 0 },
     intro1: { tg: C, yaw: 0.5, pitch: 0.26, dist: 62, sx: 0.3, sy: 0 },
-    bass: { tg: [0.5, 0.6, -0.7], yaw: 0.78, pitch: 0.12, dist: 52, sx: -0.3, sy: 0 },
-    pods: { tg: [0.5, 9.9, -9.9], yaw: 0.6, pitch: 0.24, dist: 30, sx: -0.3, sy: 0 },
-    leg: { tg: [0.2, 7.1, -9.9], yaw: 0.95, pitch: 0.1, dist: 17, sx: -0.3, sy: 0.05 },
-    horn: { tg: [1.6, 10.7, -0.7], yaw: 0.38, pitch: 0.38, dist: 30, sx: -0.3, sy: 0 },
-    hleg: { tg: [-2.3, 8.3, -0.7], yaw: 1.3, pitch: 0.06, dist: 17, sx: -0.32, sy: 0.08 },
-    tuned: { tg: [-3, 3.5, -0.7], yaw: PI + 0.62, pitch: 0.16, dist: 58, sx: 0.28, sy: 0 },
-    three: { tg: [0, 6.5, -0.7], yaw: 0.55, pitch: 0.24, dist: 76, sx: 0.28, sy: 0 },
+    bass: { tg: [0.8, 0, 0], yaw: 0.78, pitch: 0.12, dist: 52, sx: -0.3, sy: 0 },
+    pods: { tg: [1.3, 9.2, -9.2], yaw: 0.6, pitch: 0.24, dist: 30, sx: -0.3, sy: 0 },
+    leg: { tg: [1.0, 6.4, -9.2], yaw: 0.95, pitch: 0.1, dist: 17, sx: -0.3, sy: 0.05 },
+    horn: { tg: [2.6, 9.95, 0], yaw: 0.38, pitch: 0.38, dist: 30, sx: -0.3, sy: 0 },
+    hleg: { tg: [-1.4, 7.6, 0], yaw: 1.3, pitch: 0.06, dist: 17, sx: -0.32, sy: 0.08 },
+    tuned: { tg: [-2.5, 3, 0], yaw: PI + 0.62, pitch: 0.16, dist: 58, sx: 0.28, sy: 0 },
+    three: { tg: [0.3, 5.5, 0], yaw: 0.55, pitch: 0.24, dist: 76, sx: 0.28, sy: 0 },
     level: { tg: [30, -1, 0], yaw: 0.5, pitch: 0.42, dist: 150, sx: 0, sy: -0.14 },
     level2: { tg: [30, -1, 0], yaw: 0.3, pitch: 0.36, dist: 140, sx: 0, sy: -0.14 },
     together: { tg: [49, 3, 28], yaw: PI / 2 - 0.14, pitch: 0.07, dist: 64, sx: 0, sy: -0.12 },
     together2: { tg: [49, 3, 28], yaw: PI / 2 - 0.02, pitch: 0.05, dist: 60, sx: 0, sy: -0.12 },
     ears: { tg: [31, 3, 27], yaw: PI / 2, pitch: 0.03, dist: 98, sx: 0, sy: -0.1 },
-    back: { tg: [-5.8, 0.9, -9.9], yaw: PI + 0.55, pitch: 0.12, dist: 38, sx: -0.36, sy: 0 },
-    back2: { tg: [-5.8, 1.2, -9.9], yaw: PI + 0.28, pitch: 0.1, dist: 27, sx: -0.34, sy: 0 },
+    back: { tg: [-4.9, 0, -9.2], yaw: PI + 0.55, pitch: 0.12, dist: 38, sx: -0.36, sy: 0 },
+    back2: { tg: [-4.9, 0.4, -9.2], yaw: PI + 0.28, pitch: 0.1, dist: 27, sx: -0.34, sy: 0 },
     room: { tg: SCREEN, yaw: PI + 0.12, pitch: 0.04, dist: 5.6, sx: 0.28, sy: 0 },
     profile: { tg: SCREEN, yaw: PI - 0.12, pitch: 0.05, dist: 5.3, sx: -0.28, sy: 0 },
     now: { tg: SCREEN, yaw: PI, pitch: 0.03, dist: 5.1, sx: -0.28, sy: 0 },
@@ -164,8 +164,8 @@
 
   // which parts each chapter is about
   const GROUP = {
-    bass: ["housing", "baffleSub", "lab12", "feetL", "feetR"],
-    pods: ["podL", "podR", "alphaL", "alphaR", "baffleL", "baffleR"],
+    bass: ["housing", "lab12"],
+    pods: ["podL", "podR"],
     legs: ["standL", "standR"],
     horn: ["horn", "hornDriver", "hornCover"],
     hleg: ["hornStand"],
@@ -178,69 +178,12 @@
   const OFF = {
     horn: [0, 7, 0], hornDriver: [0, 7, 0], hornCover: [0, 7, 0],
     hornStand: [0, 3.5, 0], connectors: [0, 3.5, 0], plugs: [0, 3.5, 0], wire: [0, 3.5, 0],
-    podL: [0, 4.5, 4], alphaL: [0, 4.5, 4], baffleL: [0, 4.5, 4], standL: [0, 2, 4],
-    podR: [0, 4.5, -4], alphaR: [0, 4.5, -4], baffleR: [0, 4.5, -4], standR: [0, 2, -4],
+    podL: [0, 4.5, 4], standL: [0, 2, 4],
+    podR: [0, 4.5, -4], standR: [0, 2, -4],
   };
   // the floor scenes: the speaker moves out to its place in a listening room and a second one joins
   const SCENE = (t) => sm(ramp(t, 29.2, 30.6)) * (1 - sm(ramp(t, 46.0, 47.3)));
   const S1 = { x: 0, z: 28, a: Math.atan2(28, 62) }, S2 = { x: 0, z: -28, a: -Math.atan2(28, 62) };
-
-  // ---------- meshes made here: feet, figures ----------
-  function cuboid(P, I, x0, y0, z0, x1, y1, z1) {
-    const b = P.length / 3;
-    for (const [x, y, z] of [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]) P.push(x, y, z);
-    for (const f of [[0, 2, 1, 0, 3, 2], [4, 5, 6, 4, 6, 7], [0, 1, 5, 0, 5, 4], [3, 7, 6, 3, 6, 2], [0, 4, 7, 0, 7, 3], [1, 2, 6, 1, 6, 5]]) for (const v of f) I.push(b + v);
-  }
-  // a rounded limb between two points, with its own radius at each end
-  function capsule(P, I, a, b, ra, rb, seg = 14, cap = 4) {
-    let d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], len = Math.hypot(...d);
-    if (len < 1e-3) { d = [0, 1, 0]; b = [a[0], a[1] + 0.01, a[2]]; len = 0.01; } else d = d.map((v) => v / len);
-    const u = Math.abs(d[1]) < 0.9 ? norm(cross(d, [0, 1, 0])) : norm(cross(d, [1, 0, 0])), v = cross(d, u);
-    const rings = [];
-    for (let k = 1; k <= cap; k++) rings.push([a, ra, -PI / 2 + (k * PI) / 2 / cap]);
-    for (let k = 0; k < cap; k++) rings.push([b, rb, (k * PI) / 2 / cap]);
-    const base = P.length / 3;
-    P.push(a[0] - d[0] * ra, a[1] - d[1] * ra, a[2] - d[2] * ra);
-    for (const [c, r, ph] of rings) for (let s = 0; s < seg; s++) {
-      const th = (s / seg) * 2 * PI, cr = Math.cos(ph) * r, ax = Math.sin(ph) * r;
-      P.push(c[0] + d[0] * ax + (u[0] * Math.cos(th) + v[0] * Math.sin(th)) * cr, c[1] + d[1] * ax + (u[1] * Math.cos(th) + v[1] * Math.sin(th)) * cr, c[2] + d[2] * ax + (u[2] * Math.cos(th) + v[2] * Math.sin(th)) * cr);
-    }
-    P.push(b[0] + d[0] * rb, b[1] + d[1] * rb, b[2] + d[2] * rb);
-    const top = P.length / 3 - 1, R = (r, s) => base + 1 + r * seg + (s % seg);
-    for (let s = 0; s < seg; s++) I.push(base, R(0, s + 1), R(0, s));
-    for (let r = 0; r < rings.length - 1; r++) for (let s = 0; s < seg; s++) I.push(R(r, s), R(r, s + 1), R(r + 1, s + 1), R(r, s), R(r + 1, s + 1), R(r + 1, s));
-    for (let s = 0; s < seg; s++) I.push(top, R(rings.length - 1, s), R(rings.length - 1, s + 1));
-  }
-  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); };
-  // a seated figure, facing +x, sitting on the floor at y = 0. Head centre (ear height) at y = 17.6,
-  // the height of the horn above the floor.
-  function figure(pose) {
-    const P = [], I = [];
-    const J = pose === "cross" ? {
-      pel: [0, 2.6, 0], neck: [-0.5, 14.4, 0], head: [-0.2, 17.6, 0],
-      hip: [0.3, 2.6, 2.3], knee: [5.4, 3.0, 7.4], ankle: [4.2, 1.3, -2.2], toe: [6.2, 0.9, -3.2],
-      sh: [-0.6, 12.6, 3.9], el: [1.8, 7.6, 6.4], wr: [4.8, 4.6, 6.8],
-    } : {
-      pel: [0, 2.6, 0], neck: [-1.6, 14.3, 0], head: [-0.9, 17.6, 0],
-      hip: [0.2, 2.6, 2.2], knee: [7.6, 9.6, 2.7], ankle: [11.8, 1.3, 2.4], toe: [14.2, 0.7, 2.6],
-      sh: [-1.3, 12.6, 3.8], el: [3.4, 8.6, 4.6], wr: [7.8, 8.4, 1.6],
-    };
-    const m = (p) => [p[0], p[1], -p[2]]; // the other side
-    capsule(P, I, J.pel, [J.pel[0] * 0.5 + J.neck[0] * 0.5, 9, 0], 2.9, 3.2);
-    capsule(P, I, [J.pel[0] * 0.5 + J.neck[0] * 0.5, 9, 0], J.neck, 3.2, 2.2);
-    capsule(P, I, J.neck, [J.head[0] - 0.2, J.head[1] - 1.8, 0], 0.95, 0.95);
-    capsule(P, I, J.head, [J.head[0], J.head[1] + 0.3, 0], 2.3, 2.3, 16, 6);
-    for (const f of [(p) => p, m]) {
-      capsule(P, I, f(J.hip), f(J.knee), 1.9, 1.45);
-      capsule(P, I, f(J.knee), f(J.ankle), 1.4, 1.0);
-      capsule(P, I, f(J.ankle), f(J.toe), 0.9, 0.75);
-      capsule(P, I, f(J.sh), f(J.el), 1.15, 0.95);
-      capsule(P, I, f(J.el), f(J.wr), 0.95, 0.75);
-      capsule(P, I, f(J.wr), f([J.wr[0] + 0.8, J.wr[1] - 0.3, J.wr[2] * 0.9]), 0.8, 0.7);
-    }
-    return { P, I };
-  }
 
   // ---------- flat line drawings: guides, sound, the screen ----------
   function dashed(out, a, b, dash = 1.1, gap = 0.9) {
@@ -258,7 +201,7 @@
     }
   }
   // the back screen, seen from behind: u runs left to right (along +z), v bottom to top
-  const SCR = { x: -5.845, z0: -10.98, z1: -9.5, y0: 1.83, y1: 2.52 };
+  const SCR = { x: -4.815, z0: -10.22, z1: -8.78, y0: 1.07, y1: 1.83 };
   const sp = (u, v) => [SCR.x, lerp(SCR.y0, SCR.y1, v), lerp(SCR.z0, SCR.z1, u)];
   function poly(out, pts) { for (let i = 0; i < pts.length - 1; i++) out.push(...pts[i], ...pts[i + 1]); }
   function screenDrawings() {
@@ -293,21 +236,17 @@
   let W = 0, H = 0, DPR = 1, box = null;
   async function start() {
     try {
-      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=1");
+      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=2");
     } catch (e) { L = null; }
     if (!L) { root.classList.add("mf--nogl"); return; }
     const parts = L.parts;
-    const fp = [], fi = [];
-    cuboid(fp, fi, -6.4, FLOOR, -9.9, 5.1, -5.3, -7.6); KIT.feetR = L.mesh(fp, fi);
-    const gp = [], gi = [];
-    cuboid(gp, gi, -6.4, FLOOR, 6.2, 5.1, -5.3, 8.5); KIT.feetL = L.mesh(gp, gi);
-    for (const pose of ["cross", "knees"]) { const f = figure(pose); KIT[pose] = L.mesh(f.P, f.I); }
-    KIT.ids = [...Object.keys(parts), "feetL", "feetR"];
-    KIT.mesh = (id) => parts[id] || KIT[id];
+    KIT.ids = Object.keys(parts).filter((id) => !id.startsWith("fig"));
+    KIT.mesh = (id) => parts[id];
+    KIT.cross = parts.figCross; KIT.knees = parts.figKnees;
     // guides in the floor scenes
     const m1 = M().place(S1.x, 0, S1.z, S1.a), m2 = M().place(S2.x, 0, S2.z, S2.a);
-    const horn1 = M().apply(m1, [5.6, 10.7, -0.7]), horn2 = M().apply(m2, [5.6, 10.7, -0.7]);
-    const earA = [36 - 0.9, FLOOR + 17.6, 28], earB = [62 + 0.9, FLOOR + 17.6, 28];
+    const horn1 = M().apply(m1, [6.6, 9.95, 0]), horn2 = M().apply(m2, [6.6, 9.95, 0]);
+    const earA = [33 - 1.5, FLOOR + 16, 28], earB = [65 + 1.5, FLOOR + 16, 28];
     const g1 = [], g2 = [], waves = [], grid = [];
     dashed(g1, earA, earB);
     dashed(g2, horn1, earA);
@@ -346,10 +285,10 @@
       for (const id of KIT.ids) items.push({ mesh: KIT.mesh(id), m: m2, col: [INK[0], INK[1], INK[2], 0.88 * two], solid: two > 0.5 });
     }
     const p1 = win(t, 30.0, 38.5, 0.7), p23 = win(t, 38.8, 46.2, 0.7);
-    if (p1 > 0.003) items.push({ mesh: KIT.cross, m: mm.place(62, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
+    if (p1 > 0.003) items.push({ mesh: KIT.cross, crease: -2, m: mm.place(62, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
     if (p23 > 0.003) {
-      items.push({ mesh: KIT.knees, m: mm.place(36, FLOOR, 28, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
-      items.push({ mesh: KIT.knees, m: mm.place(62, FLOOR, 28, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, crease: -2, m: mm.place(33, FLOOR, 28, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, crease: -2, m: mm.place(65, FLOOR, 28, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
     }
     const lines = [
       { set: KIT.grid, col: [INK[0], INK[1], INK[2], 0.07 * sc] },

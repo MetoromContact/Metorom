@@ -157,7 +157,7 @@ window.GS1Lines = (() => {
         gl.disable(gl.POLYGON_OFFSET_FILL);
         gl.useProgram(E.p); gl.uniformMatrix4fv(E.u.vp, false, vp); gl.uniform3fv(E.u.eye, s.eye); gl.uniform1f(E.u.crease, s.crease ?? 0.82);
         for (const it of list) if (it.col[3] > 0.003) {
-          set(E, it); gl.uniform4fv(E.u.col, it.col); gl.bindVertexArray(it.mesh.ev); gl.drawArrays(gl.LINES, 0, it.mesh.en);
+          set(E, it); gl.uniform1f(E.u.crease, it.crease ?? s.crease ?? 0.82); gl.uniform4fv(E.u.col, it.col); gl.bindVertexArray(it.mesh.ev); gl.drawArrays(gl.LINES, 0, it.mesh.en);
         }
       };
       const items = s.items.filter((it) => it.col[3] > 0.003);
