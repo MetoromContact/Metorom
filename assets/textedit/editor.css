@@ -1,5 +1,5 @@
 :root{--bg:#f4f3ef;--card:#fbfbf8;--ink:#111a4d;--soft:#5b6283;--navy:#101d8f;--line:rgba(16,29,143,.13);--chg:#2f6bff;--warn:#a3401f;
-  font-family:"Inter","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif}
+  font-family:"Inter","Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
