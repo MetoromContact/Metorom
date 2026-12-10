@@ -110,8 +110,8 @@
   }
 
   // ---------- the drawing ----------
-  // two looks: watercolour (default) and a product-design marker sketch (/product/?look=marker)
-  const LOOK = /marker/.test(location.search) ? "marker" : "wash";
+  // two looks: a product-design marker sketch (default) and watercolour (/product/?look=watercolour)
+  const LOOK = /wash|watercolou?r/.test(location.search) ? "wash" : "marker";
   const MK = LOOK === "marker";
   const BG = [0.957, 0.953, 0.937]; // #f4f3ef
   const BLUE = [0.16, 0.2, 0.6], DARK = [0.2, 0.21, 0.25], METAL = [0.6, 0.62, 0.67], SKIN = [0.66, 0.68, 0.76];
@@ -140,11 +140,11 @@
     hleg: { tg: [-1.4, 7.6, 0], yaw: 1.3, pitch: 0.06, dist: 17, sx: -0.32, sy: 0.08 },
     tuned: { tg: [-2.5, 3, 0], yaw: PI + 0.62, pitch: 0.16, dist: 58, sx: 0.28, sy: 0 },
     three: { tg: [0.3, 5.5, 0], yaw: 0.55, pitch: 0.24, dist: 76, sx: 0.28, sy: 0 },
-    level: { tg: [30, -1, 0], yaw: 0.5, pitch: 0.42, dist: 150, sx: 0, sy: -0.14 },
-    level2: { tg: [30, -1, 0], yaw: 0.3, pitch: 0.36, dist: 140, sx: 0, sy: -0.14 },
-    together: { tg: [49, 3, 28], yaw: PI / 2 - 0.14, pitch: 0.07, dist: 64, sx: 0, sy: -0.12 },
-    together2: { tg: [49, 3, 28], yaw: PI / 2 - 0.02, pitch: 0.05, dist: 60, sx: 0, sy: -0.12 },
-    ears: { tg: [31, 3, 27], yaw: PI / 2, pitch: 0.03, dist: 98, sx: 0, sy: -0.1 },
+    level: { tg: [32, -1, 0], yaw: 0.5, pitch: 0.42, dist: 182, sx: 0, sy: -0.14 },
+    level2: { tg: [32, -1, 0], yaw: 0.3, pitch: 0.36, dist: 172, sx: 0, sy: -0.14 },
+    together: { tg: [49, 3, 42], yaw: PI / 2 - 0.14, pitch: 0.07, dist: 64, sx: 0, sy: -0.12 },
+    together2: { tg: [49, 3, 42], yaw: PI / 2 - 0.02, pitch: 0.05, dist: 60, sx: 0, sy: -0.12 },
+    ears: { tg: [31, 3, 41], yaw: PI / 2, pitch: 0.03, dist: 98, sx: 0, sy: -0.1 },
     back: { tg: [-4.9, 0, -9.2], yaw: PI + 0.55, pitch: 0.12, dist: 38, sx: -0.36, sy: 0 },
     back2: { tg: [-4.9, 0.4, -9.2], yaw: PI + 0.28, pitch: 0.1, dist: 27, sx: -0.34, sy: 0 },
     room: { tg: SCREEN, yaw: PI + 0.12, pitch: 0.04, dist: 5.6, sx: 0.28, sy: 0 },
@@ -191,7 +191,8 @@
   };
   // the floor scenes: the speaker moves out to its place in a listening room and a second one joins
   const SCENE = (t) => sm(ramp(t, 29.2, 30.6)) * (1 - sm(ramp(t, 46.0, 47.3)));
-  const S1 = { x: 0, z: 28, a: Math.atan2(28, 62) }, S2 = { x: 0, z: -28, a: -Math.atan2(28, 62) };
+  const SZ = 42; // half the distance between the two speakers in the floor scenes
+  const S1 = { x: 0, z: SZ, a: Math.atan2(SZ, 66) }, S2 = { x: 0, z: -SZ, a: -Math.atan2(SZ, 66) };
 
   // ---------- flat line drawings: guides, sound, the screen ----------
   function dashed(out, a, b, dash = 1.1, gap = 0.9) {
@@ -212,29 +213,52 @@
   const SCR = { x: -4.815, z0: -10.22, z1: -8.78, y0: 1.07, y1: 1.83 };
   const sp = (u, v) => [SCR.x, lerp(SCR.y0, SCR.y1, v), lerp(SCR.z0, SCR.z1, u)];
   function poly(out, pts) { for (let i = 0; i < pts.length - 1; i++) out.push(...pts[i], ...pts[i + 1]); }
-  function screenDrawings() {
-    const room = [], roomFlat = [], prof = [], now = [];
-    const rnd = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
-    // room correction: the measured response, ragged, and the corrected one, flat
-    const pts = [];
-    for (let i = 0; i <= 80; i++) { const u = 0.06 + (0.88 * i) / 80; pts.push(sp(u, 0.48 + 0.2 * Math.sin(u * 19) * Math.cos(u * 7) + 0.12 * (rnd(i) - 0.5))); }
-    poly(room, pts);
-    poly(roomFlat, [sp(0.06, 0.48), sp(0.94, 0.48)]);
-    // sound profile: a gentle curve through five points
-    const cp = [];
-    for (let i = 0; i <= 60; i++) { const u = 0.08 + (0.84 * i) / 60; cp.push(sp(u, 0.66 - 0.28 * u + 0.06 * Math.sin(u * 6))); }
-    poly(prof, cp);
-    for (let k = 0; k < 5; k++) {
-      const u = 0.08 + (0.84 * k) / 4, v = 0.66 - 0.28 * u + 0.06 * Math.sin(u * 6), r = 0.028;
-      const ring = []; for (let i = 0; i <= 12; i++) { const a = (i / 12) * 2 * PI; ring.push([SCR.x, lerp(SCR.y0, SCR.y1, v) + Math.sin(a) * r, lerp(SCR.z0, SCR.z1, u) + Math.cos(a) * r]); }
-      poly(prof, ring);
+  // the back screen, animated in line art like the old film: a header, then per chapter a measuring
+  // sweep (room correction), a curve moving between the four profiles, or level bars (now playing)
+  const rnd = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const sm2 = (x) => x * x * (3 - 2 * x);
+  function circle(out, u, v, r, n = 10) { const pts = []; for (let i = 0; i <= n; i++) { const a = (i / n) * 2 * PI; pts.push([SCR.x, lerp(SCR.y0, SCR.y1, v) + Math.sin(a) * r, lerp(SCR.z0, SCR.z1, u) + Math.cos(a) * r]); } poly(out, pts); }
+  function screenFrame(t, clock) {
+    const out = [];
+    // header: a title stroke on the left, three dots on the right
+    poly(out, [sp(0.06, 0.9), sp(0.3, 0.9)]); poly(out, [sp(0.06, 0.84), sp(0.2, 0.84)]);
+    for (const u of [0.86, 0.9, 0.94]) circle(out, u, 0.88, 0.012, 6);
+    const room = win(t, 50.4, 54.0, 0.3), prof = win(t, 54.0, 57.4, 0.3), now = win(t, 57.4, END + 1, 0.3);
+    if (room > 0.01) {
+      // the sweep runs across, the measured response is drawn behind it, then settles flat
+      const sweep = (clock / 2.4) % 1.3, k = sm2(ramp(t, 51.6, 53.4));
+      const meas = (u) => 0.46 + 0.19 * Math.sin(u * 19 + 0.4) * Math.cos(u * 7) + 0.07 * Math.sin(u * 47 + clock * 0.6);
+      const pts = [];
+      for (let i = 0; i <= 90; i++) { const u = 0.06 + (0.88 * i) / 90; if (u > 0.06 + 0.88 * Math.min(1, sweep)) break; pts.push(sp(u, lerp(meas(u), 0.46, k))); }
+      if (pts.length > 1) poly(out, pts);
+      if (sweep < 1) poly(out, [sp(0.06 + 0.88 * sweep, 0.12), sp(0.06 + 0.88 * sweep, 0.78)]);
+      poly(out, [sp(0.06, 0.12), sp(0.94, 0.12)]);
+      for (let i = 0; i <= 4; i++) poly(out, [sp(0.06 + 0.22 * i, 0.12), sp(0.06 + 0.22 * i, 0.09)]);
     }
-    // now playing: a row of level bars
-    for (let k = 0; k < 22; k++) {
-      const u = 0.08 + k * 0.04, h = 0.12 + 0.7 * Math.abs(Math.sin(k * 1.7) * 0.6 + rnd(k + 3) * 0.4);
-      poly(now, [sp(u, 0.12), sp(u, 0.12 + h), sp(u + 0.022, 0.12 + h), sp(u + 0.022, 0.12)]);
+    if (prof > 0.01) {
+      // Flat, Warm, Clear, Night: the curve eases from one to the next
+      const P = [(u) => 0.46, (u) => 0.4 + 0.24 * (1 - u) * (1 - u), (u) => 0.38 + 0.26 * u * u, (u) => 0.46 + 0.05 * Math.sin(u * 9)];
+      const ph = (clock / 1.8) % 4, i0 = Math.floor(ph), f = sm2(Math.min(1, (ph - i0) / 0.45)), i1 = (i0 + 1) % 4;
+      const cur = (u) => lerp(P[i0](u), P[i1](u), f);
+      const pts = [];
+      for (let i = 0; i <= 60; i++) { const u = 0.08 + (0.84 * i) / 60; pts.push(sp(u, 0.2 + cur(u) * 0.75)); }
+      poly(out, pts);
+      for (let j = 0; j < 5; j++) { const u = 0.08 + (0.84 * j) / 4; circle(out, u, 0.2 + cur(u) * 0.75, 0.024, 8); }
+      for (let j = 0; j < 4; j++) { const u = 0.14 + j * 0.22; poly(out, [sp(u, 0.1), sp(u + 0.12, 0.1)]); }
+      const sel = f < 1 ? lerp(i0, i0 + 1, f) % 4 : i1, su = 0.14 + sel * 0.22;
+      poly(out, [sp(su, 0.07), sp(su + 0.12, 0.07)]); poly(out, [sp(su, 0.065), sp(su + 0.12, 0.065)]);
     }
-    return { room, roomFlat, prof, now };
+    if (now > 0.01) {
+      // level bars moving with the music, and the track's progress
+      for (let k = 0; k < 22; k++) {
+        const u = 0.08 + k * 0.04, env = 0.55 + 0.45 * Math.sin(k * 0.45 + 0.6);
+        const h = 0.06 + 0.58 * env * Math.abs(Math.sin(clock * (2.1 + rnd(k) * 2.4) + k * 1.7)) * (0.6 + 0.4 * rnd(k + 9));
+        poly(out, [sp(u, 0.2), sp(u, 0.2 + h), sp(u + 0.022, 0.2 + h), sp(u + 0.022, 0.2)]);
+      }
+      const pr = 0.06 + 0.88 * ((clock / 40) % 1);
+      poly(out, [sp(0.06, 0.1), sp(0.94, 0.1)]); poly(out, [sp(0.06, 0.115), sp(pr, 0.115)]); circle(out, pr, 0.11, 0.016, 8);
+    }
+    return out;
   }
 
   // ---------- set up ----------
@@ -244,7 +268,7 @@
   let W = 0, H = 0, DPR = 1, box = null;
   async function start() {
     try {
-      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=6");
+      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=7");
     } catch (e) { L = null; }
     if (!L) { root.classList.add("mf--nogl"); return; }
     const parts = L.parts;
@@ -254,11 +278,12 @@
     // guides in the floor scenes
     const m1 = M().place(S1.x, 0, S1.z, S1.a), m2 = M().place(S2.x, 0, S2.z, S2.a);
     const horn1 = M().apply(m1, [6.6, 9.95, 0]), horn2 = M().apply(m2, [6.6, 9.95, 0]);
-    const earA = [33 - 1.5, FLOOR + 16, 28], earB = [65 + 1.5, FLOOR + 16, 28];
+    const earA = [33 - 1.5, FLOOR + 16, SZ], earB = [65 + 1.5, FLOOR + 16, SZ];
     const g1 = [], g2 = [], waves = [], grid = [];
     dashed(g1, earA, earB);
     dashed(g2, horn1, earA);
-    for (const [h, a] of [[horn1, S1.a], [horn2, S2.a]]) for (const r of [7, 13, 19, 25]) arc(waves, h, [Math.cos(a), 0, -Math.sin(a)], r, 0.42);
+    // each wave is a few close strokes, so it reads clearly at this distance
+    for (const [h, a] of [[horn1, S1.a], [horn2, S2.a]]) for (const r of [8, 15, 22, 29, 36]) for (const dr of [-0.35, 0, 0.35]) arc(waves, h, [Math.cos(a), 0, -Math.sin(a)], r + dr, 0.4 - r * 0.004, 40);
     for (let x = -40; x <= 100; x += 10) grid.push(x, FLOOR, -60, x, FLOOR, 60);
     for (let z = -60; z <= 60; z += 10) grid.push(-40, FLOOR, z, 100, FLOOR, z);
     // construction lines for the marker look: the cabinet's box carried past its corners,
@@ -274,8 +299,7 @@
     ext([6.6, 9.95, -6.3], [6.6, 9.95, 6.3], 2.5); ext([0.3, -6, 0], [0.3, 12.2, 0], 2.4);
     KIT.guides = L.lines(gd);
     KIT.ears = L.lines(g1); KIT.hornLine = L.lines(g2); KIT.waves = L.lines(waves); KIT.grid = L.lines(grid);
-    const sd = screenDrawings();
-    for (const k in sd) KIT["scr_" + k] = L.lines(sd[k]);
+    KIT.screen = L.dynLines(6000);
     ready = true;
     root.dataset.ready = "1";
     resize();
@@ -291,6 +315,7 @@
   }
   // everything that is drawn at film time t
   function sceneAt(t) {
+    if (t > 49) KIT.screen.set(screenFrame(t, performance.now() / 1000));
     const ar = W / H, cam = shotAt(t, ar), mm = M();
     const sc = SCENE(t), ex = EXPLODE(t);
     let dim = 0;
@@ -314,22 +339,19 @@
         wash: MK ? two : 0.5, mcol: MK ? MCOL[id] || METAL : null, silW: MK ? 2.6 : 0, shadow: MK });
     }
     const p1 = win(t, 30.0, 38.5, 0.7), p23 = win(t, 38.8, 46.2, 0.7);
-    if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, xray: 0.42, wash: MK ? 0.9 : 0.36, mcol: MK ? SKIN : null, silW: MK ? 2.2 : 0, shadow: MK, seed: 1.7, m: mm.place(62, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
+    if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, xray: 0.42, wash: MK ? 0.5 : 0.36, mcol: MK ? SKIN : null, silW: MK ? 2.2 : 0, shadow: MK, seed: 1.7, m: mm.place(66, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.5 });
     if (p23 > 0.003) {
-      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, wash: MK ? 0.9 : 0.36, mcol: MK ? SKIN : null, silW: MK ? 2.2 : 0, shadow: MK, seed: 4.2, m: mm.place(33, FLOOR, 28, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
-      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, wash: MK ? 0.9 : 0.36, mcol: MK ? SKIN : null, silW: MK ? 2.2 : 0, shadow: MK, seed: 9.1, m: mm.place(65, FLOOR, 28, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, wash: MK ? 0.5 : 0.36, mcol: MK ? SKIN : null, silW: MK ? 2.2 : 0, shadow: MK, seed: 4.2, m: mm.place(33, FLOOR, SZ, 0), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
+      items.push({ mesh: KIT.knees, sketch: true, xray: 0.42, wash: MK ? 0.5 : 0.36, mcol: MK ? SKIN : null, silW: MK ? 2.2 : 0, shadow: MK, seed: 9.1, m: mm.place(65, FLOOR, SZ, PI), col: [INK[0], INK[1], INK[2], 0.85 * p23], solid: p23 > 0.5 });
     }
     const build = MK ? (1 - sc) * (1 - win(t, 49.6, END + 2, 1.2)) : 0;
     const lines = [
       { set: KIT.guides, col: [0.1, 0.1, 0.16, 0.32 * build], over: true },
       { set: KIT.grid, col: [INK[0], INK[1], INK[2], 0.07 * sc] },
-      { set: KIT.waves, col: [INK[0], INK[1], INK[2], 0.4 * win(t, 31.0, 38.5, 0.8)] },
+      { set: KIT.waves, col: [INK[0], INK[1], INK[2], 0.85 * win(t, 31.0, 38.5, 0.8)], over: true },
       { set: KIT.ears, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 39.6, 46.2, 0.6)] },
       { set: KIT.hornLine, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 43.4, 46.2, 0.6)] },
-      { set: KIT.scr_room, col: [INK[0], INK[1], INK[2], 0.5 * win(t, 50.4, 54.0)] },
-      { set: KIT.scr_roomFlat, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 51.4, 54.0)] },
-      { set: KIT.scr_prof, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 54.0, 57.4)] },
-      { set: KIT.scr_now, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 57.4, END + 1)] },
+      { set: KIT.screen, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 49.6, END + 2, 0.6)] },
     ];
     return { ...cam, bg: BG, items, lines, crease: 0.82, dpr: DPR, wash: [0.36, 0.43, 0.74], silCol: [0.05, 0.05, 0.09], shadow: MK ? { L: camLight(cam), y: FLOOR, a: 1 } : null };
   }
@@ -451,9 +473,10 @@
     if (Math.abs(target - cur) < 0.0015) cur = target;
     // the film is only on screen while the section is in view
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1;
-    if (ready && inView && (need || Math.abs(cur - drawnT) > 1e-4)) { L.render(sceneAt(cur)); drawnT = cur; need = false; }
+    const live = ready && inView && cur > 49.6 && !document.hidden; // the screen is animated
+    if (ready && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) { L.render(sceneAt(cur)); drawnT = cur; need = false; }
     updateCopy(dt);
-    if (cur !== target || moving) raf = requestAnimationFrame(tick);
+    if (cur !== target || moving || live) raf = requestAnimationFrame(tick);
     else last = 0;
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };

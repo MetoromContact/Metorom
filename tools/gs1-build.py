@@ -178,53 +178,67 @@ def cut(P, T, n, d, keep):
     return out
 
 def figure(J):
-    meshes, guides = [], []
-    def add(fn, n=1400):
-        f, lo, hi = fn; P, T = poly(f, lo, hi, n=n); meshes.append((P, T)); return P, T
+    # one smooth body, as a figure drawing: the trunk blends into each limb, but limbs never blend
+    # into each other (crossed legs stay two legs)
     m = lambda v: [v[0], v[1], -v[2]]
-    lean = J['lean']
-    hc = np.array(J['head'], float)
-    # head: an egg with a narrower jaw
-    Hr = tilt(lean * 0.5)
-    fh, lo, hi = superq(hc, Hr, [2.0, 2.4, 1.7], 2.0)
-    fj, _, _ = superq(hc + [0.35, -1.0, 0], Hr, [1.55, 1.6, 1.25], 2.0)
-    P, T = add((lambda p: np.minimum(fh(p), fj(p)), lo - 0.5, hi + 0.5), 1600)
-    fwd = Hr[0]
-    guides += cut(P, T, np.array([0, 0, 1.0]), hc[2], lambda q: (q - hc) @ fwd > 0)
-    guides += cut(P, T, Hr[1], hc @ Hr[1] - 0.05, lambda q: (q - hc) @ fwd > 0)
-    add(limb(J['neck0'], J['neck1'], 0.75, 0.68), 500)
-    # torso: ribcage and belly as one form (narrowing at the waist), the pelvis as its own block
-    cc, wc, pc = (np.array(J[k], float) for k in ('chest', 'waist', 'pelvis'))
-    Rt = tilt(lean)
-    f1, lo1, hi1 = superq(cc, Rt, [2.0, 3.0, 3.25], 3.2)
-    f2, lo2, hi2 = superq(wc, Rt, [1.6, 1.9, 2.4], 2.3)
-    P, T = add((lambda p: smin(f1(p), f2(p), 0.45), np.minimum(lo1, lo2) - 0.3, np.maximum(hi1, hi2) + 0.3), 2200)
-    front = lambda q: (q - cc) @ Rt[0] > 0.2 or (q - wc) @ Rt[0] > 0.2
-    guides += cut(P, T, np.array([0, 0, 1.0]), cc[2], lambda q: ((q - (cc + wc) / 2) @ Rt[0]) > 0.25)
-    guides += cut(P, T, Rt[1], cc @ Rt[1] - 1.7, lambda q: (q - cc) @ Rt[0] > 0.2)   # bottom of the ribs
-    Rp = tilt(lean * 0.3)
-    P, T = add(superq(pc, Rp, [2.05, 1.85, 3.0], 3.2), 1800)
-    guides += cut(P, T, np.array([0, 0, 1.0]), pc[2], lambda q: (q - pc) @ Rp[0] > 0.2)
-    guides += cut(P, T, Rp[1], pc @ Rp[1] + 0.9, lambda q: (q - pc) @ Rp[0] > 0.2)  # the belt line
+    lean = J['lean']; Rt = tilt(lean); Hr = tilt(lean * 0.5); Rp = tilt(lean * 0.3)
+    hc = np.array(J['head'], float); pc = np.array(J['pelvis'], float)
+    fh, _, _ = superq(hc, Hr, [2.0, 2.4, 1.7], 2.0)
+    fj, _, _ = superq(hc + Hr[0] * 0.35 - Hr[1] * 1.0, Hr, [1.5, 1.55, 1.2], 2.0)
+    wl = np.array(J['waist'], float) - (np.array(J['chestTop'], float) - np.array(J['waist'], float)) * 0.35
+    ftor = limb(wl, J['chestTop'], 2.55, 3.55, flat=0.6, pw=2.8)[0]
+    fsh = [superq(np.array(J[k], float), np.eye(3), [1.35, 1.35, 1.35], 2.0)[0] for k in ('sh',)] + [superq(np.array(m(J['sh']) if 'sh2' not in J else J['sh2'], float), np.eye(3), [1.35, 1.35, 1.35], 2.0)[0]]
+    fpel = superq(pc, Rp, [2.0, 1.9, 2.95], 2.4)[0]
+    fneck = limb(J['neck0'], J['neck1'], 0.82, 0.72, pw=2.0)[0]
+    def core(p):
+        t = smin(ftor(p), fpel(p), 1.5)
+        for f_ in fsh: t = smin(t, f_(p), 0.7)
+        t = smin(t, fneck(p), 0.6)
+        return smin(t, np.minimum(fh(p), fj(p)), 0.35)
+    chains = []
     for side in (lambda v: v, m):
         S = {k: side(J[k]) for k in ('sh', 'el', 'wr', 'hand', 'hip', 'knee', 'ankle', 'heel', 'toe')}
         if 'sh2' in J and side is m: S.update({k: J[k + '2'] for k in ('sh', 'el', 'wr', 'hand')})
         if 'hip2' in J and side is m: S.update({k: J[k + '2'] for k in ('hip', 'knee', 'ankle', 'heel', 'toe')})
-        add(limb(S['sh'], S['el'], 1.05, 0.85), 900)
-        add(limb(S['el'], S['wr'], 0.82, 0.55), 900)
-        add(limb(S['wr'], S['hand'], 0.5, 0.45, flat=0.55, pw=3), 500)
-        add(limb(S['hip'], S['knee'], 1.75, 1.2), 1000)
-        add(limb(S['knee'], S['ankle'], 1.15, 0.7), 1000)
-        add(limb(S['heel'], S['toe'], 0.62, 0.42, flat=0.75, pw=3), 600)
-    P, T = merge(*meshes)
+        arm = [limb(S['sh'], S['el'], 1.3, 0.95, pw=2.0)[0], limb(S['el'], S['wr'], 0.98, 0.6, pw=2.0)[0], limb(S['wr'], S['hand'], 0.62, 0.5, flat=0.45, pw=2.6)[0]]
+        leg = [limb(S['hip'], S['knee'], 2.05, 1.2, pw=2.0)[0], limb(S['knee'], S['ankle'], 1.2, 0.66, pw=2.0)[0], limb(S['heel'], S['toe'], 0.66, 0.42, flat=0.7, pw=2.4)[0]]
+        chains += [(arm, 0.5), (leg, 0.8)]
+        J.setdefault('_joints', []).append((np.array(S['el'], float), 1.0, np.array(S['sh'], float), np.array(S['wr'], float)))
+        J['_joints'].append((np.array(S['knee'], float), 1.4, np.array(S['hip'], float), np.array(S['ankle'], float)))
+    def body(p):
+        c = core(p); out = None
+        for segs, k in chains:
+            ch = segs[0](p)
+            for f in segs[1:]: ch = smin(ch, f(p), 0.3)
+            v = smin(c, ch, k); out = v if out is None else np.minimum(out, v)
+        return out
+    lo = np.array(J['box'][0], float); hi = np.array(J['box'][1], float)
+    P, T = poly(body, lo, hi, step=0.13, n=12000)
+    guides = []
+    near = lambda c, r: (lambda q: np.linalg.norm(q - c) < r)
+    hf = Hr[0]
+    guides += cut(P, T, np.array([0, 0, 1.0]), hc[2], lambda q: np.linalg.norm(q - hc) < 2.7 and (q - hc) @ hf > 0)       # head centre line
+    guides += cut(P, T, Hr[1], hc @ Hr[1] - 0.15, lambda q: np.linalg.norm(q - hc) < 2.7 and (q - hc) @ hf > -0.2)       # eye line
+    ct, wa, n0 = (np.array(J[k], float) for k in ('chestTop', 'waist', 'neck0'))
+    sp = (ct - wa) / np.linalg.norm(ct - wa); f = Rt[0]
+    infront = lambda c: (lambda q: (q - c) @ f > 0.3)
+    guides += cut(P, T, np.array([0, 0, 1.0]), 0.0, lambda q: (q - wa) @ f > 0.3 and wa[1] - 3.2 < q[1] < ct[1] + 0.2)   # centre line
+    guides += cut(P, T, sp, ct @ sp + 0.3, lambda q: (q - ct) @ f > 0.2 and 0.5 < abs(q[2]) < 2.9)                       # collarbones
+    guides += cut(P, T, sp, ct @ sp - 2.3, lambda q: (q - ct) @ f > 0.4 and abs(q[2]) < 2.9)                            # chest
+    guides += cut(P, T, sp, wa @ sp + 1.1, lambda q: (q - wa) @ f > 0.4 and abs(q[2]) < 2.6)                            # bottom of the ribs
+    guides += cut(P, T, Rp[1], pc @ Rp[1] + 1.0, lambda q: (q - pc) @ Rp[0] > 0.3)                                      # belt line
+    for c, r, a, b in J['_joints']:  # a ring around each knee and elbow
+        d = (b - a) / np.linalg.norm(b - a)
+        guides += cut(P, T, d, c @ d, near(c, r * 1.6))
+    del J['_joints']
     return P, T, guides
 
 # head centre (ears) at y = 16.0 above the floor: the height of the horn's centre. Facing +x.
-KNEES = dict(lean=0.18, pelvis=[0, 2.3, 0], waist=[-0.6, 6.0, 0], chest=[-1.2, 9.5, 0],
+KNEES = dict(box=([-4.5, -0.3, -5.5], [12.5, 19.5, 5.5]), chestTop=[-1.45, 11.1, 0], lean=0.18, pelvis=[0, 2.3, 0], waist=[-0.6, 6.0, 0], chest=[-1.2, 9.5, 0],
              neck0=[-1.6, 12.2, 0], neck1=[-1.5, 13.9, 0], head=[-1.1, 16.0, 0],
              sh=[-1.6, 11.9, 3.35], el=[3.0, 10.7, 3.2], wr=[8.2, 10.7, 2.2], hand=[9.0, 8.9, 2.1],
              hip=[0.5, 2.3, 1.6], knee=[6.0, 8.7, 1.9], ankle=[8.1, 1.0, 2.0], heel=[7.9, 0.62, 2.0], toe=[10.7, 0.5, 2.1])
-CROSS = dict(lean=0.04, pelvis=[0, 2.3, 0], waist=[-0.2, 6.1, 0], chest=[-0.4, 9.7, 0],
+CROSS = dict(box=([-3.5, -0.3, -9.5], [8.0, 19.5, 10.0]), chestTop=[-0.45, 11.2, 0], lean=0.04, pelvis=[0, 2.3, 0], waist=[-0.2, 6.1, 0], chest=[-0.4, 9.7, 0],
              neck0=[-0.5, 12.3, 0], neck1=[-0.45, 14.0, 0], head=[-0.2, 16.0, 0],
              sh=[-0.4, 12.0, 3.35], el=[-0.7, 7.3, 5.4], wr=[-0.9, 2.4, 6.8], hand=[-0.2, 0.55, 8.2],
              sh2=[-0.4, 12.0, -3.35], el2=[1.1, 7.6, -5.1], wr2=[4.0, 4.1, -6.1], hand2=[5.2, 3.6, -6.5],
