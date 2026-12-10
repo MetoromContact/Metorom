@@ -63,7 +63,7 @@ window.GS1Lines = (() => {
     const base = 4 + hl + ((4 - (hl % 4)) % 4);
     const F = prog(gl, VS_FILL, FS, ["p"]), E = prog(gl, VS_EDGE, FS, ["p", "n1", "n2"]), Wp = prog(gl, VS_W, FS, ["p"]);
 
-    function upload(fill, idx, big, edges, en, lo, sz, min, max) {
+    function upload(fill, idx, big, edges, en, lo, sz, min, max, crease) {
       const fv = gl.createVertexArray(); gl.bindVertexArray(fv);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, fill, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.SHORT, false, 8, 0);
@@ -74,13 +74,13 @@ window.GS1Lines = (() => {
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, false, 16, 8);
       gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.BYTE, false, 16, 12);
       gl.bindVertexArray(null);
-      return { fv, ev, in: idx.length, big, en, lo, sz, min, max };
+      return { fv, ev, in: idx.length, big, en, lo, sz, min, max, crease };
     }
     const parts = {};
     for (const pt of head.parts) {
       parts[pt.id] = upload(new Int16Array(buf, base + pt.fill.v, pt.fill.vn * 4),
         pt.fill.big ? new Uint32Array(buf, base + pt.fill.i, pt.fill.in) : new Uint16Array(buf, base + pt.fill.i, pt.fill.in), pt.fill.big,
-        new Uint8Array(buf, base + pt.edge.o, pt.edge.n * 16), pt.edge.n, head.lo, head.size, pt.min, pt.max);
+        new Uint8Array(buf, base + pt.edge.o, pt.edge.n * 16), pt.edge.n, head.lo, head.size, pt.min, pt.max, pt.crease ?? undefined);
     }
 
     // a mesh made on the page (feet, figures), turned into the same format as the model's parts
@@ -157,7 +157,7 @@ window.GS1Lines = (() => {
         gl.disable(gl.POLYGON_OFFSET_FILL);
         gl.useProgram(E.p); gl.uniformMatrix4fv(E.u.vp, false, vp); gl.uniform3fv(E.u.eye, s.eye); gl.uniform1f(E.u.crease, s.crease ?? 0.82);
         for (const it of list) if (it.col[3] > 0.003) {
-          set(E, it); gl.uniform1f(E.u.crease, it.crease ?? s.crease ?? 0.82); gl.uniform4fv(E.u.col, it.col); gl.bindVertexArray(it.mesh.ev); gl.drawArrays(gl.LINES, 0, it.mesh.en);
+          set(E, it); gl.uniform1f(E.u.crease, it.crease ?? it.mesh.crease ?? s.crease ?? 0.82); gl.uniform4fv(E.u.col, it.col); gl.bindVertexArray(it.mesh.ev); gl.drawArrays(gl.LINES, 0, it.mesh.en);
         }
       };
       const items = s.items.filter((it) => it.col[3] > 0.003);

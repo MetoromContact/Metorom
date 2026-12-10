@@ -9,6 +9,11 @@ from skimage.measure import marching_cubes
 objs = pickle.load(open('objs.pkl', 'rb'))
 def ob(i): o = objs[i]; return o['P'].astype(np.float64), o['T'].astype(np.int64)
 
+import trimesh
+def orient(P, T):
+    m = trimesh.Trimesh(P, T, process=False); trimesh.repair.fix_winding(m)
+    return np.asarray(m.faces, dtype=np.int64)
+
 def weld(P, T, eps=1e-4):
     k = np.round(P / eps).astype(np.int64)
     _, first, inv = np.unique(k, axis=0, return_index=True, return_inverse=True)
@@ -63,7 +68,57 @@ def pod(i):
     clo = np.array([pad[k:k + 2 * w + 1].min() for k in range(n)])
     xs = np.linspace(x0, x1, n)
     keep = [0] + [k for k in range(2, n - 2, 4)] + [n - 1]
-    return lathe([(xs[k], clo[k]) for k in keep], (yc, zc)), (yc, zc, clo.max(), x1)
+    prof = [(x0, 0.004)] + [(xs[k], clo[k]) for k in keep] + [(x1, 2.64)]
+    return sheet(prof, (yc, zc)), (yc, zc, clo.max(), x1)
+
+def sheet(prof, c, segs=96):
+    # an open surface of revolution through (x, r) points: its two rims are drawn as circles
+    yc, zc = c; P = []
+    for x, r in prof:
+        for k in range(segs):
+            a = 2 * np.pi * k / segs; P.append([x, yc + r * np.cos(a), zc + r * np.sin(a)])
+    T = []
+    for i in range(len(prof) - 1):
+        for k in range(segs):
+            A, B, C, D = i * segs + k, i * segs + (k + 1) % segs, (i + 1) * segs + (k + 1) % segs, (i + 1) * segs + k
+            T += [[A, B, C], [A, C, D]]
+    return np.array(P), np.array(T)
+
+def driver(ids, c, rmax, step=0.02):
+    # the driver as seen from the front: for every radius, the front-most surface of its parts.
+    # Each run that belongs to one part becomes its own ring, so the outline of every part (trim,
+    # surround, cone, dust cap) is drawn as a clean circle and nothing else.
+    n = int(rmax / step) + 1
+    front = np.full(n, -1e9); who = np.full(n, -1)
+    for j, i in enumerate(ids):
+        P, _ = ob(i); r = np.hypot(P[:, 1] - c[0], P[:, 2] - c[1])
+        b = np.clip((r / step).astype(int), 0, n - 1)
+        f = np.full(n, -1e9); np.maximum.at(f, b, P[:, 0])
+        better = f > front; front[better] = f[better]; who[better] = j
+    for k in range(1, n):
+        if who[k] < 0: front[k], who[k] = front[k - 1], who[k - 1]
+    for k in range(n - 2, -1, -1):
+        if who[k] < 0: front[k], who[k] = front[k + 1], who[k + 1]
+    # bands thinner than minw are folded into the band outside them, so only the main outlines stay
+    minw = max(3, int(0.09 * rmax / step))
+    for _ in range(6):
+        runs, k0 = [], 0
+        for k in range(1, n + 1):
+            if k == n or who[k] != who[k0]: runs.append((k0, k)); k0 = k
+        changed = False
+        for a, b in runs:
+            if b - a < minw and len(runs) > 1:
+                nb = who[b] if b < n else who[a - 1]
+                who[a:b] = nb; changed = True; break
+        if not changed: break
+    parts, k0 = [], 0
+    for k in range(1, n + 1):
+        if k == n or who[k] != who[k0]:
+            idx = list(range(k0, k, max(1, (k - k0) // 10))) + [k - 1]
+            prof = [(front[i], max(0.004, i * step)) for i in sorted(set(idx))]
+            if k - k0 >= 2: parts.append(sheet(prof, c))
+            k0 = k
+    return merge(*parts)
 
 def disc(x0, x1, c, r, segs=72):
     return lathe([(x0, r), (x1, r)], c, segs)
@@ -122,9 +177,29 @@ CROSS = dict(lean=0.08, pelvis=[0, 2.1, 0], waist=[-0.4, 6.4, 0], chest=[-0.7, 9
              hip=[0.3, 2.0, 1.8], knee=[5.2, 2.5, 6.6], ankle=[3.1, 1.0, -1.7], heel=[3.2, 0.62, -1.4], toe=[3.8, 0.55, -4.4])
 
 # ---------------- edges ----------------
-def edges(P, T):
+def face_normals(P, T):
     a, b, c = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]
-    N = np.cross(b - a, c - a); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
+    N = np.cross(b - a, c - a); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-15)
+    # CAD exports fan flat faces into long slivers; tiny height differences then tilt them steeply and
+    # draw false lines across flat panels. A triangle that is almost flat along an axis gets that axis.
+    raw = np.cross(b - a, c - a)  # length = twice the area
+    V = np.stack([a, b, c], 1); ext = V.max(1) - V.min(1)
+    done = np.zeros(len(T), bool)
+    for k in range(3):
+        other = np.delete(ext, k, axis=1).max(1)
+        flat = (ext[:, k] < np.maximum(2e-3, 0.03 * other)) & ~done
+        if not flat.any(): continue
+        # every triangle on one flat face takes the side its large triangles agree on
+        plane = np.round(V[flat, :, k].mean(1) / 0.01).astype(np.int64)
+        u, inv = np.unique(plane, return_inverse=True)
+        side = np.zeros(len(u)); np.add.at(side, inv, raw[flat, k])
+        sg = np.sign(side[inv]); sg[sg == 0] = 1
+        idx = np.where(flat)[0]
+        N[idx] = 0; N[idx, k] = sg; done[idx] = True
+    return N
+
+def edges(P, T):
+    N = face_normals(P, T)
     nt = len(T)
     e = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); f = np.concatenate([np.arange(nt)] * 3)
     e.sort(1); key = e[:, 0] * (len(P) + 1) + e[:, 1]
@@ -133,9 +208,12 @@ def edges(P, T):
     two = cnt == 2
     E2 = e[st[two]]; f1 = f[st[two]]; f2 = f[st[two] + 1]
     d = (N[f1] * N[f2]).sum(1)
-    k = d < 0.9995
+    # coplanar faces are flat even when one of them was exported facing the other way
+    k = np.abs(d) < 0.9995
+    # and a flipped neighbour is turned round so the outline test stays right
+    N2 = N[f2].copy(); N2[d < -0.5] *= -1
     E1 = e[st[~two]]; g1 = f[st[~two]]
-    E = np.vstack([E2[k], E1]); n1 = np.vstack([N[f1[k]], N[g1]]); n2 = np.vstack([N[f2[k]], N[g1]])
+    E = np.vstack([E2[k], E1]); n1 = np.vstack([N[f1[k]], N[g1]]); n2 = np.vstack([N2[k], N[g1]])
     flag = np.concatenate([np.zeros(k.sum()), np.ones(len(E1))])
     return E, n1, n2, flag
 
@@ -143,14 +221,13 @@ def edges(P, T):
 R = lambda *a: list(a)
 parts = {}
 parts['housing'] = merge(*[ob(i) for i in [69, 70, 71, 72, 73, 74, 75, 76]])
-# woofer: the grille in front of it is a perforated sheet; draw it as a plain ring
-wo = ob(2)[0]; wc = ((wo[:, 1].min() + wo[:, 1].max()) / 2, (wo[:, 2].min() + wo[:, 2].max()) / 2); wr = (wo[:, 1].max() - wo[:, 1].min()) / 2
-parts['lab12'] = merge(disc(wo[:, 0].min(), wo[:, 0].max(), wc, wr), *[ob(i) for i in [46, 53]])
+# woofer: trim ring, frame, surround, cone and dust cap, drawn from the front
+parts['lab12'] = driver([2, 46, 53, 49, 54, 50, 55, 51, 37, 42], (0.0, 0.0), 5.02)
 podR, (ycR, zcR, rR, xR) = pod(56)
 podL, (ycL, zcL, rL, xL) = pod(59)
-gR = ob(0)[0]; gL = ob(1)[0]
-parts['podR'] = merge(podR, disc(gR[:, 0].min(), gR[:, 0].max(), (ycR, zcR), (gR[:, 1].max() - gR[:, 1].min()) / 2))
-parts['podL'] = merge(podL, disc(gL[:, 0].min(), gL[:, 0].max(), (ycL, zcL), (gL[:, 1].max() - gL[:, 1].min()) / 2))
+# midrange: trim ring, surround, cone and centre plug (the fabric cover is left out so the cone shows)
+parts['podR'] = merge(podR, driver([0, 39, 45, 44, 38], (ycR, zcR), 2.66))
+parts['podL'] = merge(podL, driver([1, 36, 41, 40, 35], (ycL, zcL), 2.66))
 parts['standL'] = ob(57); parts['standR'] = ob(58)
 parts['horn'] = ob(68); parts['hornDriver'] = ob(64); parts['hornCover'] = ob(62)
 parts['hornStand'] = ob(61); parts['connectors'] = ob(60); parts['plugs'] = ob(67)
@@ -160,6 +237,8 @@ parts['figKnees'] = mannequin(KNEES, [-5, -0.3, -6.5], [13.5, 19.5, 6.5])
 parts['figCross'] = mannequin(CROSS, [-4, -0.3, -9.5], [8.5, 19.5, 9.5])
 
 info = {}
+# drivers and pods: only rims and outlines (no rings inside the rolled surround)
+CREASE = {'lab12': -2, 'podR': -2, 'podL': -2, 'figKnees': -2, 'figCross': -2}
 allP = np.vstack([p for p, t in parts.values()])
 lo = allP.min(0); size = float((allP.max(0) - lo).max())
 chunks = []; off = [0]
@@ -170,7 +249,7 @@ def push(arr):
 head = {'lo': lo.tolist(), 'size': size, 'parts': []}
 q = lambda v: np.round((v - lo) / size * 65534 - 32767).astype(np.int16)
 for pid, (P, T) in parts.items():
-    P, T = weld(P, T)
+    P, T = weld(P, T); T = orient(P, T)
     if len(T) > 30000: P, T = simplify(P, T, 30000)
     fp = np.zeros((len(P), 4), np.int16); fp[:, :3] = q(P)
     E, n1, n2, flag = edges(P, T)
@@ -181,7 +260,7 @@ for pid, (P, T) in parts.items():
     for s in range(2):
         ev[:, s, 8:11] = qn(n1); ev[:, s, 12:15] = qn(n2); ev[:, s, 15] = flag.astype(np.uint8)
     big = len(P) > 65535
-    head['parts'].append({'id': pid, 'min': P.min(0).tolist(), 'max': P.max(0).tolist(),
+    head['parts'].append({'id': pid, 'crease': CREASE.get(pid), 'min': P.min(0).tolist(), 'max': P.max(0).tolist(),
         'fill': {'v': push(fp), 'vn': len(P), 'i': push(T.astype(np.uint32 if big else np.uint16)), 'in': int(T.size), 'big': big},
         'edge': {'o': push(ev), 'n': len(E) * 2}})
     info[pid] = (len(T), len(E), np.round(P.min(0), 2).tolist(), np.round(P.max(0), 2).tolist())
@@ -191,4 +270,4 @@ pad = (-len(hj)) % 4
 with open(sys.argv[1], 'wb') as fo:
     fo.write(struct.pack('<I', len(hj))); fo.write(hj); fo.write(b'\0' * pad)
     for c in chunks: fo.write(c)
-print('pods', (ycR, zcR, rR, xR), (ycL, zcL, rL, xL), 'woofer', wc, wr, 'size', size, 'lo', lo)
+print('size', size)
