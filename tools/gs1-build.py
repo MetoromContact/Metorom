@@ -123,58 +123,113 @@ def driver(ids, c, rmax, step=0.02):
 def disc(x0, x1, c, r, segs=72):
     return lathe([(x0, r), (x1, r)], c, segs)
 
-# ---------------- mannequins: one smooth body, so only its outline is drawn ----------------
+# ---------------- mannequins: an artist's figure, drawn in segments ----------------
+# Every body segment is its own slightly blocky volume, so the drawing shows the breaks at the
+# joints, and guide lines (head cross, centre line, rib and waist lines) are drawn on the surface.
 def smin(a, b, k):
     h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
     return b * (1 - h) + a * h - k * h * (1 - h)
-def cone(p, a, b, r1, r2):
-    a, b = np.array(a, float), np.array(b, float); ba = b - a; pa = p - a
-    h = np.clip((pa @ ba) / (ba @ ba), 0, 1)
-    return np.linalg.norm(pa - h[:, None] * ba, axis=1) - (r1 + (r2 - r1) * h)
-def ell(p, c, r, tilt=0.0):
-    q = p - np.array(c, float)
-    if tilt:  # lean about the z axis (forward/back)
-        ct, st = np.cos(tilt), np.sin(tilt)
-        q = np.stack([ct * q[:, 0] + st * q[:, 1], -st * q[:, 0] + ct * q[:, 1], q[:, 2]], 1)
-    r = np.array(r, float)
-    k0 = np.linalg.norm(q / r, axis=1); k1 = np.linalg.norm(q / (r * r), axis=1)
-    return k0 * (k0 - 1) / np.maximum(k1, 1e-9)
 
-def body(p, J):
+def frame(d):
+    d = np.asarray(d, float); d = d / np.linalg.norm(d)
+    up = np.array([0, 1.0, 0]) if abs(d[1]) < 0.95 else np.array([1.0, 0, 0])
+    u = np.cross(d, up); u /= np.linalg.norm(u); v = np.cross(d, u)
+    return np.stack([d, u, v])
+def tilt(a):  # turn about z (lean forward/back), returns local axes rows
+    c, s_ = np.cos(a), np.sin(a)
+    return np.array([[c, s_, 0], [-s_, c, 0], [0, 0, 1.0]])
+def superq(c, R, r, pw=2.4, taper=None):
+    c = np.asarray(c, float); r = np.asarray(r, float)
+    def f(p):
+        q = (p - c) @ R.T
+        rr = r[None, :].repeat(len(p), 0)
+        if taper is not None:  # radius across changes along the length: from taper[0] to taper[1]
+            t = np.clip((q[:, 0] / r[0] + 1) / 2, 0, 1)
+            k = taper[0] + (taper[1] - taper[0]) * t
+            rr[:, 1] = r[1] * k; rr[:, 2] = r[2] * k
+        return (np.abs(q / rr) ** pw).sum(1) ** (1 / pw) - 1
+    ext = r.max() * 1.15
+    return f, c - ext, c + ext
+def limb(a, b, ra, rb, flat=1.0, pw=2.3):
+    a, b = np.asarray(a, float), np.asarray(b, float); L = np.linalg.norm(b - a)
+    rm = max(ra, rb); hx = L / 2 + 0.35 * min(ra, rb)
+    R = frame(b - a)
+    f, lo, hi = superq((a + b) / 2, R, [hx, rm, rm * flat], pw, (ra / rm, rb / rm))
+    ext = max(hx, rm) * 1.1; m = (a + b) / 2
+    return f, m - ext, m + ext
+
+def poly(f, lo, hi, step=0.12, n=1400):
+    xs = [np.arange(lo[k], hi[k] + step, step) for k in range(3)]
+    g = np.stack(np.meshgrid(*xs, indexing='ij'), -1).reshape(-1, 3)
+    d = f(g).reshape(len(xs[0]), len(xs[1]), len(xs[2]))
+    v, t, _, _ = marching_cubes(d, 0.0, spacing=(step, step, step))
+    v += np.array(lo)
+    return simplify(v, t.astype(np.int64), n)
+
+def cut(P, T, n, d, keep):
+    # where a plane (n·p = d) crosses the surface: the segments of a guide line, pushed out a little
+    s = P @ n - d; out = []
+    for t in T:
+        e = []
+        for i, j in ((0, 1), (1, 2), (2, 0)):
+            if (s[t[i]] > 0) != (s[t[j]] > 0):
+                k = s[t[i]] / (s[t[i]] - s[t[j]]); e.append(P[t[i]] + (P[t[j]] - P[t[i]]) * k)
+        if len(e) == 2 and keep(e[0]) and keep(e[1]): out.append(e)
+    return out
+
+def figure(J):
+    meshes, guides = [], []
+    def add(fn, n=1400):
+        f, lo, hi = fn; P, T = poly(f, lo, hi, n=n); meshes.append((P, T)); return P, T
     m = lambda v: [v[0], v[1], -v[2]]
     lean = J['lean']
-    t = ell(p, J['chest'], [2.0, 3.1, 3.3], lean)
-    t = smin(t, ell(p, J['waist'], [1.7, 2.4, 2.55], lean), 1.4)
-    t = smin(t, ell(p, J['pelvis'], [2.1, 2.0, 3.1]), 1.4)
-    t = smin(t, cone(p, J['neck0'], J['neck1'], 0.72, 0.62), 0.6)
-    t = smin(t, ell(p, J['head'], [2.0, 2.35, 1.65], lean * 0.5), 0.35)
-    for f in (lambda v: v, m):
-        t = smin(t, cone(p, f(J['sh']), f(J['el']), 0.95, 0.72), 0.9)
-        t = smin(t, cone(p, f(J['el']), f(J['wr']), 0.72, 0.5), 0.3)
-        t = smin(t, cone(p, f(J['wr']), f(J['hand']), 0.52, 0.4), 0.25)
-        t = smin(t, cone(p, f(J['hip']), f(J['knee']), 1.65, 1.1), 1.0)
-        t = smin(t, cone(p, f(J['knee']), f(J['ankle']), 1.1, 0.68), 0.35)
-        t = smin(t, cone(p, f(J['heel']), f(J['toe']), 0.62, 0.42), 0.4)
-    return t
+    hc = np.array(J['head'], float)
+    # head: an egg with a narrower jaw
+    Hr = tilt(lean * 0.5)
+    fh, lo, hi = superq(hc, Hr, [2.0, 2.4, 1.7], 2.0)
+    fj, _, _ = superq(hc + [0.35, -1.0, 0], Hr, [1.55, 1.6, 1.25], 2.0)
+    P, T = add((lambda p: np.minimum(fh(p), fj(p)), lo - 0.5, hi + 0.5), 1600)
+    fwd = Hr[0]
+    guides += cut(P, T, np.array([0, 0, 1.0]), hc[2], lambda q: (q - hc) @ fwd > 0)
+    guides += cut(P, T, Hr[1], hc @ Hr[1] - 0.05, lambda q: (q - hc) @ fwd > 0)
+    add(limb(J['neck0'], J['neck1'], 0.75, 0.68), 500)
+    # torso: ribcage and belly as one form (narrowing at the waist), the pelvis as its own block
+    cc, wc, pc = (np.array(J[k], float) for k in ('chest', 'waist', 'pelvis'))
+    Rt = tilt(lean)
+    f1, lo1, hi1 = superq(cc, Rt, [2.0, 3.0, 3.25], 2.6)
+    f2, lo2, hi2 = superq(wc, Rt, [1.6, 1.9, 2.4], 2.3)
+    P, T = add((lambda p: smin(f1(p), f2(p), 0.45), np.minimum(lo1, lo2) - 0.3, np.maximum(hi1, hi2) + 0.3), 2200)
+    front = lambda q: (q - cc) @ Rt[0] > 0.2 or (q - wc) @ Rt[0] > 0.2
+    guides += cut(P, T, np.array([0, 0, 1.0]), cc[2], lambda q: ((q - (cc + wc) / 2) @ Rt[0]) > 0.25)
+    guides += cut(P, T, Rt[1], cc @ Rt[1] - 1.7, lambda q: (q - cc) @ Rt[0] > 0.2)   # bottom of the ribs
+    Rp = tilt(lean * 0.3)
+    P, T = add(superq(pc, Rp, [2.05, 1.85, 3.0], 2.6), 1800)
+    guides += cut(P, T, np.array([0, 0, 1.0]), pc[2], lambda q: (q - pc) @ Rp[0] > 0.2)
+    guides += cut(P, T, Rp[1], pc @ Rp[1] + 0.9, lambda q: (q - pc) @ Rp[0] > 0.2)  # the belt line
+    for side in (lambda v: v, m):
+        S = {k: side(J[k]) for k in ('sh', 'el', 'wr', 'hand', 'hip', 'knee', 'ankle', 'heel', 'toe')}
+        if 'sh2' in J and side is m: S.update({k: J[k + '2'] for k in ('sh', 'el', 'wr', 'hand')})
+        if 'hip2' in J and side is m: S.update({k: J[k + '2'] for k in ('hip', 'knee', 'ankle', 'heel', 'toe')})
+        add(limb(S['sh'], S['el'], 1.05, 0.85), 900)
+        add(limb(S['el'], S['wr'], 0.82, 0.55), 900)
+        add(limb(S['wr'], S['hand'], 0.5, 0.45, flat=0.55, pw=3), 500)
+        add(limb(S['hip'], S['knee'], 1.75, 1.2), 1000)
+        add(limb(S['knee'], S['ankle'], 1.15, 0.7), 1000)
+        add(limb(S['heel'], S['toe'], 0.62, 0.42, flat=0.75, pw=3), 600)
+    P, T = merge(*meshes)
+    return P, T, guides
 
-def mannequin(J, lo, hi, step=0.16):
-    xs = [np.arange(lo[k], hi[k], step) for k in range(3)]
-    g = np.stack(np.meshgrid(*xs, indexing='ij'), -1).reshape(-1, 3)
-    d = body(g, J).reshape(len(xs[0]), len(xs[1]), len(xs[2]))
-    v, f, _, _ = marching_cubes(d, 0.0, spacing=(step, step, step))
-    v += np.array(lo)
-    v, f = simplify(v, f.astype(np.int64), 9000)
-    return v, f
-
-# head centre (ears) sits at y = 16.0 above the floor: the height of the horn's centre
-KNEES = dict(lean=0.21, pelvis=[0, 2.1, 0], waist=[-0.9, 6.3, 0], chest=[-1.6, 9.6, 0],
-             neck0=[-2.0, 12.4, 0], neck1=[-1.9, 13.9, 0], head=[-1.5, 15.9, 0],
-             sh=[-1.9, 11.5, 3.3], el=[2.4, 8.6, 4.2], wr=[7.2, 6.6, 1.9], hand=[8.1, 6.3, 0.7],
-             hip=[0.4, 2.1, 1.75], knee=[6.2, 8.4, 2.0], ankle=[8.6, 1.0, 1.9], heel=[8.4, 0.62, 1.9], toe=[11.0, 0.5, 2.0])
-CROSS = dict(lean=0.08, pelvis=[0, 2.1, 0], waist=[-0.4, 6.4, 0], chest=[-0.7, 9.8, 0],
-             neck0=[-0.9, 12.6, 0], neck1=[-0.85, 14.1, 0], head=[-0.6, 16.0, 0],
-             sh=[-0.8, 11.8, 3.3], el=[1.3, 7.4, 4.9], wr=[4.3, 4.0, 5.8], hand=[5.2, 3.5, 6.2],
-             hip=[0.3, 2.0, 1.8], knee=[5.2, 2.5, 6.6], ankle=[3.1, 1.0, -1.7], heel=[3.2, 0.62, -1.4], toe=[3.8, 0.55, -4.4])
+# head centre (ears) at y = 16.0 above the floor: the height of the horn's centre. Facing +x.
+KNEES = dict(lean=0.18, pelvis=[0, 2.3, 0], waist=[-0.6, 6.0, 0], chest=[-1.2, 9.5, 0],
+             neck0=[-1.6, 12.2, 0], neck1=[-1.5, 13.9, 0], head=[-1.1, 16.0, 0],
+             sh=[-1.6, 11.9, 3.35], el=[3.0, 10.7, 3.2], wr=[8.2, 10.7, 2.2], hand=[9.0, 8.9, 2.1],
+             hip=[0.5, 2.3, 1.6], knee=[6.0, 8.7, 1.9], ankle=[8.1, 1.0, 2.0], heel=[7.9, 0.62, 2.0], toe=[10.7, 0.5, 2.1])
+CROSS = dict(lean=0.04, pelvis=[0, 2.3, 0], waist=[-0.2, 6.1, 0], chest=[-0.4, 9.7, 0],
+             neck0=[-0.5, 12.3, 0], neck1=[-0.45, 14.0, 0], head=[-0.2, 16.0, 0],
+             sh=[-0.4, 12.0, 3.35], el=[-0.7, 7.3, 5.4], wr=[-0.9, 2.4, 6.8], hand=[-0.2, 0.55, 8.2],
+             sh2=[-0.4, 12.0, -3.35], el2=[1.1, 7.6, -5.1], wr2=[4.0, 4.1, -6.1], hand2=[5.2, 3.6, -6.5],
+             hip=[0.4, 2.2, 1.6], knee=[4.9, 2.7, 6.9], ankle=[3.2, 1.0, -2.1], heel=[3.2, 0.62, -2.0], toe=[4.0, 0.5, -4.7],
+             hip2=[0.4, 2.2, -1.6], knee2=[4.9, 2.7, -6.9], ankle2=[5.5, 1.1, 2.2], heel2=[5.5, 0.62, 2.0], toe2=[6.2, 0.5, 4.8])
 
 # ---------------- edges ----------------
 def face_normals(P, T):
@@ -233,8 +288,9 @@ parts['horn'] = ob(68); parts['hornDriver'] = ob(64); parts['hornCover'] = ob(62
 parts['hornStand'] = ob(61); parts['connectors'] = ob(60); parts['plugs'] = ob(67)
 parts['wire'] = merge(*[ob(i) for i in [63, 65, 66]])
 parts['plate'] = merge(*[ob(i) for i in [77] + list(range(78, 98)) + list(range(19, 35))])
-parts['figKnees'] = mannequin(KNEES, [-5, -0.3, -6.5], [13.5, 19.5, 6.5])
-parts['figCross'] = mannequin(CROSS, [-4, -0.3, -9.5], [8.5, 19.5, 9.5])
+GUIDES = {}
+for name, J in (('figKnees', KNEES), ('figCross', CROSS)):
+    P_, T_, g_ = figure(J); parts[name] = (P_, T_); GUIDES[name] = g_
 
 info = {}
 # drivers and pods: only rims and outlines (no rings inside the rolled surround)
@@ -250,9 +306,13 @@ head = {'lo': lo.tolist(), 'size': size, 'parts': []}
 q = lambda v: np.round((v - lo) / size * 65534 - 32767).astype(np.int16)
 for pid, (P, T) in parts.items():
     P, T = weld(P, T); T = orient(P, T)
-    if len(T) > 30000: P, T = simplify(P, T, 30000)
+    if len(T) > 30000 and pid not in GUIDES: P, T = simplify(P, T, 30000)
     fp = np.zeros((len(P), 4), np.int16); fp[:, :3] = q(P)
     E, n1, n2, flag = edges(P, T)
+    if pid in GUIDES and GUIDES[pid]:
+        g = np.array(GUIDES[pid]).reshape(-1, 3); base = len(P); P = np.vstack([P, g])
+        E = np.vstack([E, np.arange(base, base + len(g)).reshape(-1, 2)])
+        z = np.zeros((len(g) // 2, 3)); n1 = np.vstack([n1, z]); n2 = np.vstack([n2, z]); flag = np.concatenate([flag, np.ones(len(g) // 2)])
     ev = np.zeros((len(E), 2, 16), np.uint8)
     pos = np.zeros((len(E), 2, 4), np.int16); pos[:, 0, :3] = q(P[E[:, 0]]); pos[:, 1, :3] = q(P[E[:, 1]])
     ev[:, :, 0:8] = pos.view(np.uint8).reshape(len(E), 2, 8)
