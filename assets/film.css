@@ -23,6 +23,8 @@
 .mf.is-portrait .mf__title{font-size:clamp(1.6rem,7.4vw,2.6rem)}
 .mf.is-portrait .mf__part--intro .mf__title,.mf.is-portrait .mf__part--scene .mf__title{font-size:clamp(1.9rem,8.2vw,3.2rem)}
 .mf.is-portrait .mf__part--detail .mf__title,.mf.is-portrait .mf__part--detail .mf__body,.mf.is-portrait .mf__part--intro .mf__title,.mf.is-portrait .mf__part--intro .mf__body{text-shadow:none}
-/* line film: on phones the words can sit over the drawing, so give them a soft halo in the page colour */
-.mf--lines.is-portrait .mf__title,.mf--lines.is-portrait .mf__body{text-shadow:0 0 2px #f4f3ef,0 0 10px #f4f3ef,0 0 22px #f4f3ef,0 0 34px #f4f3ef}
+/* line film: the words sit straight on the paper, with no glow or box behind them */
+.mf--lines .mf__title,.mf--lines .mf__body,.mf--lines.is-dark .mf__title,.mf--lines.is-dark .mf__body{text-shadow:none!important}
 .mf--nogl .mf__stage{background:#f4f3ef url(/assets/film/d/f0001.webp) center/contain no-repeat}
+/* phones: the drawing fades into the paper above the words, so text never sits on dense lines */
+.mf--lines.is-portrait .mf__canvas{-webkit-mask-image:linear-gradient(#000 0,#000 58%,transparent 76%);mask-image:linear-gradient(#000 0,#000 58%,transparent 76%)}

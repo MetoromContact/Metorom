@@ -147,7 +147,8 @@
     ears: { tg: [36, 3, 41], yaw: PI / 2, pitch: 0.03, dist: 108, sx: 0, sy: -0.1 },
     back: { tg: [-4.9, 0, -9.2], yaw: PI + 0.55, pitch: 0.12, dist: 38, sx: -0.36, sy: 0 },
     back2: { tg: [-4.9, 0.4, -9.2], yaw: PI + 0.28, pitch: 0.1, dist: 27, sx: -0.34, sy: 0 },
-    room: { tg: SCREEN, yaw: PI + 0.12, pitch: 0.04, dist: 5.6, sx: 0.28, sy: 0 },
+    room: { tg: [30, 16, -4], yaw: 0.95, pitch: 0.36, dist: 185, sx: 0.2, sy: -0.02 },
+    room2: { tg: [30, 16, -4], yaw: 0.75, pitch: 0.32, dist: 175, sx: 0.2, sy: -0.02 },
     profile: { tg: SCREEN, yaw: PI - 0.12, pitch: 0.05, dist: 5.3, sx: -0.28, sy: 0 },
     now: { tg: SCREEN, yaw: PI, pitch: 0.03, dist: 5.1, sx: -0.28, sy: 0 },
     now2: { tg: SCREEN, yaw: PI + 0.05, pitch: 0.02, dist: 4.7, sx: -0.28, sy: 0 },
@@ -155,7 +156,7 @@
   const KEYS = [[0, "intro0"], [9.0, "intro1"], [10.6, "bass"], [11.7, "bass"], [13.1, "pods"], [14.3, "pods"],
     [15.6, "leg"], [16.4, "leg"], [17.8, "horn"], [19.5, "horn"], [20.9, "hleg"], [21.9, "hleg"], [23.6, "tuned"], [25.1, "tuned"],
     [26.7, "three"], [28.9, "three"], [31.0, "level"], [37.8, "level2"], [39.6, "together"], [42.2, "together2"],
-    [44.0, "ears"], [45.7, "ears"], [47.6, "back"], [49.9, "back2"], [51.3, "room"], [53.5, "room"],
+    [44.0, "ears"], [45.7, "ears"], [47.6, "back"], [49.9, "back2"], [51.3, "room"], [53.5, "room2"],
     [54.9, "profile"], [56.9, "profile"], [58.3, "now"], [END, "now2"]];
   function shotAt(t, ar) {
     let i = 0;
@@ -165,7 +166,7 @@
     const tg = [0, 1, 2].map((n) => lerp(A.tg[n], B.tg[n], k));
     const yaw = lerp(A.yaw, B.yaw, k), pitch = lerp(A.pitch, B.pitch, k);
     let dist = lerp(A.dist, B.dist, k), sx = lerp(A.sx, B.sx, k), sy = lerp(A.sy, B.sy, k);
-    if (ar < 1.2) { dist *= Math.min(3.2, Math.max(1, 1.5 / ar)); sx = 0; sy = 0.3; } // phones: picture in the upper half
+    if (ar < 1.2) { dist *= Math.min(2.1, Math.max(1, 0.92 / ar)); sx = 0; sy = 0.26; } // phones: the picture fills the width above the words
     const eye = [tg[0] + dist * Math.cos(pitch) * Math.cos(yaw), tg[1] + dist * Math.sin(pitch), tg[2] + dist * Math.cos(pitch) * Math.sin(yaw)];
     return { eye, target: tg, fov: 0.6, shift: [sx, sy] };
   }
@@ -261,6 +262,123 @@
     return out;
   }
 
+  // ---------- sound: spheres radiating from the drivers, and from whoever is talking ----------
+  // Each wavefront is drawn as a sketched sphere: its outline facing the camera plus a horizontal ring.
+  // They loop on the clock, so the scene keeps breathing when the reader stops scrolling.
+  function dome(outRim, outRing, c, f, r, cap = 1.05) {
+    // a wavefront heading along f: the cap's edge and two arcs across it, drawn as pencil strokes
+    f = M().norm(f);
+    const u = M().norm(M().cross(f, Math.abs(f[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), v = M().cross(f, u);
+    const P = (th, ax, ay) => [c[0] + r * (Math.cos(th) * f[0] + Math.sin(th) * (ax * u[0] + ay * v[0])), c[1] + r * (Math.cos(th) * f[1] + Math.sin(th) * (ax * u[1] + ay * v[1])), c[2] + r * (Math.cos(th) * f[2] + Math.sin(th) * (ax * u[2] + ay * v[2]))];
+    const n = Math.max(20, Math.min(56, Math.round(r * 4)));
+    for (const k of [0.985, 1.015]) {
+      const rr = r; r = rr * k;
+      for (let i = 0; i < n; i++) { const a0 = (i / n) * 2 * PI, a1 = ((i + 1) / n) * 2 * PI; outRim.push(...P(cap, Math.cos(a0), Math.sin(a0)), ...P(cap, Math.cos(a1), Math.sin(a1))); }
+      r = rr;
+    }
+    for (const [ax, ay] of [[1, 0], [0, 1]]) for (let i = 0; i < n / 2; i++) {
+      const t0 = -cap + (2 * cap * i) / (n / 2), t1 = -cap + (2 * cap * (i + 1)) / (n / 2);
+      outRing.push(...P(Math.abs(t0), Math.sign(t0) * ax || ax, Math.sign(t0) * ay || ay), ...P(Math.abs(t1), Math.sign(t1) * ax || ax, Math.sign(t1) * ay || ay));
+    }
+  }
+  // drivers in the speaker's own frame: woofer, both midrange pods, horn
+  const DRIVERS = [[5.8, 0, 0, 13], [5.9, 9.2, 9.17, 9], [5.9, 9.2, -9.17, 9], [6.7, 9.95, 0, 11]];
+  function soundFrame(t, cam, clock) {
+    const rim = [], ring = [], fade = [];
+    const lv = Math.max(win(t, 30.6, 38.5, 0.7), win(t, 50.4, 52.2, 0.5)), talk = win(t, 39.2, 46.0, 0.6);
+    const mm = M();
+    let fw = [1, 0, 0];
+    const add = (c, rmax, speed, k, n) => {
+      for (let i = 0; i < n; i++) {
+        const ph = (clock * speed + i / n + k * 0.137) % 1;
+        const r = 0.6 + ph * rmax, a = Math.pow(1 - ph, 1.4) * Math.min(1, ph * 6);
+        const R = [], G = [];
+        dome(R, G, c, fw, r);
+        fade.push([R, G, a]);
+      }
+    };
+    if (lv > 0.01) {
+      let k = 0;
+      for (const S of t > 48 ? [{ x: 0, z: 0, a: 0 }] : [S1, S2]) {
+        const m = mm.place(S.x, 0, S.z, S.a);
+        fw = [Math.cos(S.a), 0, -Math.sin(S.a)];
+        for (const d of DRIVERS) add(mm.apply(m, [d[0], d[1], d[2]]), d[3] * 2.2, 0.32, k++, 3);
+      }
+    }
+    if (talk > 0.01) {
+      // the two take turns: mouths just in front of and below the ears
+      const who = Math.floor(clock / 2.6) % 2, local = (clock / 2.6) % 1;
+      const mA = [27 + 3.3 + 2.4, FLOOR + 14.9, SZ], mB = [73 - 4.3 - 2.4, FLOOR + 14.9, SZ + 0.8];
+      const c = who ? mB : mA, on = Math.min(1, local * 5) * Math.min(1, (1 - local) * 5), tf = who ? [-1, 0, 0] : [1, 0, 0];
+      for (let i = 0; i < 3; i++) {
+        const ph = (clock * 0.9 + i / 3) % 1, r = 0.4 + ph * 9, a = Math.pow(1 - ph, 1.3) * Math.min(1, ph * 6) * on;
+        const R = [], G = []; dome(R, G, c, tf, r, 0.9); fade.push([R, G, a]);
+      }
+    }
+    return { fade, lv, talk };
+  }
+
+  // ---------- room correction: the room, a measuring mic, reflections, and the correction ----------
+  // 1 unit is about 4.4 cm: a 3.5 x 3 m room with a 2.5 m ceiling, the speaker against the back wall
+  const RX0 = -8, RX1 = 72, RZ = 34, CEIL = FLOOR + 56, MIC = [48.5, FLOOR + 16, 0], HORN = [6.7, 9.95, 0];
+  function roomStatic() {
+    const out = [], faint = [], seg = (a, b) => out.push(...a, ...b);
+    const box = (pts) => { for (let i = 0; i < pts.length; i++) seg(pts[i], pts[(i + 1) % pts.length]); };
+    box([[RX0, FLOOR, -RZ], [RX1, FLOOR, -RZ], [RX1, FLOOR, RZ], [RX0, FLOOR, RZ]]);               // floor
+    box([[RX0, FLOOR, -RZ], [RX0, CEIL, -RZ], [RX0, CEIL, RZ], [RX0, FLOOR, RZ]]);                 // back wall
+    box([[RX0, FLOOR, -RZ], [RX0, CEIL, -RZ], [RX1, CEIL, -RZ], [RX1, FLOOR, -RZ]]);               // side wall
+    dashed(faint, [RX1, FLOOR, -RZ], [RX1, CEIL, -RZ], 1.6, 1.4); dashed(faint, [RX0, CEIL, RZ], [RX1, CEIL, RZ], 1.6, 1.4);
+    dashed(faint, [RX1, CEIL, -RZ], [RX1, CEIL, RZ], 1.6, 1.4); dashed(faint, [RX0, FLOOR, RZ], [RX0, CEIL, RZ], 1.6, 1.4);
+    // a window on the side wall
+    box([[26, FLOOR + 20, -RZ + 0.2], [52, FLOOR + 20, -RZ + 0.2], [52, FLOOR + 44, -RZ + 0.2], [26, FLOOR + 44, -RZ + 0.2]]);
+    seg([39, FLOOR + 20, -RZ + 0.2], [39, FLOOR + 44, -RZ + 0.2]); seg([26, FLOOR + 32, -RZ + 0.2], [52, FLOOR + 32, -RZ + 0.2]);
+    // floorboards, faint
+    for (let z = -RZ + 8; z < RZ; z += 8) faint.push(RX0, FLOOR, z, RX1, FLOOR, z);
+    // measuring mic on a tripod at the listening position
+    const foot = MIC[0] + 1.2;
+    for (const [dx, dz] of [[2.6, 0], [-1.3, 2.3], [-1.3, -2.3]]) seg([foot + dx, FLOOR, dz], [foot, FLOOR + 6, 0]);
+    seg([foot, FLOOR + 6, 0], [foot, MIC[1] - 0.6, 0]); seg([foot, MIC[1] - 0.6, 0], [MIC[0] + 0.3, MIC[1], 0]);
+    const ring = (c, r) => { for (let i = 0; i < 14; i++) { const a0 = i / 14 * 2 * PI, a1 = (i + 1) / 14 * 2 * PI; seg([c[0], c[1] + r * Math.sin(a0), c[2] + r * Math.cos(a0)], [c[0], c[1] + r * Math.sin(a1), c[2] + r * Math.cos(a1)]); } };
+    ring(MIC, 0.45); seg([MIC[0], MIC[1] + 0.45, 0], [MIC[0] + 1.6, MIC[1] + 0.35, 0]); seg([MIC[0], MIC[1] - 0.45, 0], [MIC[0] + 1.6, MIC[1] - 0.35, 0]);
+    // the graph's frame on the back wall, above the speaker
+    const gx = RX0 + 0.25, G = (u, v) => [gx, FLOOR + 24 + 24 * v, -26 + 52 * u];
+    seg(G(0, 0), G(1, 0)); seg(G(0, 0), G(0, 1));
+    for (let i = 1; i <= 4; i++) { faint.push(...G(i / 5, 0), ...G(i / 5, 1)); }
+    seg(G(0, 0.5), G(0.03, 0.5)); faint.push(...G(0, 0.5), ...G(1, 0.5));
+    return { out, faint };
+  }
+  // the reflection paths from the horn to the mic: walls, floor, ceiling, and the wall behind the speaker
+  function reflections() {
+    const P = [];
+    const via = (img, plane, k) => { const t = (plane - HORN[k]) / (img[k] - HORN[k]); return HORN.map((h, i) => h + (img[i] - h) * t); };
+    for (const [k, plane] of [[2, -RZ], [2, RZ], [1, CEIL], [1, FLOOR], [0, RX0]]) {
+      const img = MIC.slice(); img[k] = 2 * plane - MIC[k];
+      P.push([HORN, via(img, plane, k), MIC]);
+    }
+    return P;
+  }
+  const meas = (u) => 0.5 + 0.34 * Math.exp(-(((u - 0.17) / 0.05) ** 2)) - 0.2 * Math.exp(-(((u - 0.34) / 0.035) ** 2)) + 0.12 * Math.exp(-(((u - 0.52) / 0.03) ** 2)) + 0.05 * Math.sin(u * 37) * (1 - u);
+  function roomFrame(t, clock) {
+    const out = [], soft = [];
+    const gx = RX0 + 0.25, G = (u, v) => [gx, FLOOR + 24 + 24 * v, -26 + 52 * u];
+    const pMeas = ramp(t, 50.8, 51.9), pInv = ramp(t, 51.9, 52.7), k = sm(ramp(t, 52.6, 53.5));
+    // reflections: moving dashes from the horn to the mic (the direct sound solid)
+    const refl = win(t, 50.6, 53.6, 0.5) * (1 - 0.6 * k);
+    if (refl > 0.01) {
+      out.push(...HORN, ...MIC);
+      for (const path of reflections()) for (let j = 0; j < 2; j++) {
+        const a = path[j], b = path[j + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), off = (clock * 9) % 3;
+        for (let d = off - 3; d < L; d += 3) { const s0 = Math.max(0, d), s1 = Math.min(L, d + 1.6); if (s1 <= s0) continue;
+          soft.push(...a.map((x, i) => x + (b[i] - x) * s0 / L), ...a.map((x, i) => x + (b[i] - x) * s1 / L)); }
+      }
+    }
+    // the measured response (drawn as the sweep runs), the correction (its mirror image), and the result
+    const n = 80, curve = (f, upto, dst) => { const pts = []; for (let i = 0; i <= n * upto; i++) { const u = i / n; pts.push(G(u, f(u))); } poly(dst, pts); };
+    if (pMeas > 0) curve((u) => lerp(meas(u), 0.5, k), pMeas, out);
+    if (pInv > 0 && k < 1) { const inv = []; curve((u) => 1 - meas(u), pInv, inv); for (let i = 0; i < inv.length; i += 12) soft.push(...inv.slice(i, i + 6)); }
+    return { out, soft, refl };
+  }
+
   // ---------- set up ----------
   let L = null, ready = false;
   const M = () => GS1Lines.M;
@@ -300,6 +418,9 @@
     KIT.guides = L.lines(gd);
     KIT.ears = L.lines(g1); KIT.hornLine = L.lines(g2); KIT.waves = L.lines(waves); KIT.grid = L.lines(grid);
     KIT.screen = L.dynLines(6000);
+    const rs = roomStatic(); KIT.room = L.lines(rs.out); KIT.roomFaint = L.lines(rs.faint);
+    KIT.roomA = L.dynLines(1200); KIT.roomB = L.dynLines(6000);
+    KIT.sound = Array.from({ length: 30 }, () => [L.dynLines(260), L.dynLines(130)]);
     ready = true;
     root.dataset.ready = "1";
     resize();
@@ -348,11 +469,23 @@
     const lines = [
       { set: KIT.guides, col: [0.1, 0.1, 0.16, 0.32 * build], over: true },
       { set: KIT.grid, col: [INK[0], INK[1], INK[2], 0.07 * sc] },
-      { set: KIT.waves, col: [INK[0], INK[1], INK[2], 0.85 * win(t, 31.0, 38.5, 0.8)], over: true },
       { set: KIT.ears, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 39.6, 46.2, 0.6)] },
       { set: KIT.hornLine, col: [INK[0], INK[1], INK[2], 0.8 * win(t, 43.4, 46.2, 0.6)] },
       { set: KIT.screen, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 49.6, END + 2, 0.6)] },
     ];
+    const rw = win(t, 50.2, 54.0, 0.6);
+    if (rw > 0.003) {
+      const rf = roomFrame(t, performance.now() / 1000); KIT.roomA.set(rf.out); KIT.roomB.set(rf.soft);
+      lines.push({ set: KIT.room, col: [INK[0], INK[1], INK[2], 0.55 * rw] }, { set: KIT.roomFaint, col: [INK[0], INK[1], INK[2], 0.22 * rw] },
+        { set: KIT.roomA, col: [INK[0], INK[1], INK[2], 0.9 * rw] }, { set: KIT.roomB, col: [INK[0], INK[1], INK[2], 0.6 * rw] });
+    }
+    const snd = soundFrame(t, cam, performance.now() / 1000);
+    snd.fade.forEach(([R, G, a], i) => {
+      if (i >= KIT.sound.length) return;
+      const [r, g] = KIT.sound[i]; r.set(R); g.set(G);
+      const w = i < 24 ? snd.lv : snd.talk;
+      lines.push({ set: r, col: [INK[0], INK[1], INK[2], 0.75 * a * Math.max(snd.lv, snd.talk)] }, { set: g, col: [INK[0], INK[1], INK[2], 0.32 * a * Math.max(snd.lv, snd.talk)] });
+    });
     return { ...cam, bg: BG, items, lines, crease: 0.82, dpr: DPR, wash: [0.36, 0.43, 0.74], silCol: [0.05, 0.05, 0.09], shadow: MK ? { L: camLight(cam), y: FLOOR, a: 1 } : null };
   }
 
@@ -473,7 +606,7 @@
     if (Math.abs(target - cur) < 0.0015) cur = target;
     // the film is only on screen while the section is in view
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1;
-    const live = ready && inView && cur > 49.6 && !document.hidden; // the screen is animated
+    const live = ready && inView && !document.hidden && (cur > 49.6 || (cur > 30.2 && cur < 46.6)); // screen and sound are animated
     if (ready && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) { L.render(sceneAt(cur)); drawnT = cur; need = false; }
     updateCopy(dt);
     if (cur !== target || moving || live) raf = requestAnimationFrame(tick);
