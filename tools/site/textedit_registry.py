@@ -113,6 +113,11 @@ PAGES = [
             {"id": "spec.finishLabel", "label": "Row 8 — label", "loc": J(HOMEJ, "specFinishLabel")},
             {"id": "spec.finishValue", "label": "Row 8 — value", "multiline": True, "loc": J(HOMEJ, "specFinishValue")},
         ]},
+        {"title": "Photo carousel", "items": [
+            {"id": "product.environmentTitle", "label": "Heading", "loc": R(PROD,
+                en=[(r'id:"sc-environment-title",className:"sc-environment__title",children:e==="ja"\?' + NG + ':' + LIT, None)],
+                ja=[(r'id:"sc-environment-title",className:"sc-environment__title",children:e==="ja"\?' + LIT + ':' + NG, None)])},
+        ]},
         {"title": "Ending", "items": [
             {"id": "product.comingSoon", "label": "Last line of the page", "loc": R("assets/metorom-wip-v2.js",
                 en=[(r'fm=\{en:\{title:' + LIT, None)], ja=[(r'fm=\{en:\{title:(?:"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)\},ja:\{title:' + LIT, None)])},
@@ -190,7 +195,7 @@ PAGES = [
 JA = {
     "Home": "ホーム", "Product": "プロダクト", "Contact": "お問い合わせ", "Navbar & footer": "ナビバーとフッター",
     "Hero": "ヒーロー", "Chapters": "チャプター", "Browser tab and search results": "ブラウザーのタブと検索結果",
-    "Film captions": "フィルムのキャプション", "Specifications": "仕様", "Ending": "ページの最後",
+    "Film captions": "フィルムのキャプション", "Photo carousel": "写真のカルーセル", "Specifications": "仕様", "Ending": "ページの最後",
     "Contact card": "お問い合わせカード", "Form": "フォーム", "After sending": "送信後", "Form errors": "入力エラー",
     "Navbar": "ナビバー", "Footer": "フッター",
     "Words before the changing word": "切り替わる語の前の言葉", "Changing word 1": "切り替わる語 1", "Changing word 2": "切り替わる語 2",
