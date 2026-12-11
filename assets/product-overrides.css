@@ -44,3 +44,13 @@
 .sc-environment{padding-bottom:clamp(8px,1.5vw,20px)!important}
 .sc-environment__gallery{width:100%;max-width:none;margin:0;padding:0}
 .sc-environment__gallery .sc-speaker-gallery,.sc-environment__gallery .sc-speaker-gallery__stage,.sc-environment__gallery .sc-speaker-gallery__content,.sc-environment__gallery .liquid-glass-carousel{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+
+/* Colours alternate down the page: film (off-white) · specifications (blue) · Speaker in the Environment (white) ·
+   conversation + Sandwich Speaker + Coming soon (one blue block, the blue of the speaker film) · footer (white). */
+#specifications.sc-measure{background:#1f1e87!important;color:#fff!important}
+#specifications h2,#specifications h3,#specifications dd,#specifications td{color:#fff!important}
+#specifications dt,#specifications th{color:rgba(255,255,255,.7)!important}
+#specifications dl>*,#specifications tr,#specifications [class*="row"]{border-color:rgba(255,255,255,.18)!important}
+#environment,.sc-environment__gallery{background:#fff!important}
+.sc-conversation{background:#1f1e87!important;padding-bottom:clamp(24px,4vw,56px)!important}
+.sc-conversation .sc-outline-link{color:#1f1e87!important}

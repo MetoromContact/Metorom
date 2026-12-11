@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built": "2026-12-11T05:12Z",
+ "built": "2026-12-11T05:19Z",
  "pages": [
   {
    "id": "home",
@@ -915,6 +915,22 @@
         "dom": 1
        },
        "label_ja": "見出し"
+      }
+     ]
+    },
+    {
+     "title": "Ending",
+     "title_ja": "ページの最後",
+     "items": [
+      {
+       "id": "product.comingSoon",
+       "label": "Last line of the page",
+       "en": "Coming soon.",
+       "ja": "まもなく登場。",
+       "pv": {
+        "dom": 1
+       },
+       "label_ja": "ページ最後の一文"
       }
      ]
     },
