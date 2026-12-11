@@ -39,13 +39,15 @@
       nav: "フッター",
     },
   };
-  const COMPANY = ["合同会社カタピラ", "京都府京都市富永町139-2", "ギオンサンビル4階A"];
+  const COMPANY_ = ["合同会社カタピラ", "京都府京都市富永町139-2", "ギオンサンビル4階A"];
   const lang = () => ((document.documentElement.lang || "ja").toLowerCase().startsWith("ja") ? "ja" : "en");
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   let state = "idle", msg = "", flying = false, res = null; // flying: the paper plane (assets/dart-send.js) is in the air
 
   function render() {
-    const c = COPY[lang()];
+    const pv = window.MTTextPreview && window.MTTextPreview.foot(lang()); // text editor preview (assets/textedit/preview.js)
+    const c = pv ? { ...COPY[lang()], ...pv.copy, links: COPY[lang()].links.map(([l, h], i) => [pv.links[i] ?? l, h]) } : COPY[lang()];
+    const COMPANY = pv ? COMPANY_.map((l, i) => pv.company[i] ?? l) : COMPANY_;
     const year = new Date().getFullYear();
     const cols = [
       { title: c.site, body: c.links.map(([l, h]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("") },
@@ -135,6 +137,7 @@
   }
 
   render();
+  window.addEventListener("mt-textpreview", () => { if (state !== "sending" && !flying) render(); });
   new MutationObserver(() => { if (state !== "sending") { msg = state === "done" ? COPY[lang()].nlDone : ""; if (state === "error") state = "idle"; render(); } })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();

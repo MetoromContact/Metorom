@@ -107,15 +107,17 @@
   function fillCopy() {
     const l = lang();
     PARTS.forEach((p, i) => {
-      const c = p[l];
+      const pv = window.MTTextPreview && window.MTTextPreview.film(i, l); // text editor preview (assets/textedit/preview.js)
+      const c = pv ? { ...p[l], ...pv } : p[l];
       const H = p.kind === "intro" ? "h2" : "h3";
-      els[i].innerHTML = `<${H} class="mf__title">${esc(c.title)}</${H}>${c.body ? `<p class="mf__body">${esc(c.body)}</p>` : ""}`;
+      els[i].innerHTML = `${c.title ? `<${H} class="mf__title">${esc(c.title)}</${H}>` : ""}${c.body ? `<p class="mf__body">${esc(c.body)}</p>` : ""}`;
       els[i].dataset.w = "";
       if (geom[i]) { geom[i].ew = -1; geom[i].v = geom[i].tf = null; }
     });
   }
   fillCopy();
   new MutationObserver(fillCopy).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  window.addEventListener("mt-textpreview", fillCopy);
 
   // ---------- scroll ----------
   let geo = null;

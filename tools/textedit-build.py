@@ -9,6 +9,31 @@ import textedit_core as C
 import textedit_registry as REG
 
 vals = C.read_all()
+
+FOOT_LINKS = {"foot.linkHome": 0, "foot.linkProduct": 1, "foot.linkContact": 2}
+FOOT_CO = {"foot.co1": 0, "foot.co2": 1, "foot.co3": 2}
+
+
+def preview_of(it):
+    """How assets/textedit/preview.js shows this text on the page before it is published."""
+    locs = it["loc"] if isinstance(it["loc"], list) else [it["loc"]]
+    if all(l["kind"] == "json" for l in locs):
+        d = {"json": [[l["file"], l["key"]] for l in locs]}
+        # the home hero and chapter titles are drawn from state at load, so the preview reloads for them
+        if any(l["file"] == REG.LANDING and not l["key"].startswith("nav") for l in locs):
+            d["reload"] = 1
+        return d
+    l = locs[0]
+    if l["kind"] == "film":
+        return {"film": [l["n"], l["field"]]}
+    if it["id"] in FOOT_LINKS:
+        return {"footLink": FOOT_LINKS[it["id"]]}
+    if it["id"] in FOOT_CO:
+        return {"company": FOOT_CO[it["id"]]}
+    if it["id"].startswith("foot."):
+        return {"foot": it["id"].split(".", 1)[1]}
+    return {"dom": 1}
+
 pages = []
 for p in REG.PAGES:
     secs = []
@@ -19,6 +44,7 @@ for p in REG.PAGES:
             for k in ("hint", "multiline", "single"):
                 if it.get(k):
                     o[k] = it[k]
+            o["pv"] = preview_of(it)
             for k in ("label", "hint"):
                 if it.get(k) and REG.ja_label(it[k]):
                     o[k + "_ja"] = REG.ja_label(it[k])

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built": "2026-12-10T23:38Z",
+ "built": "2026-12-11T03:59Z",
  "pages": [
   {
    "id": "home",
@@ -18,6 +18,15 @@
        "en": "Designing relationships between",
        "ja": "",
        "hint": "English reads “Designing relationships between ___”. Japanese puts its words after the changing word (next field down).",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "heroBefore"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "切り替わる語の前の言葉",
        "hint_ja": "英語は「Designing relationships between ___」の形です。日本語は切り替わる語の後に言葉が続きます（下の欄）。"
       },
@@ -26,6 +35,15 @@
        "label": "Changing word 1",
        "en": "people.",
        "ja": "人",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "heroWord1"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "切り替わる語 1"
       },
       {
@@ -33,6 +51,15 @@
        "label": "Changing word 2",
        "en": "sound.",
        "ja": "音",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "heroWord2"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "切り替わる語 2"
       },
       {
@@ -40,6 +67,15 @@
        "label": "Changing word 3",
        "en": "space.",
        "ja": "空間",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "heroWord3"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "切り替わる語 3"
       },
       {
@@ -47,6 +83,15 @@
        "label": "Changing word 4",
        "en": "resonance.",
        "ja": "響き",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "heroWord4"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "切り替わる語 4"
       },
       {
@@ -55,6 +100,15 @@
        "en": "",
        "ja": "との関係を",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "heroAfter"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "切り替わる語の後の言葉"
       },
       {
@@ -62,6 +116,15 @@
        "label": "Whole hero sentence (read out by screen readers and search engines)",
        "en": "Designing relationships between people, sound, space, and resonance.",
        "ja": "人と、音と、空間と、響きとの関係をデザイン",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "heroTitle"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "ヒーローの文全体（読み上げソフトと検索エンジン用）"
       }
      ]
@@ -76,6 +139,15 @@
        "en": "Building around nature,\nin symbiosis.",
        "ja": "自然と共生して、\nつくる。",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "natureTitle"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "I — 自然"
       },
       {
@@ -84,6 +156,15 @@
        "en": "Building with\ntradition and culture.",
        "ja": "伝統と文化と、\nともにつくる。",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "traditionTitle"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "II — 伝統と文化"
       },
       {
@@ -92,6 +173,15 @@
        "en": "Building with\nquality.",
        "ja": "品質とともに、\nつくる。",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "qualityTitle"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "III — 品質"
       }
      ],
@@ -107,6 +197,15 @@
        "label": "Tab title",
        "en": "metorom — People, sound, and space in resonance",
        "ja": "metorom — 人と、音と、空間が響きあう。",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "metaTitle"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "タブのタイトル"
       },
       {
@@ -115,6 +214,15 @@
        "en": "metorom explores acoustic space design from Kyoto, bringing people, sound, and space into resonance through human-centered and modular design.",
        "ja": "京都を拠点に、人と、音と、空間の関係を考えるmetorom。人間中心の視点とモジュラー音響設計から、誰もがくつろぎ、心躍る音の世界を目指します。",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "metaDescription"
+         ]
+        ],
+        "reload": 1
+       },
        "label_ja": "検索結果の説明文"
       }
      ]
@@ -138,6 +246,12 @@
        "ja": "腰を下せば、\n心は静まる。",
        "hint": "Line breaks are kept.",
        "multiline": true,
+       "pv": {
+        "film": [
+         0,
+         "title"
+        ]
+       },
        "label_ja": "1. オープニング — 見出し",
        "hint_ja": "改行はそのまま反映されます。"
       },
@@ -147,6 +261,12 @@
        "en": "A three-way monitor speaker for listening on the floor.",
        "ja": "床で聴くための3ウェイモニタースピーカー。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         0,
+         "body"
+        ]
+       },
        "label_ja": "1. オープニング — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -157,6 +277,12 @@
        "ja": "低域キャビネット",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         1,
+         "title"
+        ]
+       },
        "label_ja": "2. 低域キャビネット — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -166,6 +292,12 @@
        "en": "A LAB 12 woofer in a sealed cabinet handles the low end.",
        "ja": "密閉キャビネットのLAB 12が低域を担当します。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         1,
+         "body"
+        ]
+       },
        "label_ja": "2. 低域キャビネット — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -176,6 +308,12 @@
        "ja": "中域ポッド",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         2,
+         "title"
+        ]
+       },
        "label_ja": "3. 中域ポッド — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -185,6 +323,12 @@
        "en": "An Alpha 6A in each pod covers voices and most instruments.",
        "ja": "各ポッドのAlpha 6Aが、声と多くの楽器の帯域を担当します。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         2,
+         "body"
+        ]
+       },
        "label_ja": "3. 中域ポッド — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -195,6 +339,12 @@
        "ja": "中域の脚",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         3,
+         "title"
+        ]
+       },
        "label_ja": "4. 中域の脚 — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -204,6 +354,12 @@
        "en": "Each pod sits on its own leg, separate from the cabinet.",
        "ja": "各ポッドは専用の脚で、キャビネットから離して置かれます。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         3,
+         "body"
+        ]
+       },
        "label_ja": "4. 中域の脚 — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -214,6 +370,12 @@
        "ja": "ホーン",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         4,
+         "title"
+        ]
+       },
        "label_ja": "5. ホーン — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -223,6 +385,12 @@
        "en": "A compression driver and biradial horn handle the highs. The horn is aged Japanese maple.",
        "ja": "コンプレッションドライバーとバイラジアル・ホーンが高域を担当。ホーンは熟成させた日本のメープル材です。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         4,
+         "body"
+        ]
+       },
        "label_ja": "5. ホーン — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -233,6 +401,12 @@
        "ja": "ホーンの脚",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         5,
+         "title"
+        ]
+       },
        "label_ja": "6. ホーンの脚 — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -242,6 +416,12 @@
        "en": "One leg holds the horn between the pods.",
        "ja": "1本の脚がポッドの間でホーンを支えます。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         5,
+         "body"
+        ]
+       },
        "label_ja": "6. ホーンの脚 — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -252,6 +432,12 @@
        "ja": "部屋に合わせて整える",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         6,
+         "title"
+        ]
+       },
        "label_ja": "7. 部屋に合わせて整える — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -261,6 +447,12 @@
        "en": "Built-in amplifiers and 96 kHz DSP set crossover, EQ and delay for your room.",
        "ja": "アンプと96 kHz DSPを内蔵。部屋に合わせてクロスオーバー、EQ、ディレイを設定します。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         6,
+         "body"
+        ]
+       },
        "label_ja": "7. 部屋に合わせて整える — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -271,6 +463,12 @@
        "ja": "3つのパート、\nひとつのシステム。",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         7,
+         "title"
+        ]
+       },
        "label_ja": "8. 3つのパート、ひとつのシステム — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -280,6 +478,12 @@
        "en": "Horn, midrange pods and bass cabinet work as one system.",
        "ja": "ホーン、中域ポッド、低域キャビネットがひとつのシステムとして鳴ります。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         7,
+         "body"
+        ]
+       },
        "label_ja": "8. 3つのパート、ひとつのシステム — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -290,6 +494,12 @@
        "ja": "目線をそろえて聴く",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         8,
+         "title"
+        ]
+       },
        "label_ja": "9. シーン：床に座る — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -299,6 +509,12 @@
        "en": "Sit on the floor. Every driver points at you.",
        "ja": "床に座ると、すべてのドライバーがあなたに向きます。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         8,
+         "body"
+        ]
+       },
        "label_ja": "9. シーン：床に座る — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -309,6 +525,12 @@
        "ja": "床で、ともに",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         9,
+         "title"
+        ]
+       },
        "label_ja": "10. シーン：みんなで — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -318,6 +540,12 @@
        "en": "",
        "ja": "",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         9,
+         "body"
+        ]
+       },
        "label_ja": "10. シーン：みんなで — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -328,6 +556,12 @@
        "ja": "耳とホーンが同じ高さに",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         10,
+         "title"
+        ]
+       },
        "label_ja": "11. シーン：耳とホーンの高さ — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -337,6 +571,12 @@
        "en": "Seated on the floor, your ears are level with the horn.",
        "ja": "床に座ると、耳がホーンと同じ高さになります。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         10,
+         "body"
+        ]
+       },
        "label_ja": "11. シーン：耳とホーンの高さ — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -347,6 +587,12 @@
        "ja": "背面で操作",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         11,
+         "title"
+        ]
+       },
        "label_ja": "12. 背面 — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -356,6 +602,12 @@
        "en": "A screen, a knob and a few buttons. All settings are on the speaker.",
        "ja": "画面、ノブ、ボタン。設定はすべて本体で行います。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         11,
+         "body"
+        ]
+       },
        "label_ja": "12. 背面 — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -366,6 +618,12 @@
        "ja": "サウンドプロファイル",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         12,
+         "title"
+        ]
+       },
        "label_ja": "13. 背面：サウンドプロファイル — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -375,6 +633,12 @@
        "en": "Choose Flat, Warm, Clear or Night.",
        "ja": "Flat、Warm、Clear、Nightから選べます。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         12,
+         "body"
+        ]
+       },
        "label_ja": "13. 背面：サウンドプロファイル — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -385,6 +649,12 @@
        "ja": "再生中",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         13,
+         "title"
+        ]
+       },
        "label_ja": "14. 背面：再生中 — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -394,6 +664,12 @@
        "en": "The screen shows what is playing.",
        "ja": "画面に再生中の曲を表示します。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         13,
+         "body"
+        ]
+       },
        "label_ja": "14. 背面：再生中 — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
@@ -404,6 +680,12 @@
        "ja": "ルーム補正",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
+       "pv": {
+        "film": [
+         14,
+         "title"
+        ]
+       },
        "label_ja": "15. 背面：ルーム補正 — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
@@ -413,6 +695,12 @@
        "en": "A mic measures the room. The DSP corrects the response.",
        "ja": "マイクで部屋を測定し、DSPが特性を補正します。",
        "hint": "Leave it empty for no text under the heading.",
+       "pv": {
+        "film": [
+         14,
+         "body"
+        ]
+       },
        "label_ja": "15. 背面：ルーム補正 — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       }
@@ -429,6 +717,9 @@
        "label": "Heading",
        "en": "Specifications",
        "ja": "仕様",
+       "pv": {
+        "dom": 1
+       },
        "label_ja": "見出し"
       },
       {
@@ -436,6 +727,14 @@
        "label": "Row 1 — label",
        "en": "System",
        "ja": "システム",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-home.json",
+          "specSystemLabel"
+         ]
+        ]
+       },
        "label_ja": "1行目 — 項目名"
       },
       {
@@ -443,6 +742,14 @@
        "label": "Row 1 — value",
        "en": "Three-way monitor",
        "ja": "3ウェイモニター",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-home.json",
+          "specSystemValue"
+         ]
+        ]
+       },
        "label_ja": "1行目 — 内容"
       },
       {
@@ -450,6 +757,14 @@
        "label": "Row 2 — label",
        "en": "Low frequency",
        "ja": "低域",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-home.json",
+          "pathLowTitle"
+         ]
+        ]
+       },
        "label_ja": "2行目 — 項目名"
       },
       {
@@ -458,6 +773,9 @@
        "en": "1 × LAB 12",
        "ja": "1 × LAB 12",
        "single": true,
+       "pv": {
+        "dom": 1
+       },
        "label_ja": "2行目 — 内容"
       },
       {
@@ -465,6 +783,14 @@
        "label": "Row 3 — label",
        "en": "Midrange",
        "ja": "中域",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-home.json",
+          "pathMidTitle"
+         ]
+        ]
+       },
        "label_ja": "3行目 — 項目名"
       },
       {
@@ -472,6 +798,9 @@
        "label": "Row 3 — value",
        "en": "2 × Alpha 6A (parallel)",
        "ja": "Alpha 6A × 2（並列接続）",
+       "pv": {
+        "dom": 1
+       },
        "label_ja": "3行目 — 内容"
       },
       {
@@ -479,6 +808,14 @@
        "label": "Row 4 — label",
        "en": "High frequency",
        "ja": "高域",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-home.json",
+          "pathHighTitle"
+         ]
+        ]
+       },
        "label_ja": "4行目 — 項目名"
       },
       {
@@ -486,6 +823,9 @@
        "label": "Row 4 — value",
        "en": "1 × BMS 4540ND + horn",
        "ja": "BMS 4540ND × 1 + ホーン",
+       "pv": {
+        "dom": 1
+       },
        "label_ja": "4行目 — 内容"
       },
       {
@@ -494,6 +834,9 @@
        "en": "DSP",
        "ja": "DSP",
        "single": true,
+       "pv": {
+        "dom": 1
+       },
        "label_ja": "5行目 — 項目名"
       },
       {
@@ -501,6 +844,9 @@
        "label": "Row 5 — value",
        "en": "96 kHz · FIR + parametric EQ",
        "ja": "96 kHz · FIR + パラメトリック EQ",
+       "pv": {
+        "dom": 1
+       },
        "label_ja": "5行目 — 内容"
       },
       {
@@ -508,6 +854,9 @@
        "label": "Row 6 — label",
        "en": "Dimensions (W × H × D)",
        "ja": "寸法（幅 × 高さ × 奥行）",
+       "pv": {
+        "dom": 1
+       },
        "label_ja": "6行目 — 項目名"
       },
       {
@@ -516,6 +865,9 @@
        "en": "798 × 600 × 340 mm",
        "ja": "798 × 600 × 340 mm",
        "single": true,
+       "pv": {
+        "dom": 1
+       },
        "label_ja": "6行目 — 内容"
       },
       {
@@ -523,6 +875,14 @@
        "label": "Row 7 — label",
        "en": "Materials",
        "ja": "素材",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-home.json",
+          "specMaterialsLabel"
+         ]
+        ]
+       },
        "label_ja": "7行目 — 項目名"
       },
       {
@@ -531,6 +891,14 @@
        "en": "Local MDF Main and Midrange Cabinet· Biradial Horn from Japanese Aged Maple",
        "ja": "主構造と中域の構造：MDF · ホルン：国産楓",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-home.json",
+          "specMaterialsValue"
+         ]
+        ]
+       },
        "label_ja": "7行目 — 内容"
       },
       {
@@ -538,6 +906,14 @@
        "label": "Row 8 — label",
        "en": "Finish",
        "ja": "仕上げ",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-home.json",
+          "specFinishLabel"
+         ]
+        ]
+       },
        "label_ja": "8行目 — 項目名"
       },
       {
@@ -546,6 +922,14 @@
        "en": "Sealed, Primed, Painted, and Clear-Coated",
        "ja": "シーラー処理、下塗り、塗装、クリアコート",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-home.json",
+          "specFinishValue"
+         ]
+        ]
+       },
        "label_ja": "8行目 — 内容"
       }
      ]
@@ -559,6 +943,9 @@
        "label": "Last line of the page",
        "en": "Coming soon.",
        "ja": "まもなく登場。",
+       "pv": {
+        "dom": 1
+       },
        "label_ja": "ページ最後の一文"
       }
      ]
@@ -572,6 +959,14 @@
        "label": "Tab title (shown after “METOROM — ”)",
        "en": "Earthed Sound\n",
        "ja": "腰を下せば\n心は静まる",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-home.json",
+          "heroTitle"
+         ]
+        ]
+       },
        "label_ja": "タブのタイトル（「METOROM — 」の後）"
       },
       {
@@ -580,6 +975,14 @@
        "en": "Ground Sound Ⅰ is a Three-Way Monitor Speaker made for Floor-Based Full Body Listening for a Natural Sound Experience",
        "ja": "地音Ⅰ\n畳・絨毯など床で最高峰の音を堪能する3ウェイモニタースピーカーです。",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-home.json",
+          "heroBody"
+         ]
+        ]
+       },
        "label_ja": "検索結果の説明文"
       }
      ]
@@ -601,6 +1004,14 @@
        "label": "Heading",
        "en": "Start a conversation",
        "ja": "対話を始める",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "cardTitle"
+         ]
+        ]
+       },
        "label_ja": "見出し"
       },
       {
@@ -609,6 +1020,14 @@
        "en": "Have a room, a question, or an idea in mind? We would like to hear it.",
        "ja": "部屋のこと、疑問、アイデア。どんなことでもお聞かせください。",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "cardDescription"
+         ]
+        ]
+       },
        "label_ja": "見出しの下の文"
       }
      ]
@@ -622,6 +1041,14 @@
        "label": "Topic — label",
        "en": "Topic",
        "ja": "ご用件",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "topicLabel"
+         ]
+        ]
+       },
        "label_ja": "ご用件 — 項目名"
       },
       {
@@ -629,6 +1056,14 @@
        "label": "Topic — choice 1",
        "en": "General inquiry",
        "ja": "一般的なお問い合わせ",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "topicInquiry"
+         ]
+        ]
+       },
        "label_ja": "ご用件 — 選択肢 1"
       },
       {
@@ -636,6 +1071,14 @@
        "label": "Topic — choice 2",
        "en": "Work with us",
        "ja": "一緒に働きたい・協業のご相談",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "topicWork"
+         ]
+        ]
+       },
        "label_ja": "ご用件 — 選択肢 2"
       },
       {
@@ -643,6 +1086,14 @@
        "label": "Topic — choice 3",
        "en": "Interest in purchase / lease",
        "ja": "ご購入・リースのご相談",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "topicPurchase"
+         ]
+        ]
+       },
        "label_ja": "ご用件 — 選択肢 3"
       },
       {
@@ -650,6 +1101,14 @@
        "label": "Topic — choice 4",
        "en": "Press",
        "ja": "取材・プレス",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "topicPress"
+         ]
+        ]
+       },
        "label_ja": "ご用件 — 選択肢 4"
       },
       {
@@ -657,6 +1116,14 @@
        "label": "Name — label",
        "en": "Your name",
        "ja": "お名前",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "nameLabel"
+         ]
+        ]
+       },
        "label_ja": "お名前 — 項目名"
       },
       {
@@ -664,6 +1131,14 @@
        "label": "Email — label",
        "en": "Your email",
        "ja": "メールアドレス",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "emailLabel"
+         ]
+        ]
+       },
        "label_ja": "メール — 項目名"
       },
       {
@@ -671,6 +1146,14 @@
        "label": "Message — label",
        "en": "Your message",
        "ja": "メッセージ",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "messageLabel"
+         ]
+        ]
+       },
        "label_ja": "メッセージ — 項目名"
       },
       {
@@ -678,6 +1161,14 @@
        "label": "Send button",
        "en": "Send message",
        "ja": "送信する",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "sendButton"
+         ]
+        ]
+       },
        "label_ja": "送信ボタン"
       }
      ]
@@ -691,6 +1182,9 @@
        "label": "Word on the button after the paper plane lands",
        "en": "Sent",
        "ja": "送信しました",
+       "pv": {
+        "dom": 1
+       },
        "label_ja": "紙飛行機が着いた後のボタンの言葉"
       },
       {
@@ -699,6 +1193,14 @@
        "en": "Thank you. Your message has been sent, and we will reply by email.",
        "ja": "ありがとうございます。メッセージを送信しました。メールでお返事します。",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "sentMessage"
+         ]
+        ]
+       },
        "label_ja": "送信後のメッセージ"
       },
       {
@@ -708,6 +1210,14 @@
        "ja": "送信できませんでした。{email} まで直接ご連絡ください。",
        "hint": "Keep {email} — it is replaced by the contact address.",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "failedMessage"
+         ]
+        ]
+       },
        "label_ja": "送信できなかった時のメッセージ",
        "hint_ja": "{email} は残してください。お問い合わせ先のアドレスに置き換わります。"
       }
@@ -722,6 +1232,14 @@
        "label": "Name missing",
        "en": "Please enter your name.",
        "ja": "お名前を入力してください。",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "validationNameRequired"
+         ]
+        ]
+       },
        "label_ja": "お名前が未入力"
       },
       {
@@ -729,6 +1247,14 @@
        "label": "Email missing",
        "en": "Please enter your email address.",
        "ja": "メールアドレスを入力してください。",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "validationEmailRequired"
+         ]
+        ]
+       },
        "label_ja": "メールが未入力"
       },
       {
@@ -736,6 +1262,14 @@
        "label": "Email not valid",
        "en": "Please enter a valid email address.",
        "ja": "有効なメールアドレスを入力してください。",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "validationEmailInvalid"
+         ]
+        ]
+       },
        "label_ja": "メールの形式が正しくない"
       },
       {
@@ -743,6 +1277,14 @@
        "label": "Message missing",
        "en": "Please enter your message.",
        "ja": "メッセージを入力してください。",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "validationMessageRequired"
+         ]
+        ]
+       },
        "label_ja": "メッセージが未入力"
       }
      ]
@@ -756,6 +1298,14 @@
        "label": "Tab title",
        "en": "Conversation — Metorom",
        "ja": "お問い合わせ — Metorom",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "pageTitle"
+         ]
+        ]
+       },
        "label_ja": "タブのタイトル"
       },
       {
@@ -764,6 +1314,14 @@
        "en": "Start a conversation with Metorom about listening, collaboration, or the engineering behind its three-way loudspeaker.",
        "ja": "Metoromに、試聴やコラボレーション、3ウェイスピーカーの設計についてお問い合わせください。",
        "multiline": true,
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-contact.json",
+          "pageDescription"
+         ]
+        ]
+       },
        "label_ja": "検索結果の説明文"
       }
      ]
@@ -785,6 +1343,22 @@
        "label": "Home link",
        "en": "Home",
        "ja": "ホーム",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "navHome"
+         ],
+         [
+          "content/sculptural-v3-home.json",
+          "navHome"
+         ],
+         [
+          "content/sculptural-v3-contact.json",
+          "navHome"
+         ]
+        ]
+       },
        "label_ja": "ホームのリンク"
       },
       {
@@ -792,6 +1366,22 @@
        "label": "Product link",
        "en": "Product",
        "ja": "商品",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "navProduct"
+         ],
+         [
+          "content/sculptural-v3-home.json",
+          "navProduct"
+         ],
+         [
+          "content/sculptural-v3-contact.json",
+          "navProduct"
+         ]
+        ]
+       },
        "label_ja": "プロダクトのリンク"
       },
       {
@@ -799,6 +1389,22 @@
        "label": "Contact button",
        "en": "Contact",
        "ja": "お問い合わせ",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "navStartConversation"
+         ],
+         [
+          "content/sculptural-v3-home.json",
+          "navStartConversation"
+         ],
+         [
+          "content/sculptural-v3-contact.json",
+          "navStartConversation"
+         ]
+        ]
+       },
        "label_ja": "お問い合わせボタン"
       },
       {
@@ -807,6 +1413,22 @@
        "en": "日本語",
        "ja": "English",
        "hint": "English pages show the Japanese label and the other way round.",
+       "pv": {
+        "json": [
+         [
+          "content/sculptural-v3-landing.json",
+          "navLanguageLabel"
+         ],
+         [
+          "content/sculptural-v3-home.json",
+          "navLanguageLabel"
+         ],
+         [
+          "content/sculptural-v3-contact.json",
+          "navLanguageLabel"
+         ]
+        ]
+       },
        "label_ja": "言語ボタン",
        "hint_ja": "英語のページでは日本語の表記が、日本語のページでは英語の表記が表示されます。"
       }
@@ -824,6 +1446,9 @@
        "en": "Independent audio design from Kyoto. Objects that let people, sound and space resonate.",
        "ja": "京都発・独立系オーディオデザイン。人と、音と、空間が響きあうものをつくっています。",
        "multiline": true,
+       "pv": {
+        "foot": "desc"
+       },
        "label_ja": "「metorom」の下の一文"
       },
       {
@@ -831,6 +1456,9 @@
        "label": "Newsletter — heading",
        "en": "Join the newsletter",
        "ja": "ニュースレターに登録",
+       "pv": {
+        "foot": "nlTitle"
+       },
        "label_ja": "ニュースレター — 見出し"
       },
       {
@@ -839,6 +1467,9 @@
        "en": "News on Ground Sound I and what we are making next.",
        "ja": "地音Ⅰのこと、次につくるもののお知らせをお届けします。",
        "multiline": true,
+       "pv": {
+        "foot": "nlBody"
+       },
        "label_ja": "ニュースレター — 文"
       },
       {
@@ -846,6 +1477,9 @@
        "label": "Newsletter — email box",
        "en": "Your email",
        "ja": "メールアドレス",
+       "pv": {
+        "foot": "nlPlaceholder"
+       },
        "label_ja": "ニュースレター — メール欄"
       },
       {
@@ -853,6 +1487,9 @@
        "label": "Newsletter — button",
        "en": "Join",
        "ja": "登録",
+       "pv": {
+        "foot": "nlButton"
+       },
        "label_ja": "ニュースレター — ボタン"
       },
       {
@@ -860,6 +1497,9 @@
        "label": "Newsletter — button after joining",
        "en": "Joined",
        "ja": "登録しました",
+       "pv": {
+        "foot": "nlJoined"
+       },
        "label_ja": "ニュースレター — 登録後のボタン"
       },
       {
@@ -867,6 +1507,9 @@
        "label": "Newsletter — thank-you message",
        "en": "Thank you. You are on the list.",
        "ja": "ありがとうございます。登録が完了しました。",
+       "pv": {
+        "foot": "nlDone"
+       },
        "label_ja": "ニュースレター — お礼のメッセージ"
       },
       {
@@ -874,6 +1517,9 @@
        "label": "Newsletter — email not valid",
        "en": "Please enter a valid email address.",
        "ja": "正しいメールアドレスを入力してください。",
+       "pv": {
+        "foot": "nlInvalid"
+       },
        "label_ja": "ニュースレター — メールの形式が正しくない"
       },
       {
@@ -882,6 +1528,9 @@
        "en": "Something went wrong. Please try again, or write to contact@metorom.com.",
        "ja": "送信できませんでした。もう一度お試しいただくか、contact@metorom.com までご連絡ください。",
        "multiline": true,
+       "pv": {
+        "foot": "nlError"
+       },
        "label_ja": "ニュースレター — 送信できなかった時"
       },
       {
@@ -889,6 +1538,9 @@
        "label": "Column heading 1",
        "en": "Site",
        "ja": "サイト",
+       "pv": {
+        "foot": "site"
+       },
        "label_ja": "列の見出し 1"
       },
       {
@@ -896,6 +1548,9 @@
        "label": "Column 1 — Home link",
        "en": "Home",
        "ja": "ホーム",
+       "pv": {
+        "footLink": 0
+       },
        "label_ja": "列 1 — ホームのリンク"
       },
       {
@@ -903,6 +1558,9 @@
        "label": "Column 1 — Product link",
        "en": "Product",
        "ja": "プロダクト",
+       "pv": {
+        "footLink": 1
+       },
        "label_ja": "列 1 — プロダクトのリンク"
       },
       {
@@ -910,6 +1568,9 @@
        "label": "Column 1 — Contact link",
        "en": "Contact",
        "ja": "お問い合わせ",
+       "pv": {
+        "footLink": 2
+       },
        "label_ja": "列 1 — お問い合わせのリンク"
       },
       {
@@ -917,6 +1578,9 @@
        "label": "Column heading 2",
        "en": "Company",
        "ja": "会社情報",
+       "pv": {
+        "foot": "company"
+       },
        "label_ja": "列の見出し 2"
       },
       {
@@ -925,6 +1589,9 @@
        "en": "合同会社カタピラ",
        "ja": "合同会社カタピラ",
        "single": true,
+       "pv": {
+        "company": 0
+       },
        "label_ja": "列 2 — 1行目"
       },
       {
@@ -933,6 +1600,9 @@
        "en": "京都府京都市富永町139-2",
        "ja": "京都府京都市富永町139-2",
        "single": true,
+       "pv": {
+        "company": 1
+       },
        "label_ja": "列 2 — 2行目"
       },
       {
@@ -941,6 +1611,9 @@
        "en": "ギオンサンビル4階A",
        "ja": "ギオンサンビル4階A",
        "single": true,
+       "pv": {
+        "company": 2
+       },
        "label_ja": "列 2 — 3行目"
       }
      ],
