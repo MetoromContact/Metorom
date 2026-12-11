@@ -1,0 +1,11 @@
+/* Loading screen: the Newton's cradle is the progress bar.
+   A faint cradle sits underneath and a blue one on top is revealed left to right as the page loads
+   (same idea as a fill-text loader). Both cradles mount together, so their swings stay in step.
+   The thin bar is hidden from sight but kept for screen readers (role="progressbar"). */
+.sc-preloader__motion{display:grid!important;place-items:center}
+.sc-preloader__motion>*{grid-area:1/1;display:flex!important;align-items:center;justify-content:center;line-height:0}
+.sc-preloader__fill>*{display:flex!important}
+.sc-preloader__newton--base{color:#dfe6f1!important}
+.sc-preloader__fill{padding:0 28px;clip-path:inset(-4px calc((100 - var(--p, 0)) * 1%) -4px 0);transition:clip-path .55s cubic-bezier(.22,1,.36,1)}
+.sc-preloader__track{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%)!important}
+@media (prefers-reduced-motion:reduce){.sc-preloader__fill{transition:none}}
