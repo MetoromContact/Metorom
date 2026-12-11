@@ -33,6 +33,7 @@ button,input,textarea{font:inherit;color:inherit}
 .te-check input{accent-color:var(--navy);width:16px;height:16px}
 .te-link{border:0;background:none;padding:0;color:var(--navy);font-size:14px;text-decoration:none;cursor:pointer}
 .te-link:hover{text-decoration:underline}
+.te-prev{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
 .te-link:disabled{color:var(--soft);opacity:.5;cursor:default;text-decoration:none}
 .te-sec{margin-top:34px}
 .te-sec h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}

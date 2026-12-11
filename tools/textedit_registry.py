@@ -179,9 +179,9 @@ PAGES = [
             {"id": "foot.linkProduct", "label": "Column 1 — Product link", "loc": foot_link("/product/")},
             {"id": "foot.linkContact", "label": "Column 1 — Contact link", "loc": foot_link("/contact/")},
             {"id": "foot.company", "label": "Column heading 2", "loc": foot("company")},
-            {"id": "foot.co1", "label": "Column 2 — line 1", "single": True, "loc": R(FOOT, both=[(r'COMPANY = \[' + LIT, None)])},
-            {"id": "foot.co2", "label": "Column 2 — line 2", "single": True, "loc": R(FOOT, both=[(r'COMPANY = \["[^"]*", ' + LIT, None)])},
-            {"id": "foot.co3", "label": "Column 2 — line 3", "single": True, "loc": R(FOOT, both=[(r'COMPANY = \[(?:"[^"]*", ){2}' + LIT, None)])},
+            {"id": "foot.co1", "label": "Column 2 — line 1", "single": True, "loc": R(FOOT, both=[(r'COMPANY_ = \[' + LIT, None)])},
+            {"id": "foot.co2", "label": "Column 2 — line 2", "single": True, "loc": R(FOOT, both=[(r'COMPANY_ = \["[^"]*", ' + LIT, None)])},
+            {"id": "foot.co3", "label": "Column 2 — line 3", "single": True, "loc": R(FOOT, both=[(r'COMPANY_ = \[(?:"[^"]*", ){2}' + LIT, None)])},
         ]},
     ]},
 ]

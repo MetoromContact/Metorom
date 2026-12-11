@@ -3,15 +3,15 @@
    the edits as a JSON file. Nothing here changes the website: the file is applied by tools/textedit-apply.py. */
 (() => {
   "use strict";
-  const STORE = "metorom-textedit-v1";
+  const STORE = "metorom-textedit-v1", PREVIEW = "metorom-textedit-preview";
   const root = document.getElementById("te");
   const startPage = document.body.dataset.page || "home";
 
   const UI = {
     en: {
-      title: "Text editor", intro: "Edits here do not change the website. When you are done, press <b>Export changes</b> and send the file to Claude.",
+      title: "Text editor", intro: "Edits here do not change the website. Use <b>Preview</b> to see them on the real page (only you see it, and it updates as you type). When you are done, press <b>Export changes</b> and send the file to Claude.",
       export: "Export changes", load: "Load an export", discard: "Discard all changes", find: "Find text", onlyChanged: "Only changed",
-      open: "Open page", en: "English", ja: "日本語", both: "Both languages", original: "Was", undo: "Undo",
+      open: "Open page", preview: "Preview your edits on the page:", en: "English", ja: "日本語", both: "Both languages", original: "Was", undo: "Undo",
       removed: "This text will be removed from the page.", nothing: "No text matches.", changes: (n) => n === 1 ? "1 change" : `${n} changes`,
       saved: (f) => `Saved ${f}. Send this file to Claude.`, loaded: (n) => `Loaded ${n} changes.`, notExport: "That file is not a text editor export.",
       confirmDiscard: "Discard every change you have made here?", noChanges: "No changes yet", lineBreak: "Enter adds a line break.",
@@ -19,9 +19,9 @@
       uiLang: "日本語",
     },
     ja: {
-      title: "テキストエディター", intro: "ここでの編集はウェブサイトを変更しません。編集が終わったら<b>変更を書き出す</b>を押し、ファイルをClaudeに送ってください。",
+      title: "テキストエディター", intro: "ここでの編集はウェブサイトを変更しません。<b>プレビュー</b>で実際のページに反映した状態を確認できます（あなたにだけ表示され、入力に合わせて更新されます）。編集が終わったら<b>変更を書き出す</b>を押し、ファイルをClaudeに送ってください。",
       export: "変更を書き出す", load: "書き出したファイルを読み込む", discard: "すべての変更を破棄", find: "テキストを検索", onlyChanged: "変更のみ",
-      open: "ページを開く", en: "English", ja: "日本語", both: "両言語共通", original: "変更前", undo: "元に戻す",
+      open: "ページを開く", preview: "ページで編集をプレビュー：", en: "English", ja: "日本語", both: "両言語共通", original: "変更前", undo: "元に戻す",
       removed: "このテキストはページから削除されます。", nothing: "該当するテキストはありません。", changes: (n) => `${n}件の変更`,
       saved: (f) => `${f} を保存しました。このファイルをClaudeに送ってください。`, loaded: (n) => `${n}件の変更を読み込みました。`, notExport: "テキストエディターの書き出しファイルではありません。",
       confirmDiscard: "ここで行ったすべての変更を破棄しますか？", noChanges: "変更はまだありません", lineBreak: "Enterで改行します。",
@@ -59,6 +59,19 @@
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify({ edits, base: Object.fromEntries(Object.keys(edits).map((id) => [id, baseOf(id)])) })); storeOk = true; }
     catch (e) { storeOk = false; }
+    savePreview();
+  }
+  // What assets/textedit/preview.js shows on the real pages (?textpreview=1), in this browser only.
+  function savePreview() {
+    const map = byId(), items = [];
+    for (const [id, v] of Object.entries(edits)) {
+      const x = map[id]; if (!x) continue;
+      for (const l of Object.keys(v)) {
+        if (v[l] === x.it[l]) continue;
+        for (const pl of x.it.single ? ["en", "ja"] : [l]) items.push({ id, lang: pl, from: x.it[l], to: v[l], ...x.it.pv });
+      }
+    }
+    try { localStorage.setItem(PREVIEW, JSON.stringify({ v: 1, t: Date.now(), items })); } catch (e) { /* storage off */ }
   }
   const baseOf = (id) => { const x = byId()[id]; return x ? { en: x.it.en, ja: x.it.ja } : null; };
 
@@ -222,7 +235,9 @@
           el("input", { type: "search", class: "te-find", placeholder: t("find"), value: query, "aria-label": t("find"), oninput: (e) => { query = e.target.value.trim(); renderBody(); } }),
           el("label", { class: "te-check" }, el("input", { type: "checkbox", checked: onlyChanged || null, onchange: (e) => { onlyChanged = e.target.checked; renderBody(); } }), t("onlyChanged")),
           el("span", { class: "te-spacer" }),
-          el("a", { class: "te-link", href: p().url, target: "_blank", rel: "noopener" }, t("open") + " ↗"),
+          el("span", { class: "te-prev" }, t("preview"),
+            el("a", { class: "te-link", href: `${p().url}?textpreview=1&lang=en`, target: "metorom-preview" }, "English ↗"),
+            el("a", { class: "te-link", href: `${p().url}?textpreview=1&lang=ja`, target: "metorom-preview" }, "日本語 ↗")),
           el("button", { type: "button", class: "te-link", onclick: () => fileIn.click() }, t("load")),
           el("button", { type: "button", class: "te-link te-discard", onclick: () => { if (confirm(t("confirmDiscard"))) { edits = {}; stale = {}; save(); renderBody(); counts(); } } }, t("discard")),
           fileIn),
@@ -238,7 +253,7 @@
       data = j;
       const q = new URLSearchParams(location.search).get("page");
       if (q && data.pages.some((p) => p.id === q)) page = q;
-      load(); renderShell();
+      load(); savePreview(); renderShell();
     })
     .catch(() => { root.textContent = "The text list could not be loaded. Reload the page to try again."; });
 })();
