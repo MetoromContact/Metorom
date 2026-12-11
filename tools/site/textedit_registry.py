@@ -55,7 +55,7 @@ def tern(anchor):
 FILM_NAMES = [
     "Opening", "Bass cabinet", "Midrange pods", "Midrange leg", "The horn", "Horn leg", "Tuned to your room",
     "Three parts, one system", "Scene: sitting on the floor", "Scene: people together", "Scene: ears at horn height",
-    "Back panel", "Back panel: sound profile", "Back panel: now playing", "Back panel: room correction",
+    "Back panel", "Back panel: sound profile", "Back panel: room correction",
 ]
 
 def film_items():
@@ -104,8 +104,8 @@ PAGES = [
             {"id": "spec.midValue", "label": "Row 3 — value", "loc": tern(r'label:d\.pathMidTitle,value:')},
             {"id": "spec.highLabel", "label": "Row 4 — label", "loc": J(HOMEJ, "pathHighTitle")},
             {"id": "spec.highValue", "label": "Row 4 — value", "loc": tern(r'label:d\.pathHighTitle,value:')},
-            {"id": "spec.dspLabel", "label": "Row 5 — label", "single": True, "loc": R(PROD, both=[(r'\{label:' + LIT + r',value:n\?', None)])},
-            {"id": "spec.dspValue", "label": "Row 5 — value", "loc": tern(r'\{label:' + NG + r',value:')},
+            {"id": "spec.dspLabel", "label": "Row 5 — label", "loc": R(PROD, ja=[(r'\{label:n\?' + LIT + ':' + NG + r',value:n\?', None)], en=[(r'\{label:n\?' + NG + ':' + LIT + r',value:n\?', None)])},
+            {"id": "spec.dspValue", "label": "Row 5 — value", "loc": tern(r'\{label:n\?' + NG + ':' + NG + r',value:')},
             {"id": "spec.dimLabel", "label": "Row 6 — label", "loc": R(PROD, ja=[(r'\{label:n\?' + LIT + ':' + NG + r',value:' + NG + r'\},\.\.\.e\]', None)], en=[(r'\{label:n\?' + NG + ':' + LIT + r',value:' + NG + r'\},\.\.\.e\]', None)])},
             {"id": "spec.dimValue", "label": "Row 6 — value", "single": True, "loc": R(PROD, both=[(r'\{label:n\?' + NG + ':' + NG + r',value:' + LIT + r'\},\.\.\.e\]', None)])},
             {"id": "spec.materialsLabel", "label": "Row 7 — label", "loc": J(HOMEJ, "specMaterialsLabel")},
@@ -227,7 +227,7 @@ JA = {
         "英語では「Building」「Building with」の後ろがすべて色付きになります。日本語では「して、つくる。」「と、ともにつくる。」「とともに、つくる。」の前がすべて色付きになります。これらの言葉がないタイトルは全体が色付きになります。",
 }
 FILM_JA = ["オープニング", "低域キャビネット", "中域ポッド", "中域の脚", "ホーン", "ホーンの脚", "部屋に合わせて整える", "3つのパート、ひとつのシステム",
-           "シーン：床に座る", "シーン：みんなで", "シーン：耳とホーンの高さ", "背面", "背面：サウンドプロファイル", "背面：再生中", "背面：ルーム補正"]
+           "シーン：床に座る", "シーン：みんなで", "シーン：耳とホーンの高さ", "背面", "背面：サウンドプロファイル", "背面：ルーム補正"]
 
 
 def ja_label(text):
