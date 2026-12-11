@@ -38,3 +38,9 @@
 
 /* One graph: the combined response, full width. */
 .frc-grid{grid-template-columns:minmax(0,1fr)!important}
+
+/* Speaker in the Environment: the heading lines up with the other sections, the carousel runs edge to edge
+   on every screen (it sits outside the two-column section grid, at the full width of the page). */
+.sc-environment{padding-bottom:clamp(8px,1.5vw,20px)!important}
+.sc-environment__gallery{width:100%;max-width:none;margin:0;padding:0}
+.sc-environment__gallery .sc-speaker-gallery,.sc-environment__gallery .sc-speaker-gallery__stage,.sc-environment__gallery .sc-speaker-gallery__content,.sc-environment__gallery .liquid-glass-carousel{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
