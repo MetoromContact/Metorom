@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built": "2026-12-11T04:23Z",
+ "built": "2026-12-11T04:58Z",
  "pages": [
   {
    "id": "home",
@@ -899,6 +899,22 @@
         ]
        },
        "label_ja": "8行目 — 内容"
+      }
+     ]
+    },
+    {
+     "title": "Photo carousel",
+     "title_ja": "写真のカルーセル",
+     "items": [
+      {
+       "id": "product.environmentTitle",
+       "label": "Heading",
+       "en": "Speaker in the Environment",
+       "ja": "風景の中のスピーカー",
+       "pv": {
+        "dom": 1
+       },
+       "label_ja": "見出し"
       }
      ]
     },
