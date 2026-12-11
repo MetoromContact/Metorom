@@ -54,3 +54,9 @@
 #environment,.sc-environment__gallery{background:#fff!important}
 .sc-conversation{background:#1f1e87!important;padding-bottom:clamp(24px,4vw,56px)!important}
 .sc-conversation .sc-outline-link{color:#1f1e87!important}
+
+/* Keep the conversation open: white, with blue text and a blue Contact button. */
+.sc-conversation{background:#fff!important;color:#1f1e87!important;padding-bottom:clamp(100px,12vw,200px)!important}
+.sc-conversation h2,.sc-conversation p{color:#1f1e87!important}
+.sc-conversation .sc-outline-link{background:#1f1e87!important;color:#fff!important;border-color:#1f1e87!important}
+.sc-conversation .sc-outline-link:hover{background:#101d8f!important}
