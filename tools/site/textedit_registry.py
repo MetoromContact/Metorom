@@ -118,10 +118,6 @@ PAGES = [
                 en=[(r'id:"sc-environment-title",className:"sc-environment__title",children:e==="ja"\?' + NG + ':' + LIT, None)],
                 ja=[(r'id:"sc-environment-title",className:"sc-environment__title",children:e==="ja"\?' + LIT + ':' + NG, None)])},
         ]},
-        {"title": "Ending", "items": [
-            {"id": "product.comingSoon", "label": "Last line of the page", "loc": R("assets/metorom-wip-v2.js",
-                en=[(r'fm=\{en:\{title:' + LIT, None)], ja=[(r'fm=\{en:\{title:(?:"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)\},ja:\{title:' + LIT, None)])},
-        ]},
         {"title": "Browser tab and search results", "items": [
             {"id": "product.tabTitle", "label": "Tab title (shown after “METOROM — ”)", "loc": J(HOMEJ, "heroTitle")},
             {"id": "product.description", "label": "Description in search results", "multiline": True, "loc": J(HOMEJ, "heroBody")},
