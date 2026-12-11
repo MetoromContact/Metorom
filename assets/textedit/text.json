@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built": "2026-12-11T03:59Z",
+ "built": "2026-12-11T04:23Z",
  "pages": [
   {
    "id": "home",
@@ -242,7 +242,7 @@
       {
        "id": "film.0.title",
        "label": "1. Opening — heading",
-       "en": "Earthed\nsound.",
+       "en": "Earthed\nSound.",
        "ja": "腰を下せば、\n心は静まる。",
        "hint": "Line breaks are kept.",
        "multiline": true,
@@ -273,7 +273,7 @@
       {
        "id": "film.1.title",
        "label": "2. Bass cabinet — heading",
-       "en": "Bass cabinet",
+       "en": "Bass Cabinet",
        "ja": "低域キャビネット",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
@@ -304,7 +304,7 @@
       {
        "id": "film.2.title",
        "label": "3. Midrange pods — heading",
-       "en": "Midrange pods",
+       "en": "Midrange Pods",
        "ja": "中域ポッド",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
@@ -335,7 +335,7 @@
       {
        "id": "film.3.title",
        "label": "4. Midrange leg — heading",
-       "en": "Midrange leg",
+       "en": "Midrange Leg",
        "ja": "中域の脚",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
@@ -366,7 +366,7 @@
       {
        "id": "film.4.title",
        "label": "5. The horn — heading",
-       "en": "The horn",
+       "en": "Horn",
        "ja": "ホーン",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
@@ -397,7 +397,7 @@
       {
        "id": "film.5.title",
        "label": "6. Horn leg — heading",
-       "en": "Horn leg",
+       "en": "Horn Leg",
        "ja": "ホーンの脚",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
@@ -413,8 +413,8 @@
       {
        "id": "film.5.body",
        "label": "6. Horn leg — text",
-       "en": "One leg holds the horn between the pods.",
-       "ja": "1本の脚がポッドの間でホーンを支えます。",
+       "en": "One leg holds the horn at the listening height",
+       "ja": "1本の脚が、ホーンを聴く人の耳の高さに支えます。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -428,7 +428,7 @@
       {
        "id": "film.6.title",
        "label": "7. Tuned to your room — heading",
-       "en": "Tuned to your room",
+       "en": "Tuned to Your Room",
        "ja": "部屋に合わせて整える",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
@@ -459,7 +459,7 @@
       {
        "id": "film.7.title",
        "label": "8. Three parts, one system — heading",
-       "en": "Three parts,\none system.",
+       "en": "Three Parts,\nOne System.",
        "ja": "3つのパート、\nひとつのシステム。",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
@@ -490,7 +490,7 @@
       {
        "id": "film.8.title",
        "label": "9. Scene: sitting on the floor — heading",
-       "en": "Leveled listening",
+       "en": "Leveled Listening",
        "ja": "目線をそろえて聴く",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
@@ -552,7 +552,7 @@
       {
        "id": "film.10.title",
        "label": "11. Scene: ears at horn height — heading",
-       "en": "Ears at horn height",
+       "en": "Ears at Horn Height",
        "ja": "耳とホーンが同じ高さに",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
@@ -583,7 +583,7 @@
       {
        "id": "film.11.title",
        "label": "12. Back panel — heading",
-       "en": "On the back",
+       "en": "On The Back",
        "ja": "背面で操作",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
@@ -614,7 +614,7 @@
       {
        "id": "film.12.title",
        "label": "13. Back panel: sound profile — heading",
-       "en": "Sound profile",
+       "en": "Sound Profile",
        "ja": "サウンドプロファイル",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
@@ -630,8 +630,8 @@
       {
        "id": "film.12.body",
        "label": "13. Back panel: sound profile — text",
-       "en": "Choose Flat, Warm, Clear or Night.",
-       "ja": "Flat、Warm、Clear、Nightから選べます。",
+       "en": "Choose from whatever flavor you like",
+       "ja": "お好みの音色を選べます。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -644,64 +644,33 @@
       },
       {
        "id": "film.13.title",
-       "label": "14. Back panel: now playing — heading",
-       "en": "Now playing",
-       "ja": "再生中",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
-       "pv": {
-        "film": [
-         13,
-         "title"
-        ]
-       },
-       "label_ja": "14. 背面：再生中 — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.13.body",
-       "label": "14. Back panel: now playing — text",
-       "en": "The screen shows what is playing.",
-       "ja": "画面に再生中の曲を表示します。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         13,
-         "body"
-        ]
-       },
-       "label_ja": "14. 背面：再生中 — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.14.title",
-       "label": "15. Back panel: room correction — heading",
+       "label": "14. Back panel: room correction — heading",
        "en": "Room correction",
        "ja": "ルーム補正",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
        "pv": {
         "film": [
-         14,
+         13,
          "title"
         ]
        },
-       "label_ja": "15. 背面：ルーム補正 — 見出し",
+       "label_ja": "14. 背面：ルーム補正 — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
       {
-       "id": "film.14.body",
-       "label": "15. Back panel: room correction — text",
+       "id": "film.13.body",
+       "label": "14. Back panel: room correction — text",
        "en": "A mic measures the room. The DSP corrects the response.",
        "ja": "マイクで部屋を測定し、DSPが特性を補正します。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
-         14,
+         13,
          "body"
         ]
        },
-       "label_ja": "15. 背面：ルーム補正 — 文",
+       "label_ja": "14. 背面：ルーム補正 — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       }
      ],
@@ -725,8 +694,8 @@
       {
        "id": "spec.systemLabel",
        "label": "Row 1 — label",
-       "en": "System",
-       "ja": "システム",
+       "en": "System - 3 Way Monitor",
+       "ja": "システム - 3ウェイモニター",
        "pv": {
         "json": [
          [
@@ -740,8 +709,8 @@
       {
        "id": "spec.systemValue",
        "label": "Row 1 — value",
-       "en": "Three-way monitor",
-       "ja": "3ウェイモニター",
+       "en": "Ground Sound",
+       "ja": "Ground Sound",
        "pv": {
         "json": [
          [
@@ -755,7 +724,7 @@
       {
        "id": "spec.lowLabel",
        "label": "Row 2 — label",
-       "en": "Low frequency",
+       "en": "Low Frequency",
        "ja": "低域",
        "pv": {
         "json": [
@@ -781,7 +750,7 @@
       {
        "id": "spec.midLabel",
        "label": "Row 3 — label",
-       "en": "Midrange",
+       "en": "Middle Frequency",
        "ja": "中域",
        "pv": {
         "json": [
@@ -796,8 +765,8 @@
       {
        "id": "spec.midValue",
        "label": "Row 3 — value",
-       "en": "2 × Alpha 6A (parallel)",
-       "ja": "Alpha 6A × 2（並列接続）",
+       "en": "2 × Alpha 6A",
+       "ja": "Alpha 6A × 2",
        "pv": {
         "dom": 1
        },
@@ -821,7 +790,7 @@
       {
        "id": "spec.highValue",
        "label": "Row 4 — value",
-       "en": "1 × BMS 4540ND + horn",
+       "en": "1 × BMS 4540ND + Horn",
        "ja": "BMS 4540ND × 1 + ホーン",
        "pv": {
         "dom": 1
@@ -831,9 +800,8 @@
       {
        "id": "spec.dspLabel",
        "label": "Row 5 — label",
-       "en": "DSP",
-       "ja": "DSP",
-       "single": true,
+       "en": "Digital Signal Processor - DSP",
+       "ja": "デジタルシグナルプロセッサー - DSP",
        "pv": {
         "dom": 1
        },
