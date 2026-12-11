@@ -11,52 +11,49 @@
   const END = 63.3; // length of the film in seconds of "film time"
   const PARTS = [
     { t: [0, 9.7], w: 2.3, side: "l", kind: "intro",
-      en: { title: "Earthed\nsound.", body: "A three-way monitor speaker for listening on the floor." },
+      en: { title: "Earthed\nSound.", body: "A three-way monitor speaker for listening on the floor." },
       ja: { title: "腰を下せば、\n心は静まる。", body: "床で聴くための3ウェイモニタースピーカー。" } },
     { t: [9.7, 12.3], w: 1, side: "r",
-      en: { title: "Bass cabinet", body: "A LAB 12 woofer in a sealed cabinet handles the low end." },
+      en: { title: "Bass Cabinet", body: "A LAB 12 woofer in a sealed cabinet handles the low end." },
       ja: { title: "低域キャビネット", body: "密閉キャビネットのLAB 12が低域を担当します。" } },
     { t: [12.3, 14.9], w: 1, side: "r",
-      en: { title: "Midrange pods", body: "An Alpha 6A in each pod covers voices and most instruments." },
+      en: { title: "Midrange Pods", body: "An Alpha 6A in each pod covers voices and most instruments." },
       ja: { title: "中域ポッド", body: "各ポッドのAlpha 6Aが、声と多くの楽器の帯域を担当します。" } },
     { t: [14.9, 16.9], w: 0.9, side: "r",
-      en: { title: "Midrange leg", body: "Each pod sits on its own leg, separate from the cabinet." },
+      en: { title: "Midrange Leg", body: "Each pod sits on its own leg, separate from the cabinet." },
       ja: { title: "中域の脚", body: "各ポッドは専用の脚で、キャビネットから離して置かれます。" } },
     { t: [16.9, 20.1], w: 1.1, side: "r",
-      en: { title: "The horn", body: "A compression driver and biradial horn handle the highs. The horn is aged Japanese maple." },
+      en: { title: "Horn", body: "A compression driver and biradial horn handle the highs. The horn is aged Japanese maple." },
       ja: { title: "ホーン", body: "コンプレッションドライバーとバイラジアル・ホーンが高域を担当。ホーンは熟成させた日本のメープル材です。" } },
     { t: [20.1, 22.6], w: 0.9, side: "r",
-      en: { title: "Horn leg", body: "One leg holds the horn between the pods." },
-      ja: { title: "ホーンの脚", body: "1本の脚がポッドの間でホーンを支えます。" } },
+      en: { title: "Horn Leg", body: "One leg holds the horn at the listening height" },
+      ja: { title: "ホーンの脚", body: "1本の脚が、ホーンを聴く人の耳の高さに支えます。" } },
     { t: [22.6, 25.8], w: 1, side: "r",
-      en: { title: "Tuned to your room", body: "Built-in amplifiers and 96 kHz DSP set crossover, EQ and delay for your room." },
+      en: { title: "Tuned to Your Room", body: "Built-in amplifiers and 96 kHz DSP set crossover, EQ and delay for your room." },
       ja: { title: "部屋に合わせて整える", body: "アンプと96 kHz DSPを内蔵。部屋に合わせてクロスオーバー、EQ、ディレイを設定します。" } },
     { t: [25.8, 29.3], w: 1, side: "l",
-      en: { title: "Three parts,\none system.", body: "Horn, midrange pods and bass cabinet work as one system." },
+      en: { title: "Three Parts,\nOne System.", body: "Horn, midrange pods and bass cabinet work as one system." },
       ja: { title: "3つのパート、\nひとつのシステム。", body: "ホーン、中域ポッド、低域キャビネットがひとつのシステムとして鳴ります。" } },
     { t: [29.3, 38.5], w: 1.6, kind: "scene",
-      en: { title: "Leveled listening", body: "Sit on the floor. Every driver points at you." },
+      en: { title: "Leveled Listening", body: "Sit on the floor. Every driver points at you." },
       ja: { title: "目線をそろえて聴く", body: "床に座ると、すべてのドライバーがあなたに向きます。" } },
     { t: [38.5, 42.8], w: 1, kind: "scene",
       en: { title: "Together, on the floor" },
       ja: { title: "床で、ともに" } },
     { t: [42.8, 46.2], w: 1, kind: "scene",
-      en: { title: "Ears at horn height", body: "Seated on the floor, your ears are level with the horn." },
+      en: { title: "Ears at Horn Height", body: "Seated on the floor, your ears are level with the horn." },
       ja: { title: "耳とホーンが同じ高さに", body: "床に座ると、耳がホーンと同じ高さになります。" } },
     { t: [46.2, 50.4], w: 1, side: "r",
-      en: { title: "On the back", body: "A screen, a knob and a few buttons. All settings are on the speaker." },
+      en: { title: "On The Back", body: "A screen, a knob and a few buttons. All settings are on the speaker." },
       ja: { title: "背面で操作", body: "画面、ノブ、ボタン。設定はすべて本体で行います。" } },
-    { t: [50.4, 53.8], w: 1, side: "r",
-      en: { title: "Sound profile", body: "Choose Flat, Warm, Clear or Night." },
-      ja: { title: "サウンドプロファイル", body: "Flat、Warm、Clear、Nightから選べます。" } },
-    { t: [53.8, 57.4], w: 1, side: "r",
-      en: { title: "Now playing", body: "The screen shows what is playing." },
-      ja: { title: "再生中", body: "画面に再生中の曲を表示します。" } },
-    { t: [57.4, END], w: 1.3, side: "l",
+    { t: [50.4, 55.6], w: 1.4, side: "r",
+      en: { title: "Sound Profile", body: "Choose from whatever flavor you like" },
+      ja: { title: "サウンドプロファイル", body: "お好みの音色を選べます。" } },
+    { t: [55.6, END], w: 1.3, side: "l",
       en: { title: "Room correction", body: "A mic measures the room. The DSP corrects the response." },
       ja: { title: "ルーム補正", body: "マイクで部屋を測定し、DSPが特性を補正します。" } },
   ];
-  const PLACE = [[0.037, 0.444], [0.731, 0.444], [0.731, 0.456], [0.731, 0.6], [0.731, 0.444], [0.556, 0.6], [0.037, 0.2], [0.037, 0.511], [0.394, 0.2], [0.037, 0.2], [0.731, 0.2], [0.713, 0.511], [0.731, 0.511], [0.731, 0.533], [0.037, 0.456]];
+  const PLACE = [[0.037, 0.444], [0.731, 0.444], [0.731, 0.456], [0.731, 0.6], [0.731, 0.444], [0.556, 0.6], [0.037, 0.2], [0.037, 0.511], [0.394, 0.2], [0.037, 0.2], [0.731, 0.2], [0.713, 0.511], [0.731, 0.511], [0.037, 0.456]];
   const TAIL = 0.5; // extra screens after the last part before the page moves on
   const STRETCH = 1.8; // more scroll for each part, so the film unfolds more slowly
   for (const p of PARTS) p.w *= STRETCH;
@@ -172,14 +169,13 @@
     room: { tg: [30, 16, -4], yaw: 0.95, pitch: 0.36, dist: 185, sx: 0.2, sy: -0.02 },
     room2: { tg: [30, 16, -4], yaw: 0.75, pitch: 0.32, dist: 175, sx: 0.2, sy: -0.02 },
     profile: { tg: SCREEN, yaw: PI - 0.12, pitch: 0.05, dist: 5.3, sx: -0.28, sy: 0 },
-    now: { tg: SCREEN, yaw: PI, pitch: 0.03, dist: 5.1, sx: -0.28, sy: 0 },
-    now2: { tg: SCREEN, yaw: PI + 0.05, pitch: 0.02, dist: 4.7, sx: -0.28, sy: 0 },
+    profile2: { tg: SCREEN, yaw: PI - 0.03, pitch: 0.03, dist: 4.8, sx: -0.28, sy: 0 },
   };
   const KEYS = [[0, "intro0"], [9.0, "intro1"], [10.6, "bass"], [11.7, "bass"], [13.1, "pods"], [14.3, "pods"],
     [15.6, "leg"], [16.4, "leg"], [17.8, "horn"], [19.5, "horn"], [20.9, "hleg"], [21.9, "hleg"], [23.6, "tuned"], [25.1, "tuned"],
     [26.7, "three"], [28.9, "three"], [31.0, "level"], [37.8, "level2"], [39.6, "together"], [42.2, "together2"],
     [44.0, "ears"], [45.7, "ears"], [47.6, "back"], [49.9, "back2"],
-    [51.3, "profile"], [53.0, "profile"], [54.6, "now"], [56.4, "now2"], [58.9, "room"], [END, "room2"]];
+    [51.3, "profile"], [53.2, "profile"], [55.6, "profile2"], [58.9, "room"], [END, "room2"]];
   function shotAt(t, ar) {
     let i = 0;
     while (i < KEYS.length - 1 && KEYS[i + 1][0] <= t) i++;
@@ -237,21 +233,20 @@
   const sp = (u, v) => [SCR.x, lerp(SCR.y0, SCR.y1, v), lerp(SCR.z0, SCR.z1, u)];
   function poly(out, pts) { for (let i = 0; i < pts.length - 1; i++) out.push(...pts[i], ...pts[i + 1]); }
   // the back screen, animated in line art like the old film: a header, then per chapter a measuring
-  // sweep (room correction), a curve moving between the four profiles, or level bars (now playing)
+  // sweep (room correction) or a curve moving between the four profiles
   const rnd = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
   const sm2 = (x) => x * x * (3 - 2 * x);
   function circle(out, u, v, r, n = 10) { const pts = []; for (let i = 0; i <= n; i++) { const a = (i / n) * 2 * PI; pts.push([SCR.x, lerp(SCR.y0, SCR.y1, v) + Math.sin(a) * r, lerp(SCR.z0, SCR.z1, u) + Math.cos(a) * r]); } poly(out, pts); }
-  // the knob right of the screen: one click per profile on the screen, then a volume turn while music plays
+  // the knob right of the screen: one click per profile on the screen
   const KNOB = { x: -5.13, y: 1.548, z: -8.01, r: 0.3, pos: [-60, -20, 20, 60].map((d) => (d * PI) / 180) };
   function knobAt(t, clock) {
-    const prof = win(t, 50.4, 53.8, 0.3), now = win(t, 53.8, 57.6, 0.3);
+    const prof = win(t, 50.4, 57.0, 0.3);
     let ang = KNOB.pos[0], from = null;
     if (prof > 0.01) {
       const ph = (clock / 1.8) % 4, i0 = Math.floor(ph), f = sm2(Math.min(1, (ph - i0) / 0.45)), i1 = (i0 + 1) % 4;
       ang = lerp(ang, lerp(KNOB.pos[i0], KNOB.pos[i1], f), prof);
       if (f > 0.02 && f < 0.98) from = lerp(KNOB.pos[0], KNOB.pos[i0], prof);
     }
-    if (now > 0.01) ang = lerp(ang, 0.61 + 0.12 * Math.sin(clock * 0.9) + 0.05 * Math.sin(clock * 2.3), sm2(Math.min(1, now * 1.4)));
     return { ang, from };
   }
   function knobMatrix(ang) {
@@ -264,7 +259,7 @@
     // header: a title stroke on the left, three dots on the right
     poly(out, [sp(0.06, 0.9), sp(0.3, 0.9)]); poly(out, [sp(0.06, 0.84), sp(0.2, 0.84)]);
     for (const u of [0.86, 0.9, 0.94]) circle(out, u, 0.88, 0.012, 6);
-    const room = 0, prof = win(t, 50.4, 53.8, 0.3), now = win(t, 53.8, 57.6, 0.3);
+    const room = 0, prof = win(t, 50.4, 57.0, 0.3);
     if (room > 0.01) {
       // the sweep runs across, the measured response is drawn behind it, then settles flat
       const sweep = (clock / 2.4) % 1.3, k = sm2(ramp(t, 51.6, 53.4));
@@ -298,16 +293,6 @@
         const sgn = Math.sign(k.ang - k.from), d9 = 0.157;
         poly(out, [kp(k.ang - sgn * d9, KNOB.r + 0.3), kp(k.ang, KNOB.r + 0.24), kp(k.ang - sgn * d9, KNOB.r + 0.18)]);
       }
-    }
-    if (now > 0.01) {
-      // level bars moving with the music, and the track's progress
-      for (let k = 0; k < 22; k++) {
-        const u = 0.08 + k * 0.04, env = 0.55 + 0.45 * Math.sin(k * 0.45 + 0.6);
-        const h = 0.06 + 0.58 * env * Math.abs(Math.sin(clock * (2.1 + rnd(k) * 2.4) + k * 1.7)) * (0.6 + 0.4 * rnd(k + 9));
-        poly(out, [sp(u, 0.2), sp(u, 0.2 + h), sp(u + 0.022, 0.2 + h), sp(u + 0.022, 0.2)]);
-      }
-      const pr = 0.06 + 0.88 * ((clock / 40) % 1);
-      poly(out, [sp(0.06, 0.1), sp(0.94, 0.1)]); poly(out, [sp(0.06, 0.115), sp(pr, 0.115)]); circle(out, pr, 0.11, 0.016, 8);
     }
     return out;
   }
