@@ -187,7 +187,7 @@ window.GS1Lines = (() => {
       gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.BYTE, false, 32, 12); gl.vertexAttribDivisor(2, 1);
       gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.SHORT, false, 32, 16); gl.vertexAttribDivisor(3, 1);
       gl.bindVertexArray(null);
-      return { fv, ev, sv, in: idx.length, big, en, lo, sz, min, max, crease };
+      return { fv, ev, sv, in: idx.length, big, en, lo, sz, min, max, crease, cpu: { v: fill, i: idx } }; // cpu: for tracing outlines on the page
     }
     const parts = {};
     for (const pt of head.parts) {

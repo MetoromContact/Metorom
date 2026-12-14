@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built": "2026-12-11T05:19Z",
+ "built": "2026-12-14T02:13Z",
  "pages": [
   {
    "id": "home",
@@ -583,8 +583,8 @@
       {
        "id": "film.11.title",
        "label": "12. Back panel — heading",
-       "en": "On The Back",
-       "ja": "背面で操作",
+       "en": "",
+       "ja": "",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
        "pv": {
@@ -599,8 +599,8 @@
       {
        "id": "film.11.body",
        "label": "12. Back panel — text",
-       "en": "A screen, a knob and a few buttons. All settings are on the speaker.",
-       "ja": "画面、ノブ、ボタン。設定はすべて本体で行います。",
+       "en": "",
+       "ja": "",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -678,227 +678,81 @@
      "note_ja": "スピーカーのフィルムに合わせて現れるキャプション（順番どおり）。"
     },
     {
-     "title": "Specifications",
-     "title_ja": "仕様",
+     "title": "Waiting list",
+     "title_ja": "ウェイティングリスト",
      "items": [
       {
-       "id": "spec.title",
+       "id": "wl.title",
        "label": "Heading",
-       "en": "Specifications",
-       "ja": "仕様",
+       "en": "Join the waiting list",
+       "ja": "ウェイティングリストに登録",
+       "multiline": true,
        "pv": {
         "dom": 1
        },
        "label_ja": "見出し"
       },
       {
-       "id": "spec.systemLabel",
-       "label": "Row 1 — label",
-       "en": "System - 3 Way Monitor",
-       "ja": "システム - 3ウェイモニター",
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-home.json",
-          "specSystemLabel"
-         ]
-        ]
-       },
-       "label_ja": "1行目 — 項目名"
-      },
-      {
-       "id": "spec.systemValue",
-       "label": "Row 1 — value",
-       "en": "Ground Sound",
-       "ja": "Ground Sound",
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-home.json",
-          "specSystemValue"
-         ]
-        ]
-       },
-       "label_ja": "1行目 — 内容"
-      },
-      {
-       "id": "spec.lowLabel",
-       "label": "Row 2 — label",
-       "en": "Low Frequency",
-       "ja": "低域",
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-home.json",
-          "pathLowTitle"
-         ]
-        ]
-       },
-       "label_ja": "2行目 — 項目名"
-      },
-      {
-       "id": "spec.lowValue",
-       "label": "Row 2 — value",
-       "en": "1 × LAB 12",
-       "ja": "1 × LAB 12",
-       "single": true,
+       "id": "wl.placeholder",
+       "label": "Email box",
+       "en": "Your email",
+       "ja": "メールアドレス",
        "pv": {
         "dom": 1
        },
-       "label_ja": "2行目 — 内容"
+       "label_ja": "メール欄"
       },
       {
-       "id": "spec.midLabel",
-       "label": "Row 3 — label",
-       "en": "Middle Frequency",
-       "ja": "中域",
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-home.json",
-          "pathMidTitle"
-         ]
-        ]
-       },
-       "label_ja": "3行目 — 項目名"
-      },
-      {
-       "id": "spec.midValue",
-       "label": "Row 3 — value",
-       "en": "2 × Alpha 6A",
-       "ja": "Alpha 6A × 2",
+       "id": "wl.button",
+       "label": "Button",
+       "en": "Join",
+       "ja": "登録",
        "pv": {
         "dom": 1
        },
-       "label_ja": "3行目 — 内容"
+       "label_ja": "ボタン"
       },
       {
-       "id": "spec.highLabel",
-       "label": "Row 4 — label",
-       "en": "High frequency",
-       "ja": "高域",
+       "id": "wl.sending",
+       "label": "While sending",
+       "en": "Joining…",
+       "ja": "送信中…",
        "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-home.json",
-          "pathHighTitle"
-         ]
-        ]
+        "wl": "sending"
        },
-       "label_ja": "4行目 — 項目名"
+       "label_ja": "送信中の表示"
       },
       {
-       "id": "spec.highValue",
-       "label": "Row 4 — value",
-       "en": "1 × BMS 4540ND + Horn",
-       "ja": "BMS 4540ND × 1 + ホーン",
-       "pv": {
-        "dom": 1
-       },
-       "label_ja": "4行目 — 内容"
-      },
-      {
-       "id": "spec.dspLabel",
-       "label": "Row 5 — label",
-       "en": "Digital Signal Processor - DSP",
-       "ja": "デジタルシグナルプロセッサー - DSP",
-       "pv": {
-        "dom": 1
-       },
-       "label_ja": "5行目 — 項目名"
-      },
-      {
-       "id": "spec.dspValue",
-       "label": "Row 5 — value",
-       "en": "96 kHz · FIR + parametric EQ",
-       "ja": "96 kHz · FIR + パラメトリック EQ",
-       "pv": {
-        "dom": 1
-       },
-       "label_ja": "5行目 — 内容"
-      },
-      {
-       "id": "spec.dimLabel",
-       "label": "Row 6 — label",
-       "en": "Dimensions (W × H × D)",
-       "ja": "寸法（幅 × 高さ × 奥行）",
-       "pv": {
-        "dom": 1
-       },
-       "label_ja": "6行目 — 項目名"
-      },
-      {
-       "id": "spec.dimValue",
-       "label": "Row 6 — value",
-       "en": "798 × 600 × 340 mm",
-       "ja": "798 × 600 × 340 mm",
-       "single": true,
-       "pv": {
-        "dom": 1
-       },
-       "label_ja": "6行目 — 内容"
-      },
-      {
-       "id": "spec.materialsLabel",
-       "label": "Row 7 — label",
-       "en": "Materials",
-       "ja": "素材",
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-home.json",
-          "specMaterialsLabel"
-         ]
-        ]
-       },
-       "label_ja": "7行目 — 項目名"
-      },
-      {
-       "id": "spec.materialsValue",
-       "label": "Row 7 — value",
-       "en": "Local MDF Main and Midrange Cabinet· Biradial Horn from Japanese Aged Maple",
-       "ja": "主構造と中域の構造：MDF · ホルン：国産楓",
+       "id": "wl.done",
+       "label": "Message after joining",
+       "en": "You're on the list. We'll write when Ground Sound I is ready.",
+       "ja": "登録しました。Ground Sound I の準備が整いましたらご連絡します。",
        "multiline": true,
        "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-home.json",
-          "specMaterialsValue"
-         ]
-        ]
+        "wl": "done"
        },
-       "label_ja": "7行目 — 内容"
+       "label_ja": "登録後のメッセージ"
       },
       {
-       "id": "spec.finishLabel",
-       "label": "Row 8 — label",
-       "en": "Finish",
-       "ja": "仕上げ",
+       "id": "wl.invalid",
+       "label": "Email not valid",
+       "en": "Please enter a valid email address.",
+       "ja": "正しいメールアドレスを入力してください。",
        "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-home.json",
-          "specFinishLabel"
-         ]
-        ]
+        "wl": "invalid"
        },
-       "label_ja": "8行目 — 項目名"
+       "label_ja": "メールの形式が正しくない"
       },
       {
-       "id": "spec.finishValue",
-       "label": "Row 8 — value",
-       "en": "Sealed, Primed, Painted, and Clear-Coated",
-       "ja": "シーラー処理、下塗り、塗装、クリアコート",
+       "id": "wl.error",
+       "label": "Sending failed",
+       "en": "That didn't go through. Please try again in a moment.",
+       "ja": "送信できませんでした。少し時間をおいて、もう一度お試しください。",
        "multiline": true,
        "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-home.json",
-          "specFinishValue"
-         ]
-        ]
+        "wl": "error"
        },
-       "label_ja": "8行目 — 内容"
+       "label_ja": "送信できなかった時"
       }
      ]
     },

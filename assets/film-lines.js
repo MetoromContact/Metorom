@@ -44,8 +44,8 @@
       en: { title: "Ears at Horn Height", body: "Seated on the floor, your ears are level with the horn." },
       ja: { title: "耳とホーンが同じ高さに", body: "床に座ると、耳がホーンと同じ高さになります。" } },
     { t: [46.2, 50.4], w: 1, side: "r",
-      en: { title: "On The Back", body: "A screen, a knob and a few buttons. All settings are on the speaker." },
-      ja: { title: "背面で操作", body: "画面、ノブ、ボタン。設定はすべて本体で行います。" } },
+      en: { title: "", body: "" },
+      ja: { title: "", body: "" } },
     { t: [50.4, 55.6], w: 1.4, side: "r",
       en: { title: "Sound Profile", body: "Choose from whatever flavor you like" },
       ja: { title: "サウンドプロファイル", body: "お好みの音色を選べます。" } },
@@ -85,7 +85,7 @@
 <use href="#gsm-g" transform="translate(.7 -.5)" stroke-width=".45" stroke-opacity=".7"/>
 </g>
 </svg>`;
-  root.innerHTML = `<div class="mf__stage"><canvas class="mf__canvas" aria-hidden="true"></canvas>${MARK}
+  root.innerHTML = `<div class="mf__stage"><canvas class="mf__canvas" aria-hidden="true"></canvas>${MARK}<svg class="mf__ink" aria-hidden="true" focusable="false"><g class="mf__ink-r"></g><path class="mf__ink-a"/><path class="mf__ink-d"/></svg>
     <div class="mf__copy"></div><div class="mf__fade"></div></div>`;
   const stage = root.querySelector(".mf__stage");
   const canvas = root.querySelector(".mf__canvas");
@@ -585,6 +585,159 @@
     return [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(0, x0), Math.min(1, x1), Math.max(0, y0), Math.min(1, y1)];
   }
 
+
+  // ---------- ink: two legs explained on top of the drawing ----------
+  // Horn leg: a brush-painted 人 (Yuji Boku, SIL OFL) appears on the leg and morphs into the leg's outline.
+  // Midrange leg: a raindrop falls from the top edge, hits the water at the leg's foot and rises as the leg.
+  // Both follow the film's time, so scrolling back plays them backwards. Outlines are traced from the model.
+  const HITO = [0.999,0.782,1.0,0.798,0.993,0.811,0.98,0.818,0.966,0.825,0.953,0.833,0.94,0.84,0.926,0.847,0.911,0.851,0.896,0.854,0.881,0.855,0.865,0.854,0.85,0.853,0.835,0.851,0.82,0.848,0.805,0.843,0.791,0.838,0.777,0.832,0.763,0.825,0.749,0.818,0.736,0.81,0.724,0.801,0.712,0.792,0.701,0.781,0.698,0.767,0.684,0.76,0.679,0.747,0.673,0.732,0.664,0.72,0.65,0.714,0.643,0.7,0.636,0.687,0.629,0.673,0.621,0.66,0.613,0.647,0.604,0.635,0.595,0.622,0.586,0.61,0.577,0.598,0.567,0.586,0.557,0.574,0.548,0.562,0.538,0.55,0.528,0.538,0.519,0.526,0.509,0.514,0.499,0.503,0.49,0.491,0.48,0.478,0.471,0.466,0.462,0.454,0.454,0.441,0.445,0.428,0.437,0.415,0.427,0.416,0.419,0.429,0.413,0.443,0.406,0.456,0.396,0.467,0.387,0.48,0.378,0.492,0.37,0.505,0.362,0.518,0.354,0.531,0.346,0.544,0.337,0.557,0.327,0.568,0.315,0.579,0.31,0.592,0.303,0.606,0.294,0.618,0.284,0.63,0.273,0.641,0.263,0.653,0.256,0.666,0.251,0.68,0.243,0.693,0.234,0.705,0.224,0.717,0.215,0.729,0.205,0.741,0.196,0.754,0.186,0.765,0.176,0.777,0.166,0.788,0.155,0.799,0.144,0.81,0.133,0.82,0.12,0.829,0.107,0.837,0.094,0.845,0.081,0.85,0.074,0.839,0.059,0.842,0.043,0.842,0.029,0.838,0.014,0.833,0.0,0.828,0.012,0.818,0.023,0.807,0.034,0.797,0.046,0.787,0.06,0.782,0.071,0.775,0.079,0.762,0.088,0.749,0.097,0.737,0.107,0.725,0.117,0.714,0.127,0.702,0.137,0.691,0.147,0.679,0.157,0.667,0.167,0.656,0.176,0.644,0.186,0.632,0.195,0.619,0.203,0.606,0.211,0.593,0.217,0.579,0.223,0.565,0.229,0.551,0.241,0.542,0.252,0.532,0.261,0.519,0.267,0.505,0.274,0.491,0.28,0.477,0.287,0.463,0.294,0.45,0.304,0.438,0.313,0.426,0.322,0.414,0.33,0.401,0.338,0.388,0.346,0.374,0.353,0.361,0.36,0.347,0.367,0.333,0.374,0.32,0.38,0.306,0.387,0.292,0.393,0.278,0.4,0.264,0.408,0.253,0.418,0.244,0.413,0.234,0.419,0.22,0.425,0.206,0.432,0.192,0.439,0.178,0.445,0.164,0.451,0.15,0.455,0.135,0.456,0.12,0.454,0.105,0.449,0.09,0.442,0.077,0.435,0.063,0.427,0.05,0.421,0.036,0.416,0.021,0.415,0.006,0.424,0.0,0.44,0.001,0.455,0.002,0.47,0.004,0.485,0.007,0.5,0.012,0.514,0.018,0.527,0.025,0.54,0.034,0.551,0.044,0.562,0.055,0.569,0.068,0.569,0.083,0.568,0.099,0.565,0.114,0.562,0.129,0.559,0.144,0.554,0.158,0.549,0.173,0.544,0.187,0.538,0.201,0.532,0.215,0.526,0.229,0.519,0.243,0.512,0.257,0.505,0.27,0.498,0.284,0.491,0.298,0.484,0.311,0.476,0.325,0.469,0.338,0.463,0.351,0.474,0.363,0.484,0.374,0.494,0.385,0.505,0.396,0.515,0.408,0.526,0.419,0.537,0.429,0.548,0.44,0.559,0.451,0.57,0.461,0.581,0.472,0.593,0.482,0.604,0.492,0.616,0.502,0.627,0.512,0.639,0.522,0.651,0.532,0.663,0.542,0.675,0.551,0.687,0.561,0.699,0.57,0.711,0.58,0.723,0.589,0.735,0.598,0.748,0.607,0.76,0.616,0.773,0.624,0.786,0.633,0.798,0.642,0.81,0.639,0.823,0.643,0.836,0.651,0.849,0.659,0.863,0.666,0.876,0.673,0.89,0.68,0.903,0.688,0.916,0.695,0.929,0.703,0.942,0.712,0.955,0.721,0.966,0.731,0.977,0.742,0.985,0.755,0.993,0.768], HITO_W = 1.0, HITO_H = 0.8547;
+  const inkSvg = root.querySelector(".mf__ink"), inkA = root.querySelector(".mf__ink-a"), inkD = root.querySelector(".mf__ink-d"), inkR = root.querySelector(".mf__ink-r");
+  const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const outCache = new Map();
+  // the outline (screen px, clockwise) of one part as drawn at time t
+  function outline(id, t) {
+    const key = `${id}|${t.toFixed(2)}|${W}x${H}`;
+    if (outCache.has(key)) return outCache.get(key);
+    const ms = KIT.mesh(id);
+    if (!ms || !ms.cpu) return null;
+    const vp = L.camera(shotAt(t, W / H), W / H), v = ms.cpu.v, ix = ms.cpu.i, n = v.length / 4, lo = ms.lo, sz = ms.sz;
+    const X = new Float32Array(n), Y = new Float32Array(n);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let k = 0; k < n; k++) {
+      const q = M().apply(vp, [((v[k * 4] + 32767) / 65534) * sz + lo[0], ((v[k * 4 + 1] + 32767) / 65534) * sz + lo[1], ((v[k * 4 + 2] + 32767) / 65534) * sz + lo[2]]);
+      X[k] = ((q[0] + 1) / 2) * W; Y[k] = ((1 - q[1]) / 2) * H;
+      x0 = Math.min(x0, X[k]); x1 = Math.max(x1, X[k]); y0 = Math.min(y0, Y[k]); y1 = Math.max(y1, Y[k]);
+    }
+    const sc = Math.min(1, 220 / Math.max(1, x1 - x0, y1 - y0)), mw = Math.ceil((x1 - x0) * sc) + 6, mh = Math.ceil((y1 - y0) * sc) + 6;
+    const cv = outline.cv || (outline.cv = document.createElement("canvas")); cv.width = mw; cv.height = mh;
+    const c = cv.getContext("2d", { willReadFrequently: true }); c.clearRect(0, 0, mw, mh); c.beginPath();
+    const P = (k) => [(X[k] - x0) * sc + 3, (Y[k] - y0) * sc + 3];
+    for (let f = 0; f < ix.length; f += 3) {
+      let a = P(ix[f]), b = P(ix[f + 1]), d = P(ix[f + 2]);
+      if ((b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]) < 0) [b, d] = [d, b]; // one winding, so overlaps add up
+      c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(d[0], d[1]); c.closePath();
+    }
+    c.fill();
+    const im = c.getImageData(0, 0, mw, mh).data, on = (x, y) => x >= 0 && y >= 0 && x < mw && y < mh && im[(y * mw + x) * 4 + 3] > 100;
+    let sx = -1, sy = -1;
+    for (let y = 0; y < mh && sx < 0; y++) for (let x = 0; x < mw; x++) if (on(x, y)) { sx = x; sy = y; break; }
+    if (sx < 0) return null;
+    const DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1], pts = [];
+    let x = sx, y = sy, dir = 0, first = -1;
+    for (let step = 0; step < 20000; step++) {
+      let moved = false;
+      for (let k = 0; k < 8; k++) {
+        const nd = (dir + 6 + k) % 8;
+        if (on(x + DX[nd], y + DY[nd])) { if (step === 0) first = nd; else if (x === sx && y === sy && nd === first) { step = 1e9; break; } x += DX[nd]; y += DY[nd]; dir = nd; moved = true; break; }
+      }
+      if (!moved || step >= 1e9) break;
+      pts.push([(x - 3) / sc + x0, (y - 3) / sc + y0]);
+    }
+    const res = { pts: resample(pts, 240), box: [x0, y0, x1, y1] };
+    if (outCache.size > 40) outCache.clear();
+    outCache.set(key, res);
+    return res;
+  }
+  function resample(P, N) {
+    const L = [0];
+    for (let i = 1; i <= P.length; i++) { const a = P[i - 1], b = P[i % P.length]; L.push(L[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+    const out = []; let j = 0;
+    for (let k = 0; k < N; k++) {
+      const d = (L[L.length - 1] * k) / N;
+      while (j < P.length - 1 && L[j + 1] < d) j++;
+      const a = P[j], b = P[(j + 1) % P.length], f = (d - L[j]) / (L[j + 1] - L[j] || 1);
+      out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+    }
+    return out;
+  }
+  const dOf = (P) => "M" + P.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+  const boxOf = (P) => P.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [1e9, 1e9, -1e9, -1e9]);
+  // the cyclic start that lines shape A's points up with shape B's (both normalised to their boxes)
+  function align(A, B) {
+    const na = boxOf(A), nb = boxOf(B), N = A.length;
+    const a = A.map((p) => [(p[0] - na[0]) / (na[2] - na[0] || 1), (p[1] - na[1]) / (na[3] - na[1] || 1)]);
+    const b = B.map((p) => [(p[0] - nb[0]) / (nb[2] - nb[0] || 1), (p[1] - nb[1]) / (nb[3] - nb[1] || 1)]);
+    let best = 0, bs = 1e18;
+    for (let o = 0; o < N; o += 2) { let e = 0; for (let k = 0; k < N; k += 3) { const p = a[k], q = b[(k + o) % N]; e += (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; } if (e < bs) { bs = e; best = o; } }
+    return B.map((_, k) => B[(k + best) % N]);
+  }
+  // which of a pair of parts is on screen most
+  function visiblePart(ids, t) {
+    let best = null, ba = 0;
+    for (const id of ids) { const o = outline(id, t); if (!o) continue; const [a, b, c, d] = o.box, w = Math.max(0, Math.min(c, W) - Math.max(a, 0)), h = Math.max(0, Math.min(d, H) - Math.max(b, 0)); if (w * h > ba) { ba = w * h; best = o; } }
+    return best;
+  }
+  // the cylindrical stem of a midrange leg: the narrow horizontal slices between its two plates
+  const stemCache = {};
+  function stemOf(id) {
+    if (stemCache[id] !== undefined) return stemCache[id];
+    const ms = KIT.mesh(id); if (!ms || !ms.cpu) return (stemCache[id] = null);
+    const v = ms.cpu.v, n = v.length / 4, lo = ms.lo, sz = ms.sz, P = [];
+    for (let k = 0; k < n; k++) P.push([((v[k * 4] + 32767) / 65534) * sz + lo[0], ((v[k * 4 + 1] + 32767) / 65534) * sz + lo[1], ((v[k * 4 + 2] + 32767) / 65534) * sz + lo[2]]);
+    let y0 = 1e9, y1 = -1e9; for (const p of P) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    const B = 24, bins = Array.from({ length: B }, () => ({ x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, sx: 0, sz: 0, n: 0 }));
+    for (const p of P) { const b = bins[Math.min(B - 1, Math.floor(((p[1] - y0) / (y1 - y0 || 1)) * B))]; b.x0 = Math.min(b.x0, p[0]); b.x1 = Math.max(b.x1, p[0]); b.z0 = Math.min(b.z0, p[2]); b.z1 = Math.max(b.z1, p[2]); b.sx += p[0]; b.sz += p[2]; b.n++; }
+    const span = (b) => (b.n ? Math.max(b.x1 - b.x0, b.z1 - b.z0) : 1e9), wide = Math.max(...bins.filter((b) => b.n).map(span));
+    const narrow = bins.map((b, i) => (b.n && span(b) < wide * 0.45 ? i : -1)).filter((i) => i >= 0);
+    if (!narrow.length) return (stemCache[id] = null);
+    let cx = 0, cz = 0, c = 0; for (const i of narrow) { const b = bins[i]; cx += (b.x0 + b.x1) / 2; cz += (b.z0 + b.z1) / 2; c++; }
+    const hb = (y1 - y0) / B;
+    return (stemCache[id] = { x: cx / c, z: cz / c, foot: y0, bot: y0 + narrow[0] * hb, top: y0 + (narrow[narrow.length - 1] + 1) * hb });
+  }
+  const project = (t, p) => { const q = M().apply(L.camera(shotAt(t, W / H), W / H), p); return [((q[0] + 1) / 2) * W, ((1 - q[1]) / 2) * H]; };
+  let inkOn = "";
+  function ink(t) {
+    if (!ready) return;
+    const horn = t > 20.05 && t < 22.1, drop = t > 14.92 && t < 16.88, mode = horn ? "horn" : drop ? "drop" : "";
+    if (!mode) { if (inkOn) { inkSvg.style.opacity = "0"; inkOn = ""; } return; }
+    if (inkOn !== mode) { inkOn = mode; inkSvg.style.opacity = "1"; inkSvg.setAttribute("viewBox", `0 0 ${W} ${H}`); }
+    inkR.replaceChildren(); inkD.setAttribute("d", "");
+    if (mode === "horn") {
+      const o = outline("hornStand", Math.min(Math.max(t, 20.9), 21.9)); if (!o) return;
+      const [x0, y0, x1, y1] = o.box, gh = (y1 - y0) * 1.15, gw = (gh / HITO_H) * HITO_W, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      const G = [];
+      for (let k = 0; k < HITO.length; k += 2) G.push([cx + (HITO[k] - HITO_W / 2) * (gw / HITO_W), cy + (HITO[k + 1] - HITO_H / 2) * (gh / HITO_H)]);
+      const T = o.al || (o.al = align(G, o.pts));
+      const show = ease((t - 20.1) / 0.55), m = ease((t - 20.75) / 0.85), fade = 1 - ease((t - 21.75) / 0.32); // gone before the camera moves on
+      const P = G.map((p, k) => [p[0] + (T[k][0] - p[0]) * m, p[1] + (T[k][1] - p[1]) * m]);
+      inkA.setAttribute("d", dOf(P));
+      inkA.style.fillOpacity = String((0.82 - 0.5 * m) * show * fade);
+      inkA.style.strokeOpacity = String(0.9 * show * fade);
+      inkA.style.transform = `scale(${1 + 0.06 * (1 - show)})`; inkA.style.transformOrigin = `${cx}px ${cy}px`;
+      return;
+    }
+    // midrange leg: drop, impact, the leg rising out of the water
+    const tt = Math.min(Math.max(t, 15.6), 16.4), o = visiblePart(["standL", "standR"], tt); if (!o) return;
+    const sid = o === outline("standL", tt) ? "standL" : "standR", st = stemOf(sid);
+    const [x0, y0, x1, y1] = o.box, lw = x1 - x0;
+    // the drop falls straight down the stem's axis to the foot of the leg, followed live while the camera moves
+    let bx = (x0 + x1) / 2, wy = y1 - (y1 - y0) * 0.06;
+    if (st) [bx, wy] = project(t, [st.x, st.foot, st.z]);
+    const r = Math.max(10, Math.min(30, lw * 0.085)), hit = 15.62;
+    if (t < hit) {
+      const k = Math.max(0, (t - 14.95) / (hit - 14.95)), yy = -3 * r + (wy - r * 0.2 + 3 * r) * k * k; // falls from the top edge, accelerating
+      const st = 1 + 0.5 * k;                                                                       // stretches as it speeds up
+      let d = "";
+      for (let a = 0; a <= 40; a++) { const th = (a / 40) * 2 * Math.PI, px = bx + r * Math.sin(th) * Math.pow(Math.sin(th / 2), 1.1) * 0.95, py = yy - r * st * 1.6 * Math.cos(th / 2) ** 2 + r * 0.3; d += (a ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
+      inkD.setAttribute("d", d + "Z"); inkD.style.opacity = String(Math.min(1, k * 6));
+      inkA.setAttribute("d", ""); inkA.style.fillOpacity = inkA.style.strokeOpacity = "0";
+      return;
+    }
+    const since = t - hit, fade = 1 - ease((t - 16.3) / 0.55);
+    for (let w = 0; w < 3; w++) {                                                                    // ripples on the water
+      const k = (since - w * 0.14) / 0.85; if (k <= 0 || k >= 1) continue;
+      const e = document.createElementNS("http://www.w3.org/2000/svg", "ellipse"), rx = lw * (0.06 + 0.95 * (1 - Math.pow(1 - k, 2.2)));
+      e.setAttribute("cx", bx); e.setAttribute("cy", wy); e.setAttribute("rx", rx); e.setAttribute("ry", rx * 0.22); e.style.opacity = String((1 - k) * fade); e.style.strokeWidth = `${2.4 - 1.4 * k}px`;
+      inkR.appendChild(e);
+    }
+    const g = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2)); // rises with a little overshoot
+    const h = g(since / 0.62), P = o.pts.map((p) => [bx + (p[0] - bx) * (0.55 + 0.45 * Math.min(1, h)), wy + (p[1] - wy) * h]);
+    inkA.style.transform = "none";
+    inkA.setAttribute("d", dOf(P));
+    inkA.style.fillOpacity = String((0.55 - 0.2 * ease(since / 0.7)) * fade);
+    inkA.style.strokeOpacity = String(0.85 * fade);
+  }
+
   // ---------- size ----------
   let need = true, cur = 0, target = 0, last = 0, drawnT = -1;
   function resize() {
@@ -597,6 +750,7 @@
     root.classList.toggle("is-portrait", W / H < 1.2);
     geo = null;
     for (const g of geom) { g.ew = -1; g.mid = null; }
+    if (typeof outCache !== "undefined") { outCache.clear(); inkOn = ""; }
     need = true;
   }
   const bgc = `rgb(${BG.map((v) => Math.round(v * 255)).join(",")})`;
@@ -681,7 +835,7 @@
     // the film is only on screen while the section is in view
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1;
     const live = ready && inView && !document.hidden && (cur > 49.6 || (cur > 30.2 && cur < 46.6)); // screen and sound are animated
-    if (ready && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) { L.render(sceneAt(cur)); drawnT = cur; need = false; }
+    if (ready && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) { L.render(sceneAt(cur)); drawnT = cur; need = false; ink(cur); }
     updateCopy(dt);
     if (cur !== target || moving || live) raf = requestAnimationFrame(tick);
     else last = 0;

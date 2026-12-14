@@ -60,3 +60,27 @@
 .sc-conversation h2,.sc-conversation p{color:#1f1e87!important}
 .sc-conversation .sc-outline-link{background:#1f1e87!important;color:#fff!important;border-color:#1f1e87!important}
 .sc-conversation .sc-outline-link:hover{background:#101d8f!important}
+
+/* Join the waiting list (replaces the specifications): big white title on the blue band, an email box and the
+   interactive hover button (label slides away, a dot grows to fill the button, label + arrow slide in). */
+.sc-waitlist{background:#1f1e87!important;color:#fff;padding-top:clamp(96px,12vw,180px)!important;padding-bottom:clamp(96px,12vw,180px)!important}
+.sc-waitlist__title{margin:0 0 clamp(28px,4vw,52px);font-weight:700;text-transform:uppercase;letter-spacing:-.035em;line-height:.94;font-size:clamp(2.7rem,8vw,7.6rem);color:#fff;max-width:12ch}
+html:lang(ja) .sc-waitlist__title{letter-spacing:-.01em;line-height:1.12;font-size:clamp(2.2rem,6.2vw,5.8rem);max-width:9em}
+.sc-waitlist__form{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;max-width:620px}
+.sc-waitlist__email{flex:1 1 260px;min-width:0;height:56px;padding:0 24px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.07);color:#fff;font-size:16px;outline:none;transition:border-color .2s,background .2s}
+.sc-waitlist__email::placeholder{color:rgba(255,255,255,.62)}
+.sc-waitlist__email:focus{border-color:#fff;background:rgba(255,255,255,.12)}
+.sc-waitlist__sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sc-waitlist__msg{min-height:1.5em;margin:16px 0 0;font-size:15px;color:rgba(255,255,255,.85)}
+.sc-waitlist__msg[data-state="error"]{color:#ffd1c4}
+.ihb{position:relative;flex:0 0 auto;min-width:150px;height:56px;padding:0 30px;overflow:hidden;cursor:pointer;border-radius:999px;border:1px solid #fff;background:#fff;color:#1f1e87;font-weight:600;font-size:16px;text-align:center;-webkit-tap-highlight-color:transparent}
+.ihb__a{display:inline-block;transform:translateX(4px);transition:transform .3s,opacity .3s}
+.ihb__b{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;opacity:0;transform:translateX(48px);transition:transform .3s,opacity .3s}
+.ihb__dot{position:absolute;left:20%;top:40%;width:8px;height:8px;border-radius:8px;background:#101d8f;transition:all .3s}
+.ihb:hover .ihb__a,.ihb:focus-visible .ihb__a{transform:translateX(48px);opacity:0}
+.ihb:hover .ihb__b,.ihb:focus-visible .ihb__b{transform:translateX(-4px);opacity:1}
+.ihb:hover .ihb__dot,.ihb:focus-visible .ihb__dot{left:0;top:0;width:100%;height:100%;transform:scale(1.8);border-radius:0}
+.ihb:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ihb:disabled{cursor:default;opacity:.75}
+@media (prefers-reduced-motion:reduce){.ihb__a,.ihb__b,.ihb__dot{transition:none}}
+@media (max-width:640px){.sc-waitlist__form{flex-direction:column}.sc-waitlist__email{flex:0 0 56px}.ihb{width:100%}}
