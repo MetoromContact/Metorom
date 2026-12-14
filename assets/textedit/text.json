@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built": "2026-12-14T02:13Z",
+ "built": "2026-12-14T02:41Z",
  "pages": [
   {
    "id": "home",
@@ -704,13 +704,13 @@
       },
       {
        "id": "wl.button",
-       "label": "Button",
-       "en": "Join",
-       "ja": "登録",
+       "label": "Switch label",
+       "en": "Flip to join",
+       "ja": "スイッチで登録",
        "pv": {
         "dom": 1
        },
-       "label_ja": "ボタン"
+       "label_ja": "スイッチの文字"
       },
       {
        "id": "wl.sending",
