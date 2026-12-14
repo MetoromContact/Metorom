@@ -30,6 +30,8 @@ def preview_of(it):
         return {"footLink": FOOT_LINKS[it["id"]]}
     if it["id"] in FOOT_CO:
         return {"company": FOOT_CO[it["id"]]}
+    if it["id"] in ("wl.sending", "wl.done", "wl.invalid", "wl.error"):
+        return {"wl": it["id"].split(".", 1)[1]}
     if it["id"].startswith("foot."):
         return {"foot": it["id"].split(".", 1)[1]}
     return {"dom": 1}

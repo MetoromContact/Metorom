@@ -46,6 +46,12 @@ def foot_link(path):
     p = r'\[' + LIT + r', "' + path + r'"\]'
     return R(FOOT, en=[(p, FOOT_EN)], ja=[(p, FOOT_JA)])
 
+WL = "assets/waitlist.js"
+
+def wl(key):
+    p = r"\b" + key + r": " + LIT
+    return R(WL, en=[(p, (["    en: {"], "    ja: {"))], ja=[(p, (["    ja: {"], "  };"))])
+
 def tern(anchor):
     """n?"JA":"EN" right after an anchor in the product bundle."""
     ja = (anchor + r'n\?' + LIT + ':' + NG, None)
@@ -94,24 +100,20 @@ PAGES = [
     ]},
     {"id": "product", "name": "Product", "url": "/product/", "sections": [
         {"title": "Film captions", "note": "The captions that appear as the speaker film plays, in order.", "items": film_items()},
-        {"title": "Specifications", "items": [
-            {"id": "spec.title", "label": "Heading", "loc": R(PROD, en=[(r'\(r,\{id:t,children:n\?(?:"(?:[^"\\]|\\.)*"):' + LIT, None)], ja=[(r'\(r,\{id:t,children:n\?' + LIT, None)])},
-            {"id": "spec.systemLabel", "label": "Row 1 — label", "loc": J(HOMEJ, "specSystemLabel")},
-            {"id": "spec.systemValue", "label": "Row 1 — value", "loc": J(HOMEJ, "specSystemValue")},
-            {"id": "spec.lowLabel", "label": "Row 2 — label", "loc": J(HOMEJ, "pathLowTitle")},
-            {"id": "spec.lowValue", "label": "Row 2 — value", "single": True, "loc": R(PROD, both=[(r'label:d\.pathLowTitle,value:' + LIT, None)])},
-            {"id": "spec.midLabel", "label": "Row 3 — label", "loc": J(HOMEJ, "pathMidTitle")},
-            {"id": "spec.midValue", "label": "Row 3 — value", "loc": tern(r'label:d\.pathMidTitle,value:')},
-            {"id": "spec.highLabel", "label": "Row 4 — label", "loc": J(HOMEJ, "pathHighTitle")},
-            {"id": "spec.highValue", "label": "Row 4 — value", "loc": tern(r'label:d\.pathHighTitle,value:')},
-            {"id": "spec.dspLabel", "label": "Row 5 — label", "loc": R(PROD, ja=[(r'\{label:n\?' + LIT + ':' + NG + r',value:n\?', None)], en=[(r'\{label:n\?' + NG + ':' + LIT + r',value:n\?', None)])},
-            {"id": "spec.dspValue", "label": "Row 5 — value", "loc": tern(r'\{label:n\?' + NG + ':' + NG + r',value:')},
-            {"id": "spec.dimLabel", "label": "Row 6 — label", "loc": R(PROD, ja=[(r'\{label:n\?' + LIT + ':' + NG + r',value:' + NG + r'\},\.\.\.e\]', None)], en=[(r'\{label:n\?' + NG + ':' + LIT + r',value:' + NG + r'\},\.\.\.e\]', None)])},
-            {"id": "spec.dimValue", "label": "Row 6 — value", "single": True, "loc": R(PROD, both=[(r'\{label:n\?' + NG + ':' + NG + r',value:' + LIT + r'\},\.\.\.e\]', None)])},
-            {"id": "spec.materialsLabel", "label": "Row 7 — label", "loc": J(HOMEJ, "specMaterialsLabel")},
-            {"id": "spec.materialsValue", "label": "Row 7 — value", "multiline": True, "loc": J(HOMEJ, "specMaterialsValue")},
-            {"id": "spec.finishLabel", "label": "Row 8 — label", "loc": J(HOMEJ, "specFinishLabel")},
-            {"id": "spec.finishValue", "label": "Row 8 — value", "multiline": True, "loc": J(HOMEJ, "specFinishValue")},
+        {"title": "Waiting list", "items": [
+            {"id": "wl.title", "label": "Heading", "multiline": True, "loc": R(PROD,
+                en=[(r'id:"sc-waitlist-title",className:"sc-waitlist__title",children:e==="ja"\?' + NG + ':' + LIT, None)],
+                ja=[(r'id:"sc-waitlist-title",className:"sc-waitlist__title",children:e==="ja"\?' + LIT + ':' + NG, None)])},
+            {"id": "wl.placeholder", "label": "Email box", "loc": R(PROD,
+                en=[(r'autoComplete:"email",required:!0,placeholder:e==="ja"\?' + NG + ':' + LIT, None)],
+                ja=[(r'autoComplete:"email",required:!0,placeholder:e==="ja"\?' + LIT + ':' + NG, None)])},
+            {"id": "wl.button", "label": "Button", "loc": R(PROD,
+                en=[(r'className:"ihb__a",children:e==="ja"\?' + NG + ':' + LIT, None), (r'className:"ihb__b","aria-hidden":"true",children:\[\(0,h\.jsx\)\("span",\{children:e==="ja"\?' + NG + ':' + LIT, None)],
+                ja=[(r'className:"ihb__a",children:e==="ja"\?' + LIT + ':' + NG, None), (r'className:"ihb__b","aria-hidden":"true",children:\[\(0,h\.jsx\)\("span",\{children:e==="ja"\?' + LIT + ':' + NG, None)])},
+            {"id": "wl.sending", "label": "While sending", "loc": wl("sending")},
+            {"id": "wl.done", "label": "Message after joining", "multiline": True, "loc": wl("done")},
+            {"id": "wl.invalid", "label": "Email not valid", "loc": wl("invalid")},
+            {"id": "wl.error", "label": "Sending failed", "multiline": True, "loc": wl("error")},
         ]},
         {"title": "Photo carousel", "items": [
             {"id": "product.environmentTitle", "label": "Heading", "loc": R(PROD,
@@ -195,7 +197,7 @@ PAGES = [
 JA = {
     "Home": "ホーム", "Product": "プロダクト", "Contact": "お問い合わせ", "Navbar & footer": "ナビバーとフッター",
     "Hero": "ヒーロー", "Chapters": "チャプター", "Browser tab and search results": "ブラウザーのタブと検索結果",
-    "Film captions": "フィルムのキャプション", "Photo carousel": "写真のカルーセル", "Specifications": "仕様", "Ending": "ページの最後",
+    "Film captions": "フィルムのキャプション", "Waiting list": "ウェイティングリスト", "Email box": "メール欄", "Button": "ボタン", "While sending": "送信中の表示", "Message after joining": "登録後のメッセージ", "Sending failed": "送信できなかった時", "Photo carousel": "写真のカルーセル", "Specifications": "仕様", "Ending": "ページの最後",
     "Contact card": "お問い合わせカード", "Form": "フォーム", "After sending": "送信後", "Form errors": "入力エラー",
     "Navbar": "ナビバー", "Footer": "フッター",
     "Words before the changing word": "切り替わる語の前の言葉", "Changing word 1": "切り替わる語 1", "Changing word 2": "切り替わる語 2",
