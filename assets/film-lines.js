@@ -652,14 +652,14 @@
   }
   const dOf = (P) => "M" + P.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
   const boxOf = (P) => P.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [1e9, 1e9, -1e9, -1e9]);
-  // the cyclic start that lines shape A's points up with shape B's (both normalised to their boxes)
+  // the cyclic offset that lines shape A's points up with shape B's (both normalised to their boxes)
   function align(A, B) {
     const na = boxOf(A), nb = boxOf(B), N = A.length;
     const a = A.map((p) => [(p[0] - na[0]) / (na[2] - na[0] || 1), (p[1] - na[1]) / (na[3] - na[1] || 1)]);
     const b = B.map((p) => [(p[0] - nb[0]) / (nb[2] - nb[0] || 1), (p[1] - nb[1]) / (nb[3] - nb[1] || 1)]);
     let best = 0, bs = 1e18;
     for (let o = 0; o < N; o += 2) { let e = 0; for (let k = 0; k < N; k += 3) { const p = a[k], q = b[(k + o) % N]; e += (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; } if (e < bs) { bs = e; best = o; } }
-    return B.map((_, k) => B[(k + best) % N]);
+    return best;
   }
   // which of a pair of parts is on screen most
   function visiblePart(ids, t) {
@@ -684,6 +684,71 @@
     const hb = (y1 - y0) / B;
     return (stemCache[id] = { x: cx / c, z: cz / c, foot: y0, bot: y0 + narrow[0] * hb, top: y0 + (narrow[narrow.length - 1] + 1) * hb });
   }
+  // An outline is traced once per part (at a reference time) and each of its points is pinned to the model: the
+  // nearest mesh edge under it, in 3D. Every frame then only re-projects those points, so the overlay follows the
+  // camera smoothly and keeps its shape instead of being re-traced (slow, and the points would shift each time).
+  function anchor(id, tref) {
+    const key = `A|${id}|${tref}|${W}x${H}`;
+    if (outCache.has(key)) return outCache.get(key);
+    const o = outline(id, tref), ms = KIT.mesh(id);
+    if (!o || !ms || !ms.cpu) return null;
+    const v = ms.cpu.v, ix = ms.cpu.i, n = v.length / 4, lo = ms.lo, sz = ms.sz, vp = L.camera(shotAt(tref, W / H), W / H);
+    const V = new Float32Array(n * 3), SX = new Float32Array(n), SY = new Float32Array(n);
+    for (let k = 0; k < n; k++) {
+      for (let j = 0; j < 3; j++) V[k * 3 + j] = ((v[k * 4 + j] + 32767) / 65534) * sz + lo[j];
+      const q = M().apply(vp, [V[k * 3], V[k * 3 + 1], V[k * 3 + 2]]); SX[k] = ((q[0] + 1) / 2) * W; SY[k] = ((1 - q[1]) / 2) * H;
+    }
+    // edges into a coarse screen grid, so each outline point only checks the edges near it
+    const [bx0, by0, bx1, by1] = o.box, C = Math.max(4, Math.max(bx1 - bx0, by1 - by0) / 48), GW = Math.ceil((bx1 - bx0) / C) + 3, GH = Math.ceil((by1 - by0) / C) + 3;
+    const grid = Array.from({ length: GW * GH }, () => []), cell = (x, y) => [Math.min(GW - 1, Math.max(0, Math.floor((x - bx0) / C) + 1)), Math.min(GH - 1, Math.max(0, Math.floor((y - by0) / C) + 1))];
+    for (let f = 0; f < ix.length; f += 3) for (let e = 0; e < 3; e++) {
+      const a = ix[f + e], b = ix[f + ((e + 1) % 3)]; if (a > b) continue; // each shared edge once (most are shared)
+      const [ca, ra] = cell(Math.min(SX[a], SX[b]), Math.min(SY[a], SY[b])), [cb, rb] = cell(Math.max(SX[a], SX[b]), Math.max(SY[a], SY[b]));
+      if ((cb - ca + 1) * (rb - ra + 1) > 400) continue;
+      for (let r = ra; r <= rb; r++) for (let c = ca; c <= cb; c++) grid[r * GW + c].push(a, b);
+    }
+    for (let f = 0; f < ix.length; f += 3) for (let e = 0; e < 3; e++) { // edges only seen in the other direction
+      const a = ix[f + ((e + 1) % 3)], b = ix[f + e]; if (a > b) continue;
+      const [ca, ra] = cell(Math.min(SX[a], SX[b]), Math.min(SY[a], SY[b])), [cb, rb] = cell(Math.max(SX[a], SX[b]), Math.max(SY[a], SY[b]));
+      if ((cb - ca + 1) * (rb - ra + 1) > 400) continue;
+      for (let r = ra; r <= rb; r++) for (let c = ca; c <= cb; c++) grid[r * GW + c].push(a, b);
+    }
+    const P3 = o.pts.map(([px, py]) => {
+      const [c0, r0] = cell(px, py); let best = 1e18, bp = null;
+      for (let rad = 1; rad <= 3 && !bp; rad++)
+        for (let r = Math.max(0, r0 - rad); r <= Math.min(GH - 1, r0 + rad); r++) for (let c = Math.max(0, c0 - rad); c <= Math.min(GW - 1, c0 + rad); c++) {
+          const L2 = grid[r * GW + c];
+          for (let k = 0; k < L2.length; k += 2) {
+            const a = L2[k], b = L2[k + 1], dx = SX[b] - SX[a], dy = SY[b] - SY[a], ll = dx * dx + dy * dy;
+            const u = ll ? Math.min(1, Math.max(0, ((px - SX[a]) * dx + (py - SY[a]) * dy) / ll)) : 0, ex = SX[a] + dx * u - px, ey = SY[a] + dy * u - py, d = ex * ex + ey * ey;
+            if (d < best) { best = d; bp = [V[a * 3] + (V[b * 3] - V[a * 3]) * u, V[a * 3 + 1] + (V[b * 3 + 1] - V[a * 3 + 1]) * u, V[a * 3 + 2] + (V[b * 3 + 2] - V[a * 3 + 2]) * u]; }
+          }
+        }
+      return bp;
+    });
+    if (P3.some((q) => !q)) return null;
+    const res = { id, P3 };
+    outCache.set(key, res);
+    return res;
+  }
+  // the pinned outline as drawn at time t
+  function liveOutline(A, t) {
+    const vp = L.camera(shotAt(t, W / H), W / H), m = M();
+    return A.P3.map((p) => { const q = m.apply(vp, p); return [((q[0] + 1) / 2) * W, ((1 - q[1]) / 2) * H]; });
+  }
+  let inkWarm = false;
+  function warmInk() { // trace both overlays ahead of time, while nothing is moving
+    if (inkWarm || !ready || !W) return; inkWarm = true;
+    const go = () => { try { anchor("hornStand", 21.4); inkLeg(); } catch (e) {} };
+    (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(go);
+  }
+  let legPick = null;
+  function inkLeg() { // the midrange leg the drop lands on: whichever is most on screen
+    if (legPick && legPick.W === W && legPick.H === H) return legPick.A;
+    const o = visiblePart(["standL", "standR"], 16.0), sid = o && o === outline("standL", 16.0) ? "standL" : "standR";
+    legPick = { W, H, A: o ? anchor(sid, 16.0) : null, st: stemOf(sid) };
+    return legPick.A;
+  }
   const project = (t, p) => { const q = M().apply(L.camera(shotAt(t, W / H), W / H), p); return [((q[0] + 1) / 2) * W, ((1 - q[1]) / 2) * H]; };
   let inkOn = "";
   function ink(t) {
@@ -691,52 +756,54 @@
     const horn = t > 20.05 && t < 22.1, drop = t > 14.92 && t < 16.88, mode = horn ? "horn" : drop ? "drop" : "";
     if (!mode) { if (inkOn) { inkSvg.style.opacity = "0"; inkOn = ""; } return; }
     if (inkOn !== mode) { inkOn = mode; inkSvg.style.opacity = "1"; inkSvg.setAttribute("viewBox", `0 0 ${W} ${H}`); }
-    inkR.replaceChildren(); inkD.setAttribute("d", "");
+    inkD.setAttribute("d", "");
     if (mode === "horn") {
-      const o = outline("hornStand", Math.min(Math.max(t, 20.9), 21.9)); if (!o) return;
-      const [x0, y0, x1, y1] = o.box, gh = (y1 - y0) * 1.15, gw = (gh / HITO_H) * HITO_W, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      const A = anchor("hornStand", 21.4); if (!A) return;
+      const Pt = liveOutline(A, t), [x0, y0, x1, y1] = boxOf(Pt), gh = (y1 - y0) * 1.15, gw = (gh / HITO_H) * HITO_W, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
       const G = [];
       for (let k = 0; k < HITO.length; k += 2) G.push([cx + (HITO[k] - HITO_W / 2) * (gw / HITO_W), cy + (HITO[k + 1] - HITO_H / 2) * (gh / HITO_H)]);
-      const T = o.al || (o.al = align(G, o.pts));
-      const show = ease((t - 20.1) / 0.55), m = ease((t - 20.75) / 0.85), fade = 1 - ease((t - 21.75) / 0.32); // gone before the camera moves on
-      const P = G.map((p, k) => [p[0] + (T[k][0] - p[0]) * m, p[1] + (T[k][1] - p[1]) * m]);
+      const off = A.off !== undefined ? A.off : (A.off = align(G, Pt)), N = Pt.length;
+      const show = ease((t - 20.1) / 0.55), m = ease((t - 20.75) / 0.85), fade = 1 - ease((t - 21.75) / 0.32);
+      const P = G.map((p, k) => { const q = Pt[(k + off) % N]; return [p[0] + (q[0] - p[0]) * m, p[1] + (q[1] - p[1]) * m]; });
       inkA.setAttribute("d", dOf(P));
       inkA.style.fillOpacity = String((0.82 - 0.5 * m) * show * fade);
       inkA.style.strokeOpacity = String(0.9 * show * fade);
       inkA.style.transform = `scale(${1 + 0.06 * (1 - show)})`; inkA.style.transformOrigin = `${cx}px ${cy}px`;
+      for (const e of rings) e.style.opacity = "0";
       return;
     }
     // midrange leg: drop, impact, the leg rising out of the water
-    const tt = Math.min(Math.max(t, 15.6), 16.4), o = visiblePart(["standL", "standR"], tt); if (!o) return;
-    const sid = o === outline("standL", tt) ? "standL" : "standR", st = stemOf(sid);
-    const [x0, y0, x1, y1] = o.box, lw = x1 - x0;
+    const A = inkLeg(); if (!A) return;
+    const Pt = liveOutline(A, t), st = legPick.st, [x0, y0, x1, y1] = boxOf(Pt), lw = x1 - x0;
     // the drop falls straight down the stem's axis to the foot of the leg, followed live while the camera moves
     let bx = (x0 + x1) / 2, wy = y1 - (y1 - y0) * 0.06;
     if (st) [bx, wy] = project(t, [st.x, st.foot, st.z]);
     const r = Math.max(10, Math.min(30, lw * 0.085)), hit = 15.62;
     if (t < hit) {
       const k = Math.max(0, (t - 14.95) / (hit - 14.95)), yy = -3 * r + (wy - r * 0.2 + 3 * r) * k * k; // falls from the top edge, accelerating
-      const st = 1 + 0.5 * k;                                                                       // stretches as it speeds up
+      const sk = 1 + 0.5 * k;                                                                       // stretches as it speeds up
       let d = "";
-      for (let a = 0; a <= 40; a++) { const th = (a / 40) * 2 * Math.PI, px = bx + r * Math.sin(th) * Math.pow(Math.sin(th / 2), 1.1) * 0.95, py = yy - r * st * 1.6 * Math.cos(th / 2) ** 2 + r * 0.3; d += (a ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
+      for (let a = 0; a <= 40; a++) { const th = (a / 40) * 2 * Math.PI, px = bx + r * Math.sin(th) * Math.pow(Math.sin(th / 2), 1.1) * 0.95, py = yy - r * sk * 1.6 * Math.cos(th / 2) ** 2 + r * 0.3; d += (a ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
       inkD.setAttribute("d", d + "Z"); inkD.style.opacity = String(Math.min(1, k * 6));
       inkA.setAttribute("d", ""); inkA.style.fillOpacity = inkA.style.strokeOpacity = "0";
+      for (const e of rings) e.style.opacity = "0";
       return;
     }
     const since = t - hit, fade = 1 - ease((t - 16.3) / 0.55);
-    for (let w = 0; w < 3; w++) {                                                                    // ripples on the water
-      const k = (since - w * 0.14) / 0.85; if (k <= 0 || k >= 1) continue;
-      const e = document.createElementNS("http://www.w3.org/2000/svg", "ellipse"), rx = lw * (0.06 + 0.95 * (1 - Math.pow(1 - k, 2.2)));
-      e.setAttribute("cx", bx); e.setAttribute("cy", wy); e.setAttribute("rx", rx); e.setAttribute("ry", rx * 0.22); e.style.opacity = String((1 - k) * fade); e.style.strokeWidth = `${2.4 - 1.4 * k}px`;
-      inkR.appendChild(e);
-    }
+    rings.forEach((e, w) => {                                                                        // ripples on the water
+      const k = (since - w * 0.14) / 0.85; if (k <= 0 || k >= 1) { e.style.opacity = "0"; return; }
+      const rx = lw * (0.06 + 0.95 * (1 - Math.pow(1 - k, 2.2)));
+      e.setAttribute("cx", bx.toFixed(1)); e.setAttribute("cy", wy.toFixed(1)); e.setAttribute("rx", rx.toFixed(1)); e.setAttribute("ry", (rx * 0.22).toFixed(1));
+      e.style.opacity = String((1 - k) * fade); e.style.strokeWidth = `${2.4 - 1.4 * k}px`;
+    });
     const g = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2)); // rises with a little overshoot
-    const h = g(since / 0.62), P = o.pts.map((p) => [bx + (p[0] - bx) * (0.55 + 0.45 * Math.min(1, h)), wy + (p[1] - wy) * h]);
+    const h = g(since / 0.62), P = Pt.map((p) => [bx + (p[0] - bx) * (0.55 + 0.45 * Math.min(1, h)), wy + (p[1] - wy) * h]);
     inkA.style.transform = "none";
     inkA.setAttribute("d", dOf(P));
     inkA.style.fillOpacity = String((0.55 - 0.2 * ease(since / 0.7)) * fade);
     inkA.style.strokeOpacity = String(0.85 * fade);
   }
+  const rings = [0, 1, 2].map(() => { const e = document.createElementNS("http://www.w3.org/2000/svg", "ellipse"); e.style.opacity = "0"; inkR.appendChild(e); return e; });
 
   // ---------- size ----------
   let need = true, cur = 0, target = 0, last = 0, drawnT = -1;
@@ -750,7 +817,7 @@
     root.classList.toggle("is-portrait", W / H < 1.2);
     geo = null;
     for (const g of geom) { g.ew = -1; g.mid = null; }
-    if (typeof outCache !== "undefined") { outCache.clear(); inkOn = ""; }
+    if (typeof outCache !== "undefined") { outCache.clear(); inkOn = ""; inkWarm = false; legPick = null; }
     need = true;
   }
   const bgc = `rgb(${BG.map((v) => Math.round(v * 255)).join(",")})`;
@@ -835,7 +902,7 @@
     // the film is only on screen while the section is in view
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1;
     const live = ready && inView && !document.hidden && (cur > 49.6 || (cur > 30.2 && cur < 46.6)); // screen and sound are animated
-    if (ready && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) { L.render(sceneAt(cur)); drawnT = cur; need = false; ink(cur); }
+    if (ready && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) { L.render(sceneAt(cur)); drawnT = cur; need = false; ink(cur); warmInk(); }
     updateCopy(dt);
     if (cur !== target || moving || live) raf = requestAnimationFrame(tick);
     else last = 0;
