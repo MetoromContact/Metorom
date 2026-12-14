@@ -19,13 +19,13 @@
     { t: [12.3, 14.9], w: 1, side: "r",
       en: { title: "Midrange Pods", body: "An Alpha 6A in each pod covers voices and most instruments." },
       ja: { title: "中域ポッド", body: "各ポッドのAlpha 6Aが、声と多くの楽器の帯域を担当します。" } },
-    { t: [14.9, 16.9], w: 0.9, side: "r",
+    { t: [14.9, 16.9], w: 2.1, side: "r", // midrange leg: slower, so the raindrop can be followed
       en: { title: "Midrange Leg", body: "Each pod sits on its own leg, separate from the cabinet." },
       ja: { title: "中域の脚", body: "各ポッドは専用の脚で、キャビネットから離して置かれます。" } },
     { t: [16.9, 20.1], w: 1.1, side: "r",
       en: { title: "Horn", body: "A compression driver and biradial horn handle the highs. The horn is aged Japanese maple." },
       ja: { title: "ホーン", body: "コンプレッションドライバーとバイラジアル・ホーンが高域を担当。ホーンは熟成させた日本のメープル材です。" } },
-    { t: [20.1, 22.6], w: 0.9, side: "r",
+    { t: [20.1, 22.6], w: 2.1, side: "r", // horn leg: slower, so the 人 morph can be followed
       en: { title: "Horn Leg", body: "One leg holds the horn at the listening height" },
       ja: { title: "ホーンの脚", body: "1本の脚が、ホーンを聴く人の耳の高さに支えます。" } },
     { t: [22.6, 25.8], w: 1, side: "r",

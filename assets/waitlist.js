@@ -13,17 +13,13 @@
     const form = ev.target;
     if (!form.classList || !form.classList.contains("sc-waitlist__form")) return;
     ev.preventDefault();
-    const box = form.closest(".sc-waitlist"), msg = box && box.querySelector(".sc-waitlist__msg"), sw = form.querySelector(".wl-sw__switch");
+    const box = form.closest(".sc-waitlist"), msg = box && box.querySelector(".sc-waitlist__msg"), btn = form.querySelector("button");
     const email = (form.email.value || "").trim();
     const say = (k, state) => { if (msg) { msg.textContent = txt(k); msg.dataset.state = state; } };
-    const flip = (on) => { if (sw) { sw.classList.toggle("is-on", on); sw.setAttribute("aria-checked", on ? "true" : "false"); } };
     if (form.botcheck && form.botcheck.checked) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("invalid", "error"); form.email.focus(); return; }
     if (form.dataset.busy) return;
-    flip(true);                                                        // the switch is flipped on every attempt
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {                 // no valid email: it snaps back off
-      say("invalid", "error"); setTimeout(() => flip(false), 380); form.email.focus(); return;
-    }
-    form.dataset.busy = "1"; sw && sw.classList.add("is-busy"); say("sending", "sending");
+    form.dataset.busy = "1"; btn && (btn.disabled = true); say("sending", "sending");
     try {
       const r = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
@@ -33,10 +29,10 @@
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || j.success === false) throw new Error(j.message || r.status);
-      say("done", "done"); form.reset(); form.classList.add("is-done");  // stays on: green light
+      say("done", "done"); form.reset(); form.classList.add("is-done");
     } catch (e) {
-      say("error", "error"); flip(false);
+      say("error", "error");
     }
-    delete form.dataset.busy; sw && sw.classList.remove("is-busy");
+    delete form.dataset.busy; btn && (btn.disabled = false);
   });
 })();
