@@ -43,6 +43,11 @@
       for (const it of mine((x) => x.film && x.film[0] === n && x.lang === l)) o[it.film[1]] = it.to;
       return Object.keys(o).length ? o : null;
     },
+    waitlist(l) {
+      const o = {};
+      for (const it of mine((x) => x.wl && x.lang === l)) o[it.wl] = it.to;
+      return o;
+    },
     foot(l) {
       const o = { copy: {}, links: {}, company: {} };
       for (const it of mine((x) => x.lang === l)) {
@@ -55,7 +60,7 @@
   };
 
   // ---- 3. everything else: swap the matching text on the page ----
-  const SKIP = "#mt-footer, .mf__part, script, style, textarea, .mt-tp";
+  const SKIP = "#mt-footer, .mf__part, .sc-waitlist__msg, script, style, textarea, .mt-tp";
   const orig = new WeakMap();
   let titleOrig = null;
   const norm = (s) => s.replace(/\s+/g, " ").trim();
