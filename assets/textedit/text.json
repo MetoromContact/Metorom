@@ -258,8 +258,8 @@
       {
        "id": "film.0.body",
        "label": "1. Opening — text",
-       "en": "A speaker made for listening while you sit on the floor. When you sit low, you slow down and really listen.",
-       "ja": "床に座って聴くためのスピーカーです。低く座ると心が落ち着き、音楽にじっくり耳を傾けられるからです。",
+       "en": "A speaker for listening on the floor.",
+       "ja": "床で聴くためのスピーカー。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -269,6 +269,21 @@
        },
        "label_ja": "1. オープニング — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.0.why",
+       "label": "1. Opening — reason (follows the text)",
+       "en": "Sit low, slow down, and really listen.",
+       "ja": "低く座れば心が落ち着き、音楽が深く聴こえます。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         0,
+         "why"
+        ]
+       },
+       "label_ja": "1. オープニング — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.1.title",
@@ -289,8 +304,8 @@
       {
        "id": "film.1.body",
        "label": "2. Bass cabinet — text",
-       "en": "The big box at the bottom plays the deep notes. It is fully closed, so the bass feels firm and clean, not boomy.",
-       "ja": "下の大きな箱が、低い音を鳴らします。完全に閉じた箱なので、低音がぼやけず、しっかり響きます。",
+       "en": "The big box plays the deep notes.",
+       "ja": "下の大きな箱が、低い音を鳴らします。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -300,6 +315,21 @@
        },
        "label_ja": "2. 低域キャビネット — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.1.why",
+       "label": "2. Bass cabinet — reason (follows the text)",
+       "en": "It's sealed, so the bass stays firm, not boomy.",
+       "ja": "密閉なので、低音がぼやけず締まります。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         1,
+         "why"
+        ]
+       },
+       "label_ja": "2. 低域キャビネット — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.2.title",
@@ -320,8 +350,8 @@
       {
        "id": "film.2.body",
        "label": "3. Midrange pods — text",
-       "en": "The round pods play voices and most instruments. Giving them their own space keeps singers clear, even when the bass is loud.",
-       "ja": "丸いポッドが、声と多くの楽器を鳴らします。専用の場所を与えることで、低音が大きくても歌声がはっきり聴こえます。",
+       "en": "The round pods play voices and instruments.",
+       "ja": "丸いポッドが、声と楽器を鳴らします。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -331,6 +361,21 @@
        },
        "label_ja": "3. 中域ポッド — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.2.why",
+       "label": "3. Midrange pods — reason (follows the text)",
+       "en": "Their own space keeps singers clear.",
+       "ja": "専用の空間で、歌声がはっきり届きます。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         2,
+         "why"
+        ]
+       },
+       "label_ja": "3. 中域ポッド — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.3.title",
@@ -351,8 +396,8 @@
       {
        "id": "film.3.body",
        "label": "4. Midrange leg — text",
-       "en": "Each pod stands on its own leg, not on the box. The bass box shakes when it plays. A separate leg keeps that shaking away from the voices. The leg is shaped like a raindrop bouncing up from water.",
-       "ja": "各ポッドは箱の上ではなく、専用の脚で立っています。低音の箱は鳴ると振動します。脚を分けることで、その振動が声に伝わりません。脚の形は、水面から跳ね上がる雨のしずくです。",
+       "en": "Each pod stands on its own leg, shaped like a raindrop.",
+       "ja": "各ポッドは、雨のしずくの形をした専用の脚で立ちます。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -362,6 +407,21 @@
        },
        "label_ja": "4. 中域の脚 — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.3.why",
+       "label": "4. Midrange leg — reason (follows the text)",
+       "en": "Kept off the bass box, so its shaking can't blur the voices.",
+       "ja": "低音の箱から離すことで、振動が声を濁らせません。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         3,
+         "why"
+        ]
+       },
+       "label_ja": "4. 中域の脚 — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.4.title",
@@ -382,8 +442,8 @@
       {
        "id": "film.4.body",
        "label": "5. The horn — text",
-       "en": "The wooden horn on top plays the high notes, like cymbals and breath. Its shape spreads them across the room, so they sound right wherever you sit. It is aged Japanese maple, which keeps its shape for years.",
-       "ja": "上の木製ホーンが、シンバルや息づかいなどの高い音を鳴らします。その形が音を部屋全体に広げるので、どこに座ってもきれいに聴こえます。熟成した日本のメープル材は、長く形を保ちます。",
+       "en": "A horn of aged Japanese maple plays the high notes.",
+       "ja": "熟成した日本のメープル材のホーンが、高い音を鳴らします。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -393,6 +453,21 @@
        },
        "label_ja": "5. ホーン — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.4.why",
+       "label": "5. The horn — reason (follows the text)",
+       "en": "Its shape spreads them evenly, wherever you sit.",
+       "ja": "その形が、どこに座っても音を均一に届けます。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         4,
+         "why"
+        ]
+       },
+       "label_ja": "5. ホーン — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.5.title",
@@ -413,8 +488,8 @@
       {
        "id": "film.5.body",
        "label": "6. Horn leg — text",
-       "en": "One leg holds the horn at the height of your ears when you sit. High notes travel in a straight line, so they sound best pointed right at you. The leg is drawn from the kanji 人, “person”.",
-       "ja": "1本の脚が、座ったときの耳の高さにホーンを支えます。高い音はまっすぐ進むので、耳に向いているときに一番よく聴こえます。脚の形は、漢字の「人」から生まれました。",
+       "en": "One leg, drawn from the kanji 人, holds the horn.",
+       "ja": "「人」の字から生まれた1本の脚が、ホーンを支えます。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -424,6 +499,21 @@
        },
        "label_ja": "6. ホーンの脚 — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.5.why",
+       "label": "6. Horn leg — reason (follows the text)",
+       "en": "It sits at your ear height, where highs sound best.",
+       "ja": "高さは座ったときの耳の位置。高音が一番よく聴こえます。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         5,
+         "why"
+        ]
+       },
+       "label_ja": "6. ホーンの脚 — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.6.title",
@@ -444,8 +534,8 @@
       {
        "id": "film.6.body",
        "label": "7. Tuned to your room — text",
-       "en": "The amplifier and a small sound computer are built in. Every room sounds different, so the speaker adjusts its sound to fit yours.",
-       "ja": "アンプと小さな音のコンピューターを内蔵しています。部屋ごとに響きは違うので、スピーカーがあなたの部屋に合わせて音を整えます。",
+       "en": "An amplifier and a small sound computer are built in.",
+       "ja": "アンプと、音を整えるコンピューターを内蔵。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -455,6 +545,21 @@
        },
        "label_ja": "7. 部屋に合わせて整える — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.6.why",
+       "label": "7. Tuned to your room — reason (follows the text)",
+       "en": "They adjust the sound to fit your room.",
+       "ja": "あなたの部屋に合わせて音を整えます。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         6,
+         "why"
+        ]
+       },
+       "label_ja": "7. 部屋に合わせて整える — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.7.title",
@@ -475,8 +580,8 @@
       {
        "id": "film.7.body",
        "label": "8. Three parts, one system — text",
-       "en": "The speaker is three parts: the horn, the pods and the bass box. Each part does one job well, and together they sound like one.",
-       "ja": "ホーン、ポッド、低音の箱。スピーカーは3つのパートでできています。それぞれがひとつの役割に集中し、合わさるとひとつの音になります。",
+       "en": "Three parts: horn, pods and bass box.",
+       "ja": "ホーン、ポッド、低音の箱。3つのパート。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -486,6 +591,21 @@
        },
        "label_ja": "8. 3つのパート、ひとつのシステム — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.7.why",
+       "label": "8. Three parts, one system — reason (follows the text)",
+       "en": "Each does one job well, and together they sound as one.",
+       "ja": "それぞれが役割に集中し、ひとつの音になります。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         7,
+         "why"
+        ]
+       },
+       "label_ja": "8. 3つのパート、ひとつのシステム — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.8.title",
@@ -506,8 +626,8 @@
       {
        "id": "film.8.body",
        "label": "9. Scene: sitting on the floor — text",
-       "en": "Sit on the floor, and every part of the speaker faces you. Sound that comes straight to you is clearer than sound bouncing off the walls.",
-       "ja": "床に座ると、スピーカーのすべてがあなたの方を向きます。まっすぐ届く音は、壁に反射した音よりも澄んで聴こえるからです。",
+       "en": "On the floor, every part faces you.",
+       "ja": "床に座ると、すべてがあなたを向きます。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -517,6 +637,21 @@
        },
        "label_ja": "9. シーン：床に座る — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.8.why",
+       "label": "9. Scene: sitting on the floor — reason (follows the text)",
+       "en": "Sound that comes straight to you is clearer.",
+       "ja": "まっすぐ届く音は、より澄んで聴こえます。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         8,
+         "why"
+        ]
+       },
+       "label_ja": "9. シーン：床に座る — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.9.title",
@@ -568,8 +703,8 @@
       {
        "id": "film.10.body",
        "label": "11. Scene: ears at horn height — text",
-       "en": "On the floor, your ears are level with the horn. That is where the sound is clearest.",
-       "ja": "床に座ると、耳がホーンと同じ高さになります。そこが、音が一番クリアに聴こえる場所だからです。",
+       "en": "On the floor, your ears meet the horn.",
+       "ja": "床に座ると、耳がホーンの高さに。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -579,6 +714,21 @@
        },
        "label_ja": "11. シーン：耳とホーンの高さ — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.10.why",
+       "label": "11. Scene: ears at horn height — reason (follows the text)",
+       "en": "That's where the sound is clearest.",
+       "ja": "そこが、音が一番クリアな場所です。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         10,
+         "why"
+        ]
+       },
+       "label_ja": "11. シーン：耳とホーンの高さ — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.11.title",
@@ -630,8 +780,8 @@
       {
        "id": "film.12.body",
        "label": "13. Back panel: sound profile — text",
-       "en": "Pick the sound that suits you. Everyone listens differently, so one setting can't please everyone.",
-       "ja": "好みに合った音を選べます。聴き方は人それぞれで、ひとつの設定では全員に合わないからです。",
+       "en": "Pick the sound that suits you.",
+       "ja": "好みの音を選べます。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -641,6 +791,21 @@
        },
        "label_ja": "13. 背面：サウンドプロファイル — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.12.why",
+       "label": "13. Back panel: sound profile — reason (follows the text)",
+       "en": "Everyone listens differently.",
+       "ja": "聴き方は、人それぞれだから。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         12,
+         "why"
+        ]
+       },
+       "label_ja": "13. 背面：サウンドプロファイル — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.13.title",
@@ -661,8 +826,8 @@
       {
        "id": "film.13.body",
        "label": "14. Back panel: room correction — text",
-       "en": "A microphone listens to your room, and the speaker adjusts itself. Walls and floors make some notes too loud and others too quiet. This evens them out.",
-       "ja": "マイクが部屋の響きを聴き取り、スピーカーが自動で調整します。壁や床は、ある音を大きく、別の音を小さくします。それを均一に整えます。",
+       "en": "A microphone listens to your room.",
+       "ja": "マイクが部屋の響きを聴き取ります。",
        "hint": "Leave it empty for no text under the heading.",
        "pv": {
         "film": [
@@ -672,6 +837,21 @@
        },
        "label_ja": "14. 背面：ルーム補正 — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
+      },
+      {
+       "id": "film.13.why",
+       "label": "14. Back panel: room correction — reason (follows the text)",
+       "en": "Then the speaker evens out what your walls and floor distort.",
+       "ja": "壁や床で乱れた音を、スピーカーが整えます。",
+       "hint": "Appears a moment after the text. Leave it empty for none.",
+       "pv": {
+        "film": [
+         13,
+         "why"
+        ]
+       },
+       "label_ja": "14. 背面：ルーム補正 — 文（理由・後から表示）",
+       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       }
      ],
      "note": "The captions that appear as the speaker film plays, in order.",

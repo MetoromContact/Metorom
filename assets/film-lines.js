@@ -11,47 +11,47 @@
   const END = 63.3; // length of the film in seconds of "film time"
   const PARTS = [
     { t: [0, 9.7], w: 2.3, side: "l", kind: "intro",
-      en: { title: "Earthed\nSound.", body: "A speaker made for listening while you sit on the floor. When you sit low, you slow down and really listen." },
-      ja: { title: "腰を下せば、\n心は静まる。", body: "床に座って聴くためのスピーカーです。低く座ると心が落ち着き、音楽にじっくり耳を傾けられるからです。" } },
+      en: { title: "Earthed\nSound.", body: "A speaker for listening on the floor.", why: "Sit low, slow down, and really listen." },
+      ja: { title: "腰を下せば、\n心は静まる。", body: "床で聴くためのスピーカー。", why: "低く座れば心が落ち着き、音楽が深く聴こえます。" } },
     { t: [9.7, 12.3], w: 1, side: "r",
-      en: { title: "Bass Cabinet", body: "The big box at the bottom plays the deep notes. It is fully closed, so the bass feels firm and clean, not boomy." },
-      ja: { title: "低域キャビネット", body: "下の大きな箱が、低い音を鳴らします。完全に閉じた箱なので、低音がぼやけず、しっかり響きます。" } },
+      en: { title: "Bass Cabinet", body: "The big box plays the deep notes.", why: "It's sealed, so the bass stays firm, not boomy." },
+      ja: { title: "低域キャビネット", body: "下の大きな箱が、低い音を鳴らします。", why: "密閉なので、低音がぼやけず締まります。" } },
     { t: [12.3, 14.9], w: 1, side: "r",
-      en: { title: "Midrange Pods", body: "The round pods play voices and most instruments. Giving them their own space keeps singers clear, even when the bass is loud." },
-      ja: { title: "中域ポッド", body: "丸いポッドが、声と多くの楽器を鳴らします。専用の場所を与えることで、低音が大きくても歌声がはっきり聴こえます。" } },
+      en: { title: "Midrange Pods", body: "The round pods play voices and instruments.", why: "Their own space keeps singers clear." },
+      ja: { title: "中域ポッド", body: "丸いポッドが、声と楽器を鳴らします。", why: "専用の空間で、歌声がはっきり届きます。" } },
     { t: [14.9, 16.9], w: 2.1, side: "r", // midrange leg: slower, so the raindrop can be followed
-      en: { title: "Midrange Leg", body: "Each pod stands on its own leg, not on the box. The bass box shakes when it plays. A separate leg keeps that shaking away from the voices. The leg is shaped like a raindrop bouncing up from water." },
-      ja: { title: "中域の脚", body: "各ポッドは箱の上ではなく、専用の脚で立っています。低音の箱は鳴ると振動します。脚を分けることで、その振動が声に伝わりません。脚の形は、水面から跳ね上がる雨のしずくです。" } },
+      en: { title: "Midrange Leg", body: "Each pod stands on its own leg, shaped like a raindrop.", why: "Kept off the bass box, so its shaking can't blur the voices." },
+      ja: { title: "中域の脚", body: "各ポッドは、雨のしずくの形をした専用の脚で立ちます。", why: "低音の箱から離すことで、振動が声を濁らせません。" } },
     { t: [16.9, 20.1], w: 1.1, side: "r",
-      en: { title: "Horn", body: "The wooden horn on top plays the high notes, like cymbals and breath. Its shape spreads them across the room, so they sound right wherever you sit. It is aged Japanese maple, which keeps its shape for years." },
-      ja: { title: "ホーン", body: "上の木製ホーンが、シンバルや息づかいなどの高い音を鳴らします。その形が音を部屋全体に広げるので、どこに座ってもきれいに聴こえます。熟成した日本のメープル材は、長く形を保ちます。" } },
+      en: { title: "Horn", body: "A horn of aged Japanese maple plays the high notes.", why: "Its shape spreads them evenly, wherever you sit." },
+      ja: { title: "ホーン", body: "熟成した日本のメープル材のホーンが、高い音を鳴らします。", why: "その形が、どこに座っても音を均一に届けます。" } },
     { t: [20.1, 22.6], w: 2.1, side: "r", // horn leg: slower, so the 人 morph can be followed
-      en: { title: "Horn Leg", body: "One leg holds the horn at the height of your ears when you sit. High notes travel in a straight line, so they sound best pointed right at you. The leg is drawn from the kanji 人, “person”." },
-      ja: { title: "ホーンの脚", body: "1本の脚が、座ったときの耳の高さにホーンを支えます。高い音はまっすぐ進むので、耳に向いているときに一番よく聴こえます。脚の形は、漢字の「人」から生まれました。" } },
+      en: { title: "Horn Leg", body: "One leg, drawn from the kanji 人, holds the horn.", why: "It sits at your ear height, where highs sound best." },
+      ja: { title: "ホーンの脚", body: "「人」の字から生まれた1本の脚が、ホーンを支えます。", why: "高さは座ったときの耳の位置。高音が一番よく聴こえます。" } },
     { t: [22.6, 25.8], w: 1, side: "r",
-      en: { title: "Tuned to Your Room", body: "The amplifier and a small sound computer are built in. Every room sounds different, so the speaker adjusts its sound to fit yours." },
-      ja: { title: "部屋に合わせて整える", body: "アンプと小さな音のコンピューターを内蔵しています。部屋ごとに響きは違うので、スピーカーがあなたの部屋に合わせて音を整えます。" } },
+      en: { title: "Tuned to Your Room", body: "An amplifier and a small sound computer are built in.", why: "They adjust the sound to fit your room." },
+      ja: { title: "部屋に合わせて整える", body: "アンプと、音を整えるコンピューターを内蔵。", why: "あなたの部屋に合わせて音を整えます。" } },
     { t: [25.8, 29.3], w: 1, side: "l",
-      en: { title: "Three Parts,\nOne System.", body: "The speaker is three parts: the horn, the pods and the bass box. Each part does one job well, and together they sound like one." },
-      ja: { title: "3つのパート、\nひとつのシステム。", body: "ホーン、ポッド、低音の箱。スピーカーは3つのパートでできています。それぞれがひとつの役割に集中し、合わさるとひとつの音になります。" } },
+      en: { title: "Three Parts,\nOne System.", body: "Three parts: horn, pods and bass box.", why: "Each does one job well, and together they sound as one." },
+      ja: { title: "3つのパート、\nひとつのシステム。", body: "ホーン、ポッド、低音の箱。3つのパート。", why: "それぞれが役割に集中し、ひとつの音になります。" } },
     { t: [29.3, 38.5], w: 1.6, kind: "scene",
-      en: { title: "Leveled Listening", body: "Sit on the floor, and every part of the speaker faces you. Sound that comes straight to you is clearer than sound bouncing off the walls." },
-      ja: { title: "目線をそろえて聴く", body: "床に座ると、スピーカーのすべてがあなたの方を向きます。まっすぐ届く音は、壁に反射した音よりも澄んで聴こえるからです。" } },
+      en: { title: "Leveled Listening", body: "On the floor, every part faces you.", why: "Sound that comes straight to you is clearer." },
+      ja: { title: "目線をそろえて聴く", body: "床に座ると、すべてがあなたを向きます。", why: "まっすぐ届く音は、より澄んで聴こえます。" } },
     { t: [38.5, 42.8], w: 1, kind: "scene",
       en: { title: "Together, on the floor" },
       ja: { title: "床で、ともに" } },
     { t: [42.8, 46.2], w: 1, kind: "scene",
-      en: { title: "Ears at Horn Height", body: "On the floor, your ears are level with the horn. That is where the sound is clearest." },
-      ja: { title: "耳とホーンが同じ高さに", body: "床に座ると、耳がホーンと同じ高さになります。そこが、音が一番クリアに聴こえる場所だからです。" } },
+      en: { title: "Ears at Horn Height", body: "On the floor, your ears meet the horn.", why: "That's where the sound is clearest." },
+      ja: { title: "耳とホーンが同じ高さに", body: "床に座ると、耳がホーンの高さに。", why: "そこが、音が一番クリアな場所です。" } },
     { t: [46.2, 50.4], w: 1, side: "r",
       en: { title: "", body: "" },
       ja: { title: "", body: "" } },
     { t: [50.4, 55.6], w: 1.4, side: "r",
-      en: { title: "Sound Profile", body: "Pick the sound that suits you. Everyone listens differently, so one setting can't please everyone." },
-      ja: { title: "サウンドプロファイル", body: "好みに合った音を選べます。聴き方は人それぞれで、ひとつの設定では全員に合わないからです。" } },
+      en: { title: "Sound Profile", body: "Pick the sound that suits you.", why: "Everyone listens differently." },
+      ja: { title: "サウンドプロファイル", body: "好みの音を選べます。", why: "聴き方は、人それぞれだから。" } },
     { t: [55.6, END], w: 1.3, side: "l",
-      en: { title: "Room correction", body: "A microphone listens to your room, and the speaker adjusts itself. Walls and floors make some notes too loud and others too quiet. This evens them out." },
-      ja: { title: "ルーム補正", body: "マイクが部屋の響きを聴き取り、スピーカーが自動で調整します。壁や床は、ある音を大きく、別の音を小さくします。それを均一に整えます。" } },
+      en: { title: "Room correction", body: "A microphone listens to your room.", why: "Then the speaker evens out what your walls and floor distort." },
+      ja: { title: "ルーム補正", body: "マイクが部屋の響きを聴き取ります。", why: "壁や床で乱れた音を、スピーカーが整えます。" } },
   ];
   const PLACE = [[0.037, 0.444], [0.731, 0.444], [0.731, 0.456], [0.731, 0.6], [0.731, 0.444], [0.556, 0.6], [0.037, 0.2], [0.037, 0.511], [0.394, 0.2], [0.037, 0.2], [0.731, 0.2], [0.713, 0.511], [0.731, 0.511], [0.037, 0.456]];
   const TAIL = 0.5; // extra screens after the last part before the page moves on
@@ -107,7 +107,7 @@
       const pv = window.MTTextPreview && window.MTTextPreview.film(i, l); // text editor preview (assets/textedit/preview.js)
       const c = pv ? { ...p[l], ...pv } : p[l];
       const H = p.kind === "intro" ? "h2" : "h3";
-      els[i].innerHTML = `${c.title ? `<${H} class="mf__title">${esc(c.title)}</${H}>` : ""}${c.body ? `<p class="mf__body">${esc(c.body)}</p>` : ""}`;
+      els[i].innerHTML = `${c.title ? `<${H} class="mf__title">${esc(c.title)}</${H}>` : ""}${c.body ? `<p class="mf__body">${esc(c.body)}</p>` : ""}${c.why ? `<p class="mf__why">${esc(c.why)}</p>` : ""}`;
       els[i].dataset.w = "";
       if (geom[i]) { geom[i].ew = -1; geom[i].v = geom[i].tf = null; }
     });
@@ -698,6 +698,9 @@
       const v = sm(Math.min(vin, vout));
       const leaving = vout < 1;
       const vs = v.toFixed(3);
+      // the reason ("why") follows the claim: it fades in a little after the caption, and leaves with it
+      const r = sm(Math.min(p.kind === "intro" ? ramp(q, 0.06, 0.2) : ramp(q, 0.24, 0.42), vout)).toFixed(3);
+      if (r !== g.r) { g.r = r; el.style.setProperty("--r", r); }
       if (vs !== g.v) { g.v = vs; el.style.setProperty("--v", vs); if (p.kind === "intro") stage.style.setProperty("--mark", vs); }
       if (leaving !== g.leaving) { g.leaving = leaving; el.classList.toggle("is-leaving", leaving); }
       const vis = v > 0.001 ? "visible" : "hidden";

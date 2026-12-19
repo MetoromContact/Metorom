@@ -36,3 +36,7 @@
 
 /* ink overlays on the legs (brush 人 → horn leg, raindrop → midrange leg), drawn over the film in its ink colour */
 .mf__ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s ease}
+/* the reason: a short follow-up line that fades in after the claim (--r is set by film-lines.js) */
+.mf__why{margin:8px 0 0;font-size:clamp(.95rem,1.05vw,1.15rem);line-height:1.55;max-width:30em;opacity:calc(var(--r,0) * .7);transform:translateY(calc((1 - var(--r,0)) * 8px))}
+.mf__part--detail .mf__why,.mf__part--intro .mf__why,.mf.is-dark .mf__why{text-shadow:0 0 18px var(--mf-top,#f2f2f2),0 0 36px var(--mf-top,#f2f2f2)}
+.mf.is-portrait .mf__part--detail .mf__why,.mf.is-portrait .mf__part--intro .mf__why,.mf--lines .mf__why{text-shadow:none!important}
