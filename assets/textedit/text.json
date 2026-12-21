@@ -763,9 +763,9 @@
       },
       {
        "id": "film.12.title",
-       "label": "13. Back panel: sound profile — heading",
-       "en": "Sound Profile",
-       "ja": "サウンドプロファイル",
+       "label": "13. Back panel: personalize your sound — heading",
+       "en": "Personalize your sound",
+       "ja": "あなただけの音に",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
        "pv": {
@@ -774,12 +774,12 @@
          "title"
         ]
        },
-       "label_ja": "13. 背面：サウンドプロファイル — 見出し",
+       "label_ja": "13. 背面：あなただけの音に — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
       {
        "id": "film.12.body",
-       "label": "13. Back panel: sound profile — text",
+       "label": "13. Back panel: personalize your sound — text",
        "en": "Pick the sound that suits you.",
        "ja": "好みの音を選べます。",
        "hint": "Leave it empty for no text under the heading.",
@@ -789,12 +789,12 @@
          "body"
         ]
        },
-       "label_ja": "13. 背面：サウンドプロファイル — 文",
+       "label_ja": "13. 背面：あなただけの音に — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
       {
        "id": "film.12.why",
-       "label": "13. Back panel: sound profile — reason (follows the text)",
+       "label": "13. Back panel: personalize your sound — reason (follows the text)",
        "en": "Everyone listens differently.",
        "ja": "聴き方は、人それぞれだから。",
        "hint": "Appears a moment after the text. Leave it empty for none.",
@@ -804,14 +804,14 @@
          "why"
         ]
        },
-       "label_ja": "13. 背面：サウンドプロファイル — 文（理由・後から表示）",
+       "label_ja": "13. 背面：あなただけの音に — 文（理由・後から表示）",
        "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       },
       {
        "id": "film.13.title",
-       "label": "14. Back panel: room correction — heading",
-       "en": "Room correction",
-       "ja": "ルーム補正",
+       "label": "14. Back panel: noise removal — heading",
+       "en": "Noise removal",
+       "ja": "ノイズ除去",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
        "pv": {
@@ -820,12 +820,12 @@
          "title"
         ]
        },
-       "label_ja": "14. 背面：ルーム補正 — 見出し",
+       "label_ja": "14. 背面：ノイズ除去 — 見出し",
        "hint_ja": "空にすると見出しが消えます。"
       },
       {
        "id": "film.13.body",
-       "label": "14. Back panel: room correction — text",
+       "label": "14. Back panel: noise removal — text",
        "en": "A microphone listens to your room.",
        "ja": "マイクが部屋の響きを聴き取ります。",
        "hint": "Leave it empty for no text under the heading.",
@@ -835,14 +835,14 @@
          "body"
         ]
        },
-       "label_ja": "14. 背面：ルーム補正 — 文",
+       "label_ja": "14. 背面：ノイズ除去 — 文",
        "hint_ja": "空にすると見出しの下の文がなくなります。"
       },
       {
        "id": "film.13.why",
-       "label": "14. Back panel: room correction — reason (follows the text)",
-       "en": "Then the speaker evens out what your walls and floor distort.",
-       "ja": "壁や床で乱れた音を、スピーカーが整えます。",
+       "label": "14. Back panel: noise removal — reason (follows the text)",
+       "en": "Then the speaker removes the noise your walls and floor add.",
+       "ja": "壁や床が生むノイズを、スピーカーが取り除きます。",
        "hint": "Appears a moment after the text. Leave it empty for none.",
        "pv": {
         "film": [
@@ -850,7 +850,7 @@
          "why"
         ]
        },
-       "label_ja": "14. 背面：ルーム補正 — 文（理由・後から表示）",
+       "label_ja": "14. 背面：ノイズ除去 — 文（理由・後から表示）",
        "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
       }
      ],

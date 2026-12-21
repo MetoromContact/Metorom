@@ -47,11 +47,11 @@
       en: { title: "", body: "" },
       ja: { title: "", body: "" } },
     { t: [50.4, 55.6], w: 1.4, side: "r",
-      en: { title: "Sound Profile", body: "Pick the sound that suits you.", why: "Everyone listens differently." },
-      ja: { title: "サウンドプロファイル", body: "好みの音を選べます。", why: "聴き方は、人それぞれだから。" } },
+      en: { title: "Personalize your sound", body: "Pick the sound that suits you.", why: "Everyone listens differently." },
+      ja: { title: "あなただけの音に", body: "好みの音を選べます。", why: "聴き方は、人それぞれだから。" } },
     { t: [55.6, END], w: 1.3, side: "l",
-      en: { title: "Room correction", body: "A microphone listens to your room.", why: "Then the speaker evens out what your walls and floor distort." },
-      ja: { title: "ルーム補正", body: "マイクが部屋の響きを聴き取ります。", why: "壁や床で乱れた音を、スピーカーが整えます。" } },
+      en: { title: "Noise removal", body: "A microphone listens to your room.", why: "Then the speaker removes the noise your walls and floor add." },
+      ja: { title: "ノイズ除去", body: "マイクが部屋の響きを聴き取ります。", why: "壁や床が生むノイズを、スピーカーが取り除きます。" } },
   ];
   const PLACE = [[0.037, 0.444], [0.731, 0.444], [0.731, 0.456], [0.731, 0.6], [0.731, 0.444], [0.556, 0.6], [0.037, 0.2], [0.037, 0.511], [0.394, 0.2], [0.037, 0.2], [0.731, 0.2], [0.713, 0.511], [0.731, 0.511], [0.037, 0.456]];
   const TAIL = 0.5; // extra screens after the last part before the page moves on
