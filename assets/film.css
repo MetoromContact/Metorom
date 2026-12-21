@@ -40,3 +40,10 @@
 .mf__why{margin:8px 0 0;font-size:clamp(.95rem,1.05vw,1.15rem);line-height:1.55;max-width:30em;opacity:calc(var(--r,0) * .7);transform:translateY(calc((1 - var(--r,0)) * 8px))}
 .mf__part--detail .mf__why,.mf__part--intro .mf__why,.mf.is-dark .mf__why{text-shadow:0 0 18px var(--mf-top,#f2f2f2),0 0 36px var(--mf-top,#f2f2f2)}
 .mf.is-portrait .mf__part--detail .mf__why,.mf.is-portrait .mf__part--intro .mf__why,.mf--lines .mf__why{text-shadow:none!important}
+
+/* driver waveforms under the bass / pods / horn text */
+.mf__wave{width:200px;height:28px;margin-top:14px;overflow:hidden;opacity:calc(var(--r,0) * .85)}
+.mf__wave svg{display:block;animation:mfwave var(--dur) linear infinite}
+.mf__wave polyline{fill:none;stroke:#1E2489;stroke-width:1.4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+@keyframes mfwave{to{transform:translateX(calc(-1 * var(--per)))}}
+@media (prefers-reduced-motion:reduce){.mf__wave svg{animation:none}}

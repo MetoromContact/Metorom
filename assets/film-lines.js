@@ -13,16 +13,16 @@
     { t: [0, 9.7], w: 2.3, side: "l", kind: "intro",
       en: { title: "Earthed\nSound.", body: "A speaker for listening on the floor.", why: "Sit low, slow down, and really listen." },
       ja: { title: "腰を下せば、\n心は静まる。", body: "床で聴くためのスピーカー。", why: "低く座れば心が落ち着き、音楽が深く聴こえます。" } },
-    { t: [9.7, 12.3], w: 1, side: "r",
+    { t: [9.7, 12.3], w: 1, side: "r", wave: 120,
       en: { title: "Bass Cabinet", body: "The big box plays the deep notes.", why: "It's sealed, so the bass stays firm, not boomy." },
       ja: { title: "低域キャビネット", body: "下の大きな箱が、低い音を鳴らします。", why: "密閉なので、低音がぼやけず締まります。" } },
-    { t: [12.3, 14.9], w: 1, side: "r",
+    { t: [12.3, 14.9], w: 1, side: "r", wave: 36,
       en: { title: "Midrange Pods", body: "The round pods play voices and instruments.", why: "Their own space keeps singers clear." },
       ja: { title: "中域ポッド", body: "丸いポッドが、声と楽器を鳴らします。", why: "専用の空間で、歌声がはっきり届きます。" } },
     { t: [14.9, 16.9], w: 2.1, side: "r", // midrange leg: slower, so the raindrop can be followed
       en: { title: "Midrange Leg", body: "Each pod stands on its own leg, shaped like a raindrop.", why: "Kept off the bass box, so its shaking can't blur the voices." },
       ja: { title: "中域の脚", body: "各ポッドは、雨のしずくの形をした専用の脚で立ちます。", why: "低音の箱から離すことで、振動が声を濁らせません。" } },
-    { t: [16.9, 20.1], w: 1.1, side: "r",
+    { t: [16.9, 20.1], w: 1.1, side: "r", wave: 11,
       en: { title: "Horn", body: "A horn of aged Japanese maple plays the high notes.", why: "Its shape spreads them evenly, wherever you sit." },
       ja: { title: "ホーン", body: "熟成した日本のメープル材のホーンが、高い音を鳴らします。", why: "その形が、どこに座っても音を均一に届けます。" } },
     { t: [20.1, 22.6], w: 2.1, side: "r", // horn leg: slower, so the 人 morph can be followed
@@ -47,11 +47,11 @@
       en: { title: "", body: "" },
       ja: { title: "", body: "" } },
     { t: [50.4, 55.6], w: 1.4, side: "r",
-      en: { title: "Sound Profile", body: "Pick the sound that suits you.", why: "Everyone listens differently." },
-      ja: { title: "サウンドプロファイル", body: "好みの音を選べます。", why: "聴き方は、人それぞれだから。" } },
+      en: { title: "Personalize your sound", body: "Pick the sound that suits you.", why: "Everyone listens differently." },
+      ja: { title: "あなただけの音に", body: "好みの音を選べます。", why: "聴き方は、人それぞれだから。" } },
     { t: [55.6, END], w: 1.3, side: "l",
-      en: { title: "Room correction", body: "A microphone listens to your room.", why: "Then the speaker evens out what your walls and floor distort." },
-      ja: { title: "ルーム補正", body: "マイクが部屋の響きを聴き取ります。", why: "壁や床で乱れた音を、スピーカーが整えます。" } },
+      en: { title: "Noise removal", body: "A microphone listens to your room.", why: "Then the speaker removes the noise your walls and floor add." },
+      ja: { title: "ノイズ除去", body: "マイクが部屋の響きを聴き取ります。", why: "壁や床が生むノイズを、スピーカーが取り除きます。" } },
   ];
   const PLACE = [[0.037, 0.444], [0.731, 0.444], [0.731, 0.456], [0.731, 0.6], [0.731, 0.444], [0.556, 0.6], [0.037, 0.2], [0.037, 0.511], [0.394, 0.2], [0.037, 0.2], [0.731, 0.2], [0.713, 0.511], [0.731, 0.511], [0.037, 0.456]];
   const TAIL = 0.5; // extra screens after the last part before the page moves on
@@ -100,6 +100,13 @@
   });
   const lang = () => (document.documentElement.lang || "ja").toLowerCase().startsWith("ja") ? "ja" : "en";
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+  // the waveform drawn under a driver's text: a long slow wave for the bass, shorter for the pods,
+  // a fast fine one for the horn. `per` is the wavelength in px; it drifts by one wavelength on a loop.
+  const waveSvg = (per) => {
+    const W = 200 + per, pts = [];
+    for (let x = 0; x <= W; x += Math.max(1, per / 24)) pts.push(`${x.toFixed(1)},${(14 - 10 * Math.sin((x / per) * 2 * Math.PI)).toFixed(2)}`);
+    return `<div class="mf__wave" aria-hidden="true" style="--per:${per}px;--dur:${(per / 40 + 0.9).toFixed(2)}s"><svg width="${W}" height="28" viewBox="0 0 ${W} 28"><polyline points="${pts.join(" ")}"/></svg></div>`;
+  };
   let geom = [];
   function fillCopy() {
     const l = lang();
@@ -107,7 +114,7 @@
       const pv = window.MTTextPreview && window.MTTextPreview.film(i, l); // text editor preview (assets/textedit/preview.js)
       const c = pv ? { ...p[l], ...pv } : p[l];
       const H = p.kind === "intro" ? "h2" : "h3";
-      els[i].innerHTML = `${c.title ? `<${H} class="mf__title">${esc(c.title)}</${H}>` : ""}${c.body ? `<p class="mf__body">${esc(c.body)}</p>` : ""}${c.why ? `<p class="mf__why">${esc(c.why)}</p>` : ""}`;
+      els[i].innerHTML = `${c.title ? `<${H} class="mf__title">${esc(c.title)}</${H}>` : ""}${c.body ? `<p class="mf__body">${esc(c.body)}</p>` : ""}${c.why ? `<p class="mf__why">${esc(c.why)}</p>` : ""}${p.wave ? waveSvg(p.wave) : ""}`;
       els[i].dataset.w = "";
       if (geom[i]) { geom[i].ew = -1; geom[i].v = geom[i].tf = null; }
     });
@@ -139,6 +146,7 @@
     connectors: METAL, plugs: DARK, wire: DARK };
   const LINE = MK ? [0.1, 0.1, 0.16] : null;
   const INK = [0.118, 0.141, 0.537]; // #1E2489
+  const MODE_COL = [[0.08, 0.2, 0.92, 0.9], [0.05, 0.6, 0.95, 0.9], [0.05, 0.78, 0.7, 0.9], [0.35, 0.8, 0.2, 0.9], [0.92, 0.82, 0.05, 0.95], [0.98, 0.55, 0.06, 0.95], [0.9, 0.14, 0.12, 0.95], [0.118, 0.141, 0.537, 0.28]]; // room-mode rings, blue (dips) to red (peaks); then the ink mesh
   const FLOOR = -6.0; // the floor the cabinet stands on
   const ramp = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
   const sm = (x) => x * x * (3 - 2 * x);
@@ -320,7 +328,7 @@
   const DRIVERS = [[5.8, 0, 0, 13], [5.9, 9.2, 9.17, 9], [5.9, 9.2, -9.17, 9], [6.7, 9.95, 0, 11]];
   function soundFrame(t, cam, clock) {
     const rim = [], ring = [], fade = [];
-    const lv = Math.max(win(t, 30.6, 38.5, 0.7), win(t, 57.8, 60.0, 0.5)), talk = win(t, 39.2, 46.0, 0.6);
+    const lv = Math.max(win(t, 30.6, 38.5, 0.7), 0.4 * win(t, 57.8, 60.0, 0.5)), talk = win(t, 39.2, 46.0, 0.6);
     const mm = M();
     let fw = [1, 0, 0];
     const add = (c, rmax, speed, k, n) => {
@@ -337,7 +345,7 @@
       for (const S of t > 48 ? [{ x: 0, z: 0, a: 0 }] : [S1, S2]) {
         const m = mm.place(S.x, 0, S.z, S.a);
         fw = [Math.cos(S.a), 0, -Math.sin(S.a)];
-        for (const d of DRIVERS) add(mm.apply(m, [d[0], d[1], d[2]]), d[3] * 2.2, 0.32, k++, 3);
+        for (const d of DRIVERS) add(mm.apply(m, [d[0], d[1], d[2]]), d[3] * 2.2, 0.32, k++, t > 48 ? 1 : 3);
       }
     }
     if (talk > 0.01) {
@@ -396,11 +404,6 @@
     seg([foot, FLOOR + 6, 0], [foot, MIC[1] - 0.6, 0]); seg([foot, MIC[1] - 0.6, 0], [MIC[0] + 0.3, MIC[1], 0]);
     const ring = (c, r) => { for (let i = 0; i < 14; i++) { const a0 = i / 14 * 2 * PI, a1 = (i + 1) / 14 * 2 * PI; seg([c[0], c[1] + r * Math.sin(a0), c[2] + r * Math.cos(a0)], [c[0], c[1] + r * Math.sin(a1), c[2] + r * Math.cos(a1)]); } };
     ring(MIC, 0.45); seg([MIC[0], MIC[1] + 0.45, 0], [MIC[0] + 1.6, MIC[1] + 0.35, 0]); seg([MIC[0], MIC[1] - 0.45, 0], [MIC[0] + 1.6, MIC[1] - 0.35, 0]);
-    // the graph's frame on the back wall, above the speaker
-    const gx = RX0 + 0.25, G = (u, v) => [gx, FLOOR + 24 + 24 * v, -26 + 52 * u];
-    seg(G(0, 0), G(1, 0)); seg(G(0, 0), G(0, 1));
-    for (let i = 1; i <= 4; i++) { faint.push(...G(i / 5, 0), ...G(i / 5, 1)); }
-    seg(G(0, 0.5), G(0.03, 0.5)); faint.push(...G(0, 0.5), ...G(1, 0.5));
     return { out, faint };
   }
   // the reflection paths from the horn to the mic: walls, floor, ceiling, and the wall behind the speaker
@@ -419,7 +422,7 @@
     const gx = RX0 + 0.25, G = (u, v) => [gx, FLOOR + 24 + 24 * v, -26 + 52 * u];
     const pMeas = ramp(t, 58.4, 59.9), pInv = ramp(t, 59.9, 60.9), k = sm(ramp(t, 60.8, 62.2));
     // reflections: moving dashes from the horn to the mic (the direct sound solid)
-    const refl = win(t, 58.0, END + 2, 0.5) * (1 - 0.6 * k);
+    const refl = 0; // the reflection paths to the mic are left out: the room-mode sheet tells that story
     if (refl > 0.01) {
       out.push(...HORN, ...MIC);
       for (const path of reflections()) for (let j = 0; j < 2; j++) {
@@ -430,9 +433,36 @@
     }
     // the measured response (drawn as the sweep runs), the correction (its mirror image), and the result
     const n = 80, curve = (f, upto, dst) => { const pts = []; for (let i = 0; i <= n * upto; i++) { const u = i / n; pts.push(G(u, f(u))); } poly(dst, pts); };
-    if (pMeas > 0) curve((u) => lerp(meas(u), 0.5, k), pMeas, out);
-    if (pInv > 0 && k < 1) { const inv = []; curve((u) => 1 - meas(u), pInv, inv); for (let i = 0; i < inv.length; i += 12) soft.push(...inv.slice(i, i + 6)); }
-    return { out, soft, refl };
+    // room modes: the sound level across the room at ear height, drawn as a floating sheet. Its height is
+    // the level: hills where the room booms, dips where the sound cancels. Coloured contour rings sit at
+    // their own heights (blue in the dips ... red on the hills) over a light ink mesh. When the speaker
+    // corrects the room the sheet settles flat and the rings fade away.
+    const modes = Array.from({ length: 8 }, () => []);
+    const amp = sm(ramp(t, 57.8, 59.2));
+    if (amp > 0.01) {
+      const breathe = 0.85 + 0.15 * Math.cos(clock * 1.6), lift = 11 * (1 - k) * breathe, Y0 = FLOOR + 33;
+      const SX0 = RX0 + 2, SX1 = RX1 - 2, SZ0 = -RZ + 2, SZ1 = RZ - 2, nu = 44, nv = 32;
+      const S = (u, v) => Math.cos(2 * PI * u) * Math.cos(PI * v) * 0.8 + 0.2 * Math.cos(3 * PI * u + 0.6) * Math.cos(2 * PI * v);
+      const at = (u, v, h) => [lerp(SX0, SX1, u), Y0 + h * lift, lerp(SZ0, SZ1, v)];
+      const f = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) f.push(S(i / nu, j / nv));
+      const F = (i, j) => f[j * (nu + 1) + i];
+      // the mesh: every 4th row and column, warped by the level
+      for (let j = 0; j <= nv; j += 4) for (let i = 0; i < nu; i++) modes[7].push(...at(i / nu, j / nv, F(i, j)), ...at((i + 1) / nu, j / nv, F(i + 1, j)));
+      for (let i = 0; i <= nu; i += 4) for (let j = 0; j < nv; j++) modes[7].push(...at(i / nu, j / nv, F(i, j)), ...at(i / nu, (j + 1) / nv, F(i, j + 1)));
+      // contour rings
+      const LV = [-0.8, -0.55, -0.3, -0.05, 0.2, 0.45, 0.7];
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+        const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], v = q.map(([a, b]) => F(a, b));
+        LV.forEach((L, li) => {
+          const hits = [];
+          for (let e = 0; e < 4; e++) { const v0 = v[e], v1 = v[(e + 1) % 4]; if ((v0 < L) !== (v1 < L)) { const s = (L - v0) / (v1 - v0), p0 = q[e], p1 = q[(e + 1) % 4];
+            hits.push(at(lerp(p0[0], p1[0], s) / nu, lerp(p0[1], p1[1], s) / nv, L)); } }
+          if (hits.length >= 2) modes[li].push(...hits[0], ...hits[1]);
+          if (hits.length === 4) modes[li].push(...hits[2], ...hits[3]);
+        });
+      }
+    }
+    return { out, soft, refl, modes, amp };
   }
 
   // ---------- set up ----------
@@ -477,6 +507,7 @@
     KIT.screen = L.dynLines(6000);
     const rs = roomStatic(); KIT.room = L.lines(rs.out); KIT.roomFaint = L.lines(rs.faint);
     KIT.roomA = L.dynLines(1200); KIT.roomB = L.dynLines(6000);
+    KIT.modes = Array.from({ length: 8 }, () => L.dynLines(6000));
     KIT.sound = Array.from({ length: 30 }, () => [L.dynLines(260), L.dynLines(130)]);
     ready = true;
     root.dataset.ready = "1";
@@ -533,6 +564,7 @@
       const rf = roomFrame(t, performance.now() / 1000); KIT.roomA.set(rf.out); KIT.roomB.set(rf.soft);
       lines.push({ set: KIT.room, col: [INK[0], INK[1], INK[2], 0.55 * rw] }, { set: KIT.roomFaint, col: [INK[0], INK[1], INK[2], 0.22 * rw] },
         { set: KIT.roomA, col: [INK[0], INK[1], INK[2], 0.9 * rw] }, { set: KIT.roomB, col: [INK[0], INK[1], INK[2], 0.6 * rw] });
+      if (rf.amp > 0.01) MODE_COL.forEach((c, i) => { KIT.modes[i].set(rf.modes[i]); lines.push({ set: KIT.modes[i], col: [c[0], c[1], c[2], c[3] * rf.amp * rw] }); });
     }
     // ears at horn height: a sound wave grows out of the horn and runs through both listeners' ears,
     // drawn as two sine waves at right angles (up-down and side to side) around the height line
