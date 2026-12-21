@@ -13,16 +13,16 @@
     { t: [0, 9.7], w: 2.3, side: "l", kind: "intro",
       en: { title: "Earthed\nSound.", body: "A speaker for listening on the floor.", why: "Sit low, slow down, and really listen." },
       ja: { title: "腰を下せば、\n心は静まる。", body: "床で聴くためのスピーカー。", why: "低く座れば心が落ち着き、音楽が深く聴こえます。" } },
-    { t: [9.7, 12.3], w: 1, side: "r", wave: 120,
+    { t: [9.7, 12.3], w: 1, side: "r", wave: 4,
       en: { title: "Bass Cabinet", body: "The big box plays the deep notes.", why: "It's sealed, so the bass stays firm, not boomy." },
       ja: { title: "低域キャビネット", body: "下の大きな箱が、低い音を鳴らします。", why: "密閉なので、低音がぼやけず締まります。" } },
-    { t: [12.3, 14.9], w: 1, side: "r", wave: 36,
+    { t: [12.3, 14.9], w: 1, side: "r", wave: 2,
       en: { title: "Midrange Pods", body: "The round pods play voices and instruments.", why: "Their own space keeps singers clear." },
       ja: { title: "中域ポッド", body: "丸いポッドが、声と楽器を鳴らします。", why: "専用の空間で、歌声がはっきり届きます。" } },
     { t: [14.9, 16.9], w: 2.1, side: "r", // midrange leg: slower, so the raindrop can be followed
       en: { title: "Midrange Leg", body: "Each pod stands on its own leg, shaped like a raindrop.", why: "Kept off the bass box, so its shaking can't blur the voices." },
       ja: { title: "中域の脚", body: "各ポッドは、雨のしずくの形をした専用の脚で立ちます。", why: "低音の箱から離すことで、振動が声を濁らせません。" } },
-    { t: [16.9, 20.1], w: 1.1, side: "r", wave: 11,
+    { t: [16.9, 20.1], w: 1.1, side: "r", wave: 1.1,
       en: { title: "Horn", body: "A horn of aged Japanese maple plays the high notes.", why: "Its shape spreads them evenly, wherever you sit." },
       ja: { title: "ホーン", body: "熟成した日本のメープル材のホーンが、高い音を鳴らします。", why: "その形が、どこに座っても音を均一に届けます。" } },
     { t: [20.1, 22.6], w: 2.1, side: "r", // horn leg: slower, so the 人 morph can be followed
@@ -100,21 +100,16 @@
   });
   const lang = () => (document.documentElement.lang || "ja").toLowerCase().startsWith("ja") ? "ja" : "en";
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-  // the waveform drawn under a driver's text: a long slow wave for the bass, shorter for the pods,
-  // a fast fine one for the horn. `per` is the wavelength in px; it drifts by one wavelength on a loop.
-  const waveSvg = (per) => {
-    const W = 200 + per, pts = [];
-    for (let x = 0; x <= W; x += Math.max(1, per / 24)) pts.push(`${x.toFixed(1)},${(14 - 10 * Math.sin((x / per) * 2 * Math.PI)).toFixed(2)}`);
-    return `<div class="mf__wave" aria-hidden="true" style="--per:${per}px;--dur:${(per / 40 + 0.9).toFixed(2)}s"><svg width="${W}" height="28" viewBox="0 0 ${W} 28"><polyline points="${pts.join(" ")}"/></svg></div>`;
-  };
+  // driver headings: a wave runs through the top of the letters (lighter blue above a moving sine
+  // edge). `wave` is the wavelength in em: long and slow for the bass, short and quick for the horn.
   let geom = [];
   function fillCopy() {
     const l = lang();
     PARTS.forEach((p, i) => {
       const pv = window.MTTextPreview && window.MTTextPreview.film(i, l); // text editor preview (assets/textedit/preview.js)
       const c = pv ? { ...p[l], ...pv } : p[l];
-      const H = p.kind === "intro" ? "h2" : "h3";
-      els[i].innerHTML = `${c.title ? `<${H} class="mf__title">${esc(c.title)}</${H}>` : ""}${c.body ? `<p class="mf__body">${esc(c.body)}</p>` : ""}${c.why ? `<p class="mf__why">${esc(c.why)}</p>` : ""}${p.wave ? waveSvg(p.wave) : ""}`;
+      const H = p.kind === "intro" ? "h2" : "h3", wv = p.wave ? ` mf__title--wave" style="--wl:${p.wave}em;--dur:${(0.6 + p.wave * 0.7).toFixed(2)}s` : "";
+      els[i].innerHTML = `${c.title ? `<${H} class="mf__title${wv}">${esc(c.title)}</${H}>` : ""}${c.body ? `<p class="mf__body">${esc(c.body)}</p>` : ""}${c.why ? `<p class="mf__why">${esc(c.why)}</p>` : ""}`;
       els[i].dataset.w = "";
       if (geom[i]) { geom[i].ew = -1; geom[i].v = geom[i].tf = null; }
     });
