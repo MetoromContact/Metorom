@@ -8,8 +8,8 @@
   const COPY = {
     en: {
       desc: "Independent audio design from Kyoto. Objects that let people, sound and space resonate.",
-      nlTitle: "Hear it first",
-      nlBody: "Notes from the workshop as Ground Sound I takes shape, and a first look at what comes next.",
+      nlTitle: "Join the newsletter",
+      nlBody: "",
       nlPlaceholder: "Your email",
       nlButton: "Join",
       nlSending: "Joining…",
@@ -24,8 +24,8 @@
     },
     ja: {
       desc: "京都発・独立系オーディオデザイン。人と、音と、空間が響きあうものをつくっています。",
-      nlTitle: "誰より先に、届けます。",
-      nlBody: "工房から、地音Ⅰができあがるまでと、その先のものづくりを、いち早くお届けします。",
+      nlTitle: "ニュースレターに登録",
+      nlBody: "",
       nlPlaceholder: "メールアドレス",
       nlButton: "登録",
       nlSending: "登録中…",
@@ -65,7 +65,7 @@
       <p class="mtf__desc">${esc(c.desc)}</p>
       <form class="mtf__nl" novalidate>
         <label class="mtf__nlTitle" for="mtf-email">${esc(c.nlTitle)}</label>
-        <p class="mtf__nlBody">${esc(c.nlBody)}</p>
+        ${c.nlBody ? `<p class="mtf__nlBody">${esc(c.nlBody)}</p>` : ""}
         <div class="mtf__nlRow">
           <input id="mtf-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="${esc(c.nlPlaceholder)}" ${state === "sending" ? "disabled" : ""}>
           <button type="submit" ${state === "sending" ? "disabled" : ""}${flying ? ' style="visibility:hidden"' : ""}>${esc(state === "sending" ? c.nlSending : c.nlButton)}</button>

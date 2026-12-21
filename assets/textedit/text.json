@@ -864,8 +864,8 @@
       {
        "id": "wl.title",
        "label": "Heading",
-       "en": "Be first in line",
-       "ja": "誰よりも先に。",
+       "en": "Join the waiting list",
+       "ja": "ウェイティングリストに登録",
        "multiline": true,
        "pv": {
         "dom": 1
@@ -1472,8 +1472,8 @@
       {
        "id": "foot.nlTitle",
        "label": "Newsletter — heading",
-       "en": "Hear it first",
-       "ja": "誰より先に、届けます。",
+       "en": "Join the newsletter",
+       "ja": "ニュースレターに登録",
        "pv": {
         "foot": "nlTitle"
        },
@@ -1482,8 +1482,8 @@
       {
        "id": "foot.nlBody",
        "label": "Newsletter — text",
-       "en": "Notes from the workshop as Ground Sound I takes shape, and a first look at what comes next.",
-       "ja": "工房から、地音Ⅰができあがるまでと、その先のものづくりを、いち早くお届けします。",
+       "en": "",
+       "ja": "",
        "multiline": true,
        "pv": {
         "foot": "nlBody"
