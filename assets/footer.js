@@ -9,11 +9,11 @@
     en: {
       desc: "Independent audio design from Kyoto. Objects that let people, sound and space resonate.",
       nlTitle: "Join the newsletter",
-      nlBody: "News on Ground Sound I and what we are making next.",
+      nlBody: "",
       nlPlaceholder: "Your email",
       nlButton: "Join",
       nlSending: "Joining…",
-      nlDone: "Thank you. You are on the list.",
+      nlDone: "You're in. Our next letter is yours.",
       nlJoined: "Joined",
       nlError: "Something went wrong. Please try again, or write to contact@metorom.com.",
       nlInvalid: "Please enter a valid email address.",
@@ -25,11 +25,11 @@
     ja: {
       desc: "京都発・独立系オーディオデザイン。人と、音と、空間が響きあうものをつくっています。",
       nlTitle: "ニュースレターに登録",
-      nlBody: "地音Ⅰのこと、次につくるもののお知らせをお届けします。",
+      nlBody: "",
       nlPlaceholder: "メールアドレス",
       nlButton: "登録",
       nlSending: "登録中…",
-      nlDone: "ありがとうございます。登録が完了しました。",
+      nlDone: "登録完了。次の便りを、お届けします。",
       nlJoined: "登録しました",
       nlError: "送信できませんでした。もう一度お試しいただくか、contact@metorom.com までご連絡ください。",
       nlInvalid: "正しいメールアドレスを入力してください。",
@@ -65,7 +65,7 @@
       <p class="mtf__desc">${esc(c.desc)}</p>
       <form class="mtf__nl" novalidate>
         <label class="mtf__nlTitle" for="mtf-email">${esc(c.nlTitle)}</label>
-        <p class="mtf__nlBody">${esc(c.nlBody)}</p>
+        ${c.nlBody ? `<p class="mtf__nlBody">${esc(c.nlBody)}</p>` : ""}
         <div class="mtf__nlRow">
           <input id="mtf-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="${esc(c.nlPlaceholder)}" ${state === "sending" ? "disabled" : ""}>
           <button type="submit" ${state === "sending" ? "disabled" : ""}${flying ? ' style="visibility:hidden"' : ""}>${esc(state === "sending" ? c.nlSending : c.nlButton)}</button>
