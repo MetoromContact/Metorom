@@ -864,8 +864,8 @@
       {
        "id": "wl.title",
        "label": "Heading",
-       "en": "Join the waiting list",
-       "ja": "ウェイティングリストに登録",
+       "en": "Be first in line",
+       "ja": "誰よりも先に。",
        "multiline": true,
        "pv": {
         "dom": 1
@@ -905,8 +905,8 @@
       {
        "id": "wl.done",
        "label": "Message after joining",
-       "en": "You're on the list. We'll write when Ground Sound I is ready.",
-       "ja": "登録しました。Ground Sound I の準備が整いましたらご連絡します。",
+       "en": "You're in line. When Ground Sound I is ready to play, you'll hear it from us first.",
+       "ja": "受付完了。地音Ⅰが鳴らせる日が来たら、まずあなたにお知らせします。",
        "multiline": true,
        "pv": {
         "wl": "done"
@@ -1472,8 +1472,8 @@
       {
        "id": "foot.nlTitle",
        "label": "Newsletter — heading",
-       "en": "Join the newsletter",
-       "ja": "ニュースレターに登録",
+       "en": "Hear it first",
+       "ja": "誰より先に、届けます。",
        "pv": {
         "foot": "nlTitle"
        },
@@ -1482,8 +1482,8 @@
       {
        "id": "foot.nlBody",
        "label": "Newsletter — text",
-       "en": "News on Ground Sound I and what we are making next.",
-       "ja": "地音Ⅰのこと、次につくるもののお知らせをお届けします。",
+       "en": "Notes from our Kyoto workshop as Ground Sound I takes shape, and a first look at what comes next.",
+       "ja": "京都の工房から。地音Ⅰができあがるまでと、その先のものづくりを、いち早くお届けします。",
        "multiline": true,
        "pv": {
         "foot": "nlBody"
@@ -1523,8 +1523,8 @@
       {
        "id": "foot.nlDone",
        "label": "Newsletter — thank-you message",
-       "en": "Thank you. You are on the list.",
-       "ja": "ありがとうございます。登録が完了しました。",
+       "en": "You're in. The next letter from Kyoto is yours.",
+       "ja": "登録完了。京都からの次の便りを、お届けします。",
        "pv": {
         "foot": "nlDone"
        },
