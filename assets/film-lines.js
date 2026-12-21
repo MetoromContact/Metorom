@@ -47,7 +47,7 @@
       en: { title: "", body: "" },
       ja: { title: "", body: "" } },
     { t: [50.4, 55.6], w: 1.4, side: "r",
-      en: { title: "Personalize your sound", body: "Pick the sound that suits you.", why: "Everyone listens differently." },
+      en: { title: "Personalize\nYour Sound", body: "Pick the sound that suits you.", why: "Everyone listens differently." },
       ja: { title: "あなただけの音に", body: "好みの音を選べます。", why: "聴き方は、人それぞれだから。" } },
     { t: [55.6, END], w: 1.3, side: "l",
       en: { title: "Noise removal", body: "A microphone listens to your room.", why: "Then the speaker removes the noise your walls and floor add." },
@@ -438,11 +438,13 @@
     // their own heights (blue in the dips ... red on the hills) over a light ink mesh. When the speaker
     // corrects the room the sheet settles flat and the rings fade away.
     const modes = Array.from({ length: 8 }, () => []);
-    const amp = sm(ramp(t, 57.8, 59.2));
+    const amp = sm(ramp(t, 57.2, 57.9)); // up as soon as the room comes into view
     if (amp > 0.01) {
-      const breathe = 0.85 + 0.15 * Math.cos(clock * 1.6), lift = 11 * (1 - k) * breathe, Y0 = FLOOR + 33;
+      const lift = 11 * lerp(1, 0.12, k), Y0 = FLOOR + 33, c = clock * 0.8; // c: the loop's phase, so the sheet never stops moving
       const SX0 = RX0 + 2, SX1 = RX1 - 2, SZ0 = -RZ + 2, SZ1 = RZ - 2, nu = 44, nv = 32;
-      const S = (u, v) => Math.cos(2 * PI * u) * Math.cos(PI * v) * 0.8 + 0.2 * Math.cos(3 * PI * u + 0.6) * Math.cos(2 * PI * v);
+      // three room modes swapping energy on a loop, plus a slow drift, so hills rise and sink and the rings travel
+      const S = (u, v) => 0.7 * Math.cos(2 * PI * u) * Math.cos(PI * v) * Math.cos(c) + 0.55 * Math.cos(PI * u) * Math.cos(2 * PI * v) * Math.sin(c)
+        + 0.25 * Math.cos(3 * PI * u + c * 0.5) * Math.cos(2 * PI * v - c * 0.3);
       const at = (u, v, h) => [lerp(SX0, SX1, u), Y0 + h * lift, lerp(SZ0, SZ1, v)];
       const f = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) f.push(S(i / nu, j / nv));
       const F = (i, j) => f[j * (nu + 1) + i];
@@ -462,7 +464,7 @@
         });
       }
     }
-    return { out, soft, refl, modes, amp };
+    return { out, soft, refl, modes, amp, k };
   }
 
   // ---------- set up ----------
@@ -564,7 +566,7 @@
       const rf = roomFrame(t, performance.now() / 1000); KIT.roomA.set(rf.out); KIT.roomB.set(rf.soft);
       lines.push({ set: KIT.room, col: [INK[0], INK[1], INK[2], 0.55 * rw] }, { set: KIT.roomFaint, col: [INK[0], INK[1], INK[2], 0.22 * rw] },
         { set: KIT.roomA, col: [INK[0], INK[1], INK[2], 0.9 * rw] }, { set: KIT.roomB, col: [INK[0], INK[1], INK[2], 0.6 * rw] });
-      if (rf.amp > 0.01) MODE_COL.forEach((c, i) => { KIT.modes[i].set(rf.modes[i]); lines.push({ set: KIT.modes[i], col: [c[0], c[1], c[2], c[3] * rf.amp * rw] }); });
+      if (rf.amp > 0.01) MODE_COL.forEach((c, i) => { KIT.modes[i].set(rf.modes[i]); lines.push({ set: KIT.modes[i], col: [c[0], c[1], c[2], c[3] * rf.amp * rw * (i < 7 ? 1 - 0.8 * rf.k : 1)] }); });
     }
     // ears at horn height: a sound wave grows out of the horn and runs through both listeners' ears,
     // drawn as two sine waves at right angles (up-down and side to side) around the height line

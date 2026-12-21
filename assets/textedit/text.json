@@ -764,7 +764,7 @@
       {
        "id": "film.12.title",
        "label": "13. Back panel: personalize your sound — heading",
-       "en": "Personalize your sound",
+       "en": "Personalize\nYour Sound",
        "ja": "あなただけの音に",
        "hint": "Leave it empty to remove the heading.",
        "multiline": true,
