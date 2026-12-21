@@ -328,7 +328,7 @@
   const DRIVERS = [[5.8, 0, 0, 13], [5.9, 9.2, 9.17, 9], [5.9, 9.2, -9.17, 9], [6.7, 9.95, 0, 11]];
   function soundFrame(t, cam, clock) {
     const rim = [], ring = [], fade = [];
-    const lv = Math.max(win(t, 30.6, 38.5, 0.7), win(t, 57.8, 60.0, 0.5)), talk = win(t, 39.2, 46.0, 0.6);
+    const lv = Math.max(win(t, 30.6, 38.5, 0.7), 0.4 * win(t, 57.8, 60.0, 0.5)), talk = win(t, 39.2, 46.0, 0.6);
     const mm = M();
     let fw = [1, 0, 0];
     const add = (c, rmax, speed, k, n) => {
@@ -345,7 +345,7 @@
       for (const S of t > 48 ? [{ x: 0, z: 0, a: 0 }] : [S1, S2]) {
         const m = mm.place(S.x, 0, S.z, S.a);
         fw = [Math.cos(S.a), 0, -Math.sin(S.a)];
-        for (const d of DRIVERS) add(mm.apply(m, [d[0], d[1], d[2]]), d[3] * 2.2, 0.32, k++, 3);
+        for (const d of DRIVERS) add(mm.apply(m, [d[0], d[1], d[2]]), d[3] * 2.2, 0.32, k++, t > 48 ? 1 : 3);
       }
     }
     if (talk > 0.01) {
@@ -422,7 +422,7 @@
     const gx = RX0 + 0.25, G = (u, v) => [gx, FLOOR + 24 + 24 * v, -26 + 52 * u];
     const pMeas = ramp(t, 58.4, 59.9), pInv = ramp(t, 59.9, 60.9), k = sm(ramp(t, 60.8, 62.2));
     // reflections: moving dashes from the horn to the mic (the direct sound solid)
-    const refl = win(t, 58.0, END + 2, 0.5) * (1 - 0.6 * k);
+    const refl = 0; // the reflection paths to the mic are left out: the room-mode sheet tells that story
     if (refl > 0.01) {
       out.push(...HORN, ...MIC);
       for (const path of reflections()) for (let j = 0; j < 2; j++) {
