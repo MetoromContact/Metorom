@@ -130,7 +130,8 @@
   });
 
   // ---- a little more shadow once the page has scrolled ----
-  const onScroll = () => document.documentElement.classList.toggle("mt-scrolled", window.scrollY > 8);
+  let scrolled = null;
+  const onScroll = () => { const s = window.scrollY > 8; if (s !== scrolled) { scrolled = s; document.documentElement.classList.toggle("mt-scrolled", s); } };
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
