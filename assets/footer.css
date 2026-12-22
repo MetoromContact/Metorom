@@ -8,12 +8,12 @@
 .mtf__nl{margin-top:32px;max-width:400px}
 .mtf__nlTitle{display:block;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .mtf__nlBody{margin:8px 0 14px;font-size:13px;line-height:20px;color:rgba(16,29,143,.68)}
-.mtf__nlRow{display:flex;gap:8px}
-.mtf__nlRow input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid rgba(16,29,143,.25);border-radius:999px;background:#fff;color:#101d8f;font:inherit;font-size:14px;outline:none;transition:border-color .2s}
+.mtf__nlRow{display:flex;gap:8px;margin-top:14px}
+.mtf__nlRow input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid rgba(16,29,143,.25);border-radius:999px;background:#fff;color:#101d8f;font:inherit;font-size:16px;outline:none;transition:border-color .2s}
 .mtf__nlRow input::placeholder{color:rgba(16,29,143,.45)}
 .mtf__nlRow input:focus-visible{border-color:#101d8f;box-shadow:0 0 0 3px rgba(16,29,143,.15)}
 .mtf__nlRow button{height:44px;padding:0 22px;border:0;border-radius:999px;background:#101d8f;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s}
-.mtf__nlRow button:hover{opacity:.88}
+@media (hover:hover){.mtf__nlRow button:hover{opacity:.88}}
 .mtf__nlRow button:disabled,.mtf__nlRow input:disabled{opacity:.6;cursor:default}
 .mtf__hp{position:absolute;left:-9999px;opacity:0;pointer-events:none}
 .mtf__status{min-height:20px;margin:10px 0 0;font-size:13px;line-height:20px}
@@ -52,6 +52,7 @@
 .mtf__wave{position:absolute;bottom:0;left:0;width:3600px;height:500px;fill:#101d8f;will-change:transform}
 .mtf__wave--a{opacity:.05;animation:mtf-wave 38s linear infinite}
 .mtf__wave--b{opacity:.07;animation:mtf-wave 26s linear infinite reverse}
+.mtf-away .mtf__wave{animation-play-state:paused}
 @keyframes mtf-wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (max-width:767px){.mtf__wave{height:360px;width:2600px}}
 @media (prefers-reduced-motion:reduce){.mtf__wave{animation:none}}
@@ -60,3 +61,6 @@
 .mtf__ig{display:inline-flex;align-items:center;gap:8px}
 .mtf__ig svg{flex:none}
 
+
+/* phones: Safari zooms the page into any field whose text is under 16px */
+@media (max-width:767px){html body :is(input:not([type=checkbox]),textarea,select){font-size:16px!important}}

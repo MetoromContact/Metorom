@@ -137,6 +137,8 @@
   }
 
   render();
+  // the drifting waves only run while the footer is on screen
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => root.classList.toggle("mtf-away", !e.isIntersecting)).observe(root);
   window.addEventListener("mt-textpreview", () => { if (state !== "sending" && !flying) render(); });
   new MutationObserver(() => { if (state !== "sending") { msg = state === "done" ? COPY[lang()].nlDone : ""; if (state === "error") state = "idle"; render(); } })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });

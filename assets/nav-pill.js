@@ -27,6 +27,8 @@
   .sc-nav-cta{transition:opacity .2s,transform .15s}
   .sc-nav-cta:hover{opacity:.88}.sc-nav-cta:active{transform:scale(.97)}
   /* the menu icon: three lines that turn into an X */
+  .sc-menu-button{position:relative;touch-action:manipulation}
+  .sc-menu-button::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%)} /* a thumb-sized hit area */
   .sc-menu-button>svg{display:none}
   .mt-burger{position:relative;display:block;width:20px;height:14px}
   .mt-burger i{position:absolute;left:0;width:20px;height:2px;border-radius:2px;background:currentColor;transition:transform .3s,top .3s,opacity .2s}

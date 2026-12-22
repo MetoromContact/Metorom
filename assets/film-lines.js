@@ -108,7 +108,7 @@
     PARTS.forEach((p, i) => {
       const pv = window.MTTextPreview && window.MTTextPreview.film(i, l); // text editor preview (assets/textedit/preview.js)
       const c = pv ? { ...p[l], ...pv } : p[l];
-      const H = p.kind === "intro" ? "h2" : "h3", wv = p.wave ? ` mf__title--wave" style="--wl:${p.wave}em;--dur:${(0.6 + p.wave * 0.7).toFixed(2)}s` : "";
+      const H = p.kind === "intro" ? "h1" : "h2", wv = p.wave ? ` mf__title--wave" style="--wl:${p.wave}em;--dur:${(0.6 + p.wave * 0.7).toFixed(2)}s` : "";
       els[i].innerHTML = `${c.title ? `<${H} class="mf__title${wv}">${esc(c.title)}</${H}>` : ""}${c.body ? `<p class="mf__body">${esc(c.body)}</p>` : ""}${c.why ? `<p class="mf__why">${esc(c.why)}</p>` : ""}`;
       els[i].dataset.w = "";
       if (geom[i]) { geom[i].ew = -1; geom[i].v = geom[i].tf = null; }
@@ -307,16 +307,15 @@
     // a wavefront heading along f: the cap's edge and two arcs across it, drawn as pencil strokes
     f = M().norm(f);
     const u = M().norm(M().cross(f, Math.abs(f[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), v = M().cross(f, u);
-    const P = (th, ax, ay) => [c[0] + r * (Math.cos(th) * f[0] + Math.sin(th) * (ax * u[0] + ay * v[0])), c[1] + r * (Math.cos(th) * f[1] + Math.sin(th) * (ax * u[1] + ay * v[1])), c[2] + r * (Math.cos(th) * f[2] + Math.sin(th) * (ax * u[2] + ay * v[2]))];
+    const put = (out, th, ax, ay, q) => { const C = Math.cos(th) * q, S = Math.sin(th) * q; out.push(c[0] + C * f[0] + S * (ax * u[0] + ay * v[0]), c[1] + C * f[1] + S * (ax * u[1] + ay * v[1]), c[2] + C * f[2] + S * (ax * u[2] + ay * v[2])); };
     const n = Math.max(20, Math.min(56, Math.round(r * 4)));
-    for (const k of [0.985, 1.015]) {
-      const rr = r; r = rr * k;
-      for (let i = 0; i < n; i++) { const a0 = (i / n) * 2 * PI, a1 = ((i + 1) / n) * 2 * PI; outRim.push(...P(cap, Math.cos(a0), Math.sin(a0)), ...P(cap, Math.cos(a1), Math.sin(a1))); }
-      r = rr;
+    for (const k of [0.985, 1.015]) for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * 2 * PI, a1 = ((i + 1) / n) * 2 * PI;
+      put(outRim, cap, Math.cos(a0), Math.sin(a0), r * k); put(outRim, cap, Math.cos(a1), Math.sin(a1), r * k);
     }
     for (const [ax, ay] of [[1, 0], [0, 1]]) for (let i = 0; i < n / 2; i++) {
       const t0 = -cap + (2 * cap * i) / (n / 2), t1 = -cap + (2 * cap * (i + 1)) / (n / 2);
-      outRing.push(...P(Math.abs(t0), Math.sign(t0) * ax || ax, Math.sign(t0) * ay || ay), ...P(Math.abs(t1), Math.sign(t1) * ax || ax, Math.sign(t1) * ay || ay));
+      put(outRing, Math.abs(t0), Math.sign(t0) * ax || ax, Math.sign(t0) * ay || ay, r); put(outRing, Math.abs(t1), Math.sign(t1) * ax || ax, Math.sign(t1) * ay || ay, r);
     }
   }
   // drivers in the speaker's own frame: woofer, both midrange pods, horn
@@ -412,6 +411,41 @@
     return P;
   }
   const meas = (u) => 0.5 + 0.34 * Math.exp(-(((u - 0.17) / 0.05) ** 2)) - 0.2 * Math.exp(-(((u - 0.34) / 0.035) ** 2)) + 0.12 * Math.exp(-(((u - 0.52) / 0.03) ** 2)) + 0.05 * Math.sin(u * 37) * (1 - u);
+  // The sheet is rebuilt every frame, so it writes into buffers it keeps: SHEET[0..6] are the rings
+  // (blue to red), SHEET[7] the ink mesh; `n` is how many numbers of each buffer are in use.
+  const NU = 44, NV = 32, LV = [-0.8, -0.55, -0.3, -0.05, 0.2, 0.45, 0.7];
+  const SHEET = Array.from({ length: 8 }, () => ({ a: new Float32Array(18000), n: 0 }));
+  const SF = new Float32Array((NU + 1) * (NV + 1)), CU = new Float32Array(3 * (NU + 1)), CV = new Float32Array(3 * (NV + 1)), HIT = new Float32Array(8);
+  function roomSheet(clock, k) {
+    // c is the loop's phase: three room modes swap energy on a loop, plus a slow drift, so the hills rise
+    // and sink and the rings travel; after the correction (k = 1) the sheet lies nearly flat
+    const lift = 11 * lerp(1, 0.12, k), Y0 = FLOOR + 33, c = clock * 0.8, X0 = RX0 + 2, XD = RX1 - RX0 - 4, Z0 = -RZ + 2, ZD = 2 * RZ - 4;
+    const c0 = 0.7 * Math.cos(c), c1 = 0.55 * Math.sin(c);
+    for (let i = 0; i <= NU; i++) { const u = i / NU; CU[i * 3] = c0 * Math.cos(2 * PI * u); CU[i * 3 + 1] = c1 * Math.cos(PI * u); CU[i * 3 + 2] = 0.25 * Math.cos(3 * PI * u + c * 0.5); }
+    for (let j = 0; j <= NV; j++) { const v = j / NV; CV[j * 3] = Math.cos(PI * v); CV[j * 3 + 1] = Math.cos(2 * PI * v); CV[j * 3 + 2] = Math.cos(2 * PI * v - c * 0.3); }
+    const R = NU + 1;
+    for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) SF[j * R + i] = CU[i * 3] * CV[j * 3] + CU[i * 3 + 1] * CV[j * 3 + 1] + CU[i * 3 + 2] * CV[j * 3 + 2];
+    for (const s of SHEET) s.n = 0;
+    const put = (s, i, j, h) => { if (s.n > 17997) return; s.a[s.n++] = X0 + XD * i / NU; s.a[s.n++] = Y0 + h * lift; s.a[s.n++] = Z0 + ZD * j / NV; };
+    // the mesh: every 4th row and column, warped by the level
+    const mesh = SHEET[7];
+    for (let j = 0; j <= NV; j += 4) for (let i = 0; i < NU; i++) { put(mesh, i, j, SF[j * R + i]); put(mesh, i + 1, j, SF[j * R + i + 1]); }
+    for (let i = 0; i <= NU; i += 4) for (let j = 0; j < NV; j++) { put(mesh, i, j, SF[j * R + i]); put(mesh, i, j + 1, SF[(j + 1) * R + i]); }
+    // the rings: where each cell's edges cross a level
+    for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) {
+      const a = SF[j * R + i], b = SF[j * R + i + 1], d = SF[(j + 1) * R + i + 1], e = SF[(j + 1) * R + i];
+      const lo = Math.min(a, b, d, e), hi = Math.max(a, b, d, e);
+      for (let q = 0; q < 7; q++) {
+        const L = LV[q]; if (lo >= L || hi < L) continue;
+        let h = 0;
+        if ((a < L) !== (b < L)) { HIT[h++] = i + (L - a) / (b - a); HIT[h++] = j; }
+        if ((b < L) !== (d < L)) { HIT[h++] = i + 1; HIT[h++] = j + (L - b) / (d - b); }
+        if ((d < L) !== (e < L)) { HIT[h++] = i + 1 - (L - d) / (e - d); HIT[h++] = j + 1; }
+        if ((e < L) !== (a < L)) { HIT[h++] = i; HIT[h++] = j + 1 - (L - e) / (a - e); }
+        for (let g = 0; g < h; g += 2) put(SHEET[q], HIT[g], HIT[g + 1], L);
+      }
+    }
+  }
   function roomFrame(t, clock) {
     const out = [], soft = [];
     const gx = RX0 + 0.25, G = (u, v) => [gx, FLOOR + 24 + 24 * v, -26 + 52 * u];
@@ -432,34 +466,9 @@
     // the level: hills where the room booms, dips where the sound cancels. Coloured contour rings sit at
     // their own heights (blue in the dips ... red on the hills) over a light ink mesh. When the speaker
     // corrects the room the sheet settles flat and the rings fade away.
-    const modes = Array.from({ length: 8 }, () => []);
     const amp = sm(ramp(t, 57.2, 57.9)); // up as soon as the room comes into view
-    if (amp > 0.01) {
-      const lift = 11 * lerp(1, 0.12, k), Y0 = FLOOR + 33, c = clock * 0.8; // c: the loop's phase, so the sheet never stops moving
-      const SX0 = RX0 + 2, SX1 = RX1 - 2, SZ0 = -RZ + 2, SZ1 = RZ - 2, nu = 44, nv = 32;
-      // three room modes swapping energy on a loop, plus a slow drift, so hills rise and sink and the rings travel
-      const S = (u, v) => 0.7 * Math.cos(2 * PI * u) * Math.cos(PI * v) * Math.cos(c) + 0.55 * Math.cos(PI * u) * Math.cos(2 * PI * v) * Math.sin(c)
-        + 0.25 * Math.cos(3 * PI * u + c * 0.5) * Math.cos(2 * PI * v - c * 0.3);
-      const at = (u, v, h) => [lerp(SX0, SX1, u), Y0 + h * lift, lerp(SZ0, SZ1, v)];
-      const f = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) f.push(S(i / nu, j / nv));
-      const F = (i, j) => f[j * (nu + 1) + i];
-      // the mesh: every 4th row and column, warped by the level
-      for (let j = 0; j <= nv; j += 4) for (let i = 0; i < nu; i++) modes[7].push(...at(i / nu, j / nv, F(i, j)), ...at((i + 1) / nu, j / nv, F(i + 1, j)));
-      for (let i = 0; i <= nu; i += 4) for (let j = 0; j < nv; j++) modes[7].push(...at(i / nu, j / nv, F(i, j)), ...at(i / nu, (j + 1) / nv, F(i, j + 1)));
-      // contour rings
-      const LV = [-0.8, -0.55, -0.3, -0.05, 0.2, 0.45, 0.7];
-      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
-        const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], v = q.map(([a, b]) => F(a, b));
-        LV.forEach((L, li) => {
-          const hits = [];
-          for (let e = 0; e < 4; e++) { const v0 = v[e], v1 = v[(e + 1) % 4]; if ((v0 < L) !== (v1 < L)) { const s = (L - v0) / (v1 - v0), p0 = q[e], p1 = q[(e + 1) % 4];
-            hits.push(at(lerp(p0[0], p1[0], s) / nu, lerp(p0[1], p1[1], s) / nv, L)); } }
-          if (hits.length >= 2) modes[li].push(...hits[0], ...hits[1]);
-          if (hits.length === 4) modes[li].push(...hits[2], ...hits[3]);
-        });
-      }
-    }
-    return { out, soft, refl, modes, amp, k };
+    if (amp > 0.01) roomSheet(clock, k);
+    return { out, soft, refl, modes: SHEET, amp, k };
   }
 
   // ---------- set up ----------
@@ -521,7 +530,7 @@
   }
   // everything that is drawn at film time t
   function sceneAt(t) {
-    if (t > 49) KIT.screen.set(screenFrame(t, performance.now() / 1000));
+    if (t > 49) KIT.screen.set(screenFrame(t, clockNow()));
     const ar = W / H, cam = shotAt(t, ar), mm = M();
     const sc = SCENE(t), ex = EXPLODE(t);
     let dim = 0;
@@ -534,7 +543,7 @@
       const a = 0.88 * (1 - 0.86 * dim * (1 - h));
       const o = OFF[id], off = o ? [o[0] * ex, o[1] * ex, o[2] * ex] : null;
       const ink = LINE || INK;
-      items.push({ mesh: KIT.mesh(id), m: id === "knob" ? mm.mul(main, knobMatrix(knobAt(t, performance.now() / 1000).ang)) : main, off, col: [ink[0], ink[1], ink[2], a], solid: true, top: h > 0.5 && dim > 0.3, sketch: true, w: MK ? 0.7 : 0.8, seed: 0.5,
+      items.push({ mesh: KIT.mesh(id), m: id === "knob" ? mm.mul(main, knobMatrix(knobAt(t, clockNow()).ang)) : main, off, col: [ink[0], ink[1], ink[2], a], solid: true, top: h > 0.5 && dim > 0.3, sketch: true, w: MK ? 0.7 : 0.8, seed: 0.5,
         wash: MK ? 1 : 0.5, mcol: MK ? MCOL[id] || METAL : null, silW: MK ? 2.6 : 0, shadow: MK });
     }
     // second speaker and the listeners
@@ -558,16 +567,16 @@
     ];
     const rw = win(t, 57.3, END + 2, 0.7);
     if (rw > 0.003) {
-      const rf = roomFrame(t, performance.now() / 1000); KIT.roomA.set(rf.out); KIT.roomB.set(rf.soft);
+      const rf = roomFrame(t, clockNow()); KIT.roomA.set(rf.out); KIT.roomB.set(rf.soft);
       lines.push({ set: KIT.room, col: [INK[0], INK[1], INK[2], 0.55 * rw] }, { set: KIT.roomFaint, col: [INK[0], INK[1], INK[2], 0.22 * rw] },
         { set: KIT.roomA, col: [INK[0], INK[1], INK[2], 0.9 * rw] }, { set: KIT.roomB, col: [INK[0], INK[1], INK[2], 0.6 * rw] });
-      if (rf.amp > 0.01) MODE_COL.forEach((c, i) => { KIT.modes[i].set(rf.modes[i]); lines.push({ set: KIT.modes[i], col: [c[0], c[1], c[2], c[3] * rf.amp * rw * (i < 7 ? 1 - 0.8 * rf.k : 1)] }); });
+      if (rf.amp > 0.01) MODE_COL.forEach((c, i) => { KIT.modes[i].set(rf.modes[i].a, rf.modes[i].n); lines.push({ set: KIT.modes[i], col: [c[0], c[1], c[2], c[3] * rf.amp * rw * (i < 7 ? 1 - 0.8 * rf.k : 1)] }); });
     }
     // ears at horn height: a sound wave grows out of the horn and runs through both listeners' ears,
     // drawn as two sine waves at right angles (up-down and side to side) around the height line
     const ew = win(t, 43.0, 46.2, 0.5);
     if (ew > 0.003) {
-      const [A, B] = KIT.wavePath, clock = performance.now() / 1000, grow = sm(ramp(t, 43.0, 44.6));
+      const [A, B] = KIT.wavePath, clock = clockNow(), grow = sm(ramp(t, 43.0, 44.6));
       const Lw = Math.hypot(B[0] - A[0], B[2] - A[2]), dx = (B[0] - A[0]) / Lw, dz = (B[2] - A[2]) / Lw, sx = -dz, szz = dx;
       const V = [], Hh = [], n = 260;
       let pv = null, ph = null;
@@ -582,7 +591,7 @@
       KIT.waveV.set(V); KIT.waveH.set(Hh);
       lines.push({ set: KIT.waveV, col: [INK[0], INK[1], INK[2], 0.9 * ew] }, { set: KIT.waveH, col: [INK[0], INK[1], INK[2], 0.45 * ew] });
     }
-    const snd = soundFrame(t, cam, performance.now() / 1000);
+    const snd = soundFrame(t, cam, clockNow());
     snd.fade.forEach(([R, G, a], i) => {
       if (i >= KIT.sound.length) return;
       const [r, g] = KIT.sound[i]; r.set(R); g.set(G);
@@ -689,11 +698,15 @@
   }
 
   // ---------- size ----------
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const clockNow = () => (calm.matches ? 2.2 : performance.now() / 1000); // visitors who ask for less motion get still scenes
   let need = true, cur = 0, target = 0, last = 0, drawnT = -1;
+  let sized = null;
   function resize() {
     const r = stage.getBoundingClientRect();
-    DPR = Math.min(2, window.devicePixelRatio || 1);
-    W = Math.round(r.width); H = Math.round(r.height);
+    const w1 = Math.round(r.width), h1 = Math.round(r.height), d1 = Math.min(2, window.devicePixelRatio || 1);
+    if (w1 === W && h1 === H && d1 === DPR && ready === sized) return;
+    W = w1; H = h1; DPR = d1; sized = ready;
     box = { dx: 0, dy: 0, dw: W, dh: H };
     canvas.style.width = `${W}px`; canvas.style.height = `${H}px`; canvas.style.transform = "none";
     if (L) L.size(Math.round(W * DPR), Math.round(H * DPR));
@@ -733,7 +746,7 @@
       if (vs !== g.v) { g.v = vs; el.style.setProperty("--v", vs); if (p.kind === "intro") stage.style.setProperty("--mark", vs); }
       if (leaving !== g.leaving) { g.leaving = leaving; el.classList.toggle("is-leaving", leaving); }
       const vis = v > 0.001 ? "visible" : "hidden";
-      if (vis !== g.vis) { g.vis = vis; el.style.visibility = vis; }
+      if (vis !== g.vis) { g.vis = vis; el.style.visibility = vis; el.classList.toggle("is-shown", v > 0.001); }
       if (v <= 0.001) { pos[i] = null; return; }
       if (p.kind === "scene" || portrait || !ready) {
         if (g.tf !== "") { g.tf = ""; el.style.transform = ""; }
@@ -786,7 +799,7 @@
     if (Math.abs(target - cur) < 0.0015) cur = target;
     // the film is only on screen while the section is in view
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1;
-    const live = ready && inView && !document.hidden && (cur > 49.6 || (cur > 30.2 && cur < 46.6)); // screen and sound are animated
+    const live = ready && inView && !document.hidden && !calm.matches && (cur > 49.6 || (cur > 30.2 && cur < 46.6)); // screen and sound are animated
     if (ready && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) { L.render(sceneAt(cur)); drawnT = cur; need = false; ink(cur); }
     updateCopy(dt);
     if (cur !== target || moving || live) raf = requestAnimationFrame(tick);
