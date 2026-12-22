@@ -246,7 +246,10 @@ window.GS1Lines = (() => {
       const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, max * 12, gl.DYNAMIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
       gl.bindVertexArray(null);
-      const o = { v, n: 0, set(segs) { const a = new Float32Array(segs.slice(0, max * 3)); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, a); o.n = a.length / 3; } };
+      let tmp = null;
+      const o = { v, n: 0, set(segs, len = segs.length) { // segs: a list, or a Float32Array with `len` numbers in use
+        len = Math.min(len, max * 3); if (!(segs instanceof Float32Array)) { tmp ||= new Float32Array(max * 3); for (let i = 0; i < len; i++) tmp[i] = segs[i]; segs = tmp; }
+        if (len) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, segs, 0, len); } o.n = len / 3; } };
       return o;
     }
     let W = 1, H = 1;
