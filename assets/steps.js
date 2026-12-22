@@ -23,19 +23,25 @@
   }
 
   // ---------- glide to the next stop ----------
-  let dirNow = 0, part = 0, goal = 0, doneAt = -1e9, lastAt = -1e9, avg = 0;
+  let dirNow = 0, part = 0, goal = 0, speed = 0, doneAt = -1e9, lastAt = -1e9, avg = 0;
   const stop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; doneAt = performance.now(); } };
+  // The glide gathers pace gently and settles gently (no jolt at either end). A push during a glide carries its
+  // speed over instead of starting again from a standstill.
   function go(to, dir) {
+    const from = window.scrollY, dist = to - from, dur = Math.min(3400, Math.max(1500, 1450 + Math.abs(dist) * 0.6));
+    const v = raf ? speed * dur : 0, c3 = 10 * dist - 6 * v, c4 = 8 * v - 15 * dist, c5 = 6 * dist - 3 * v;
     stop();
-    const from = window.scrollY, dist = to - from, t0 = performance.now(), dur = Math.min(2600, Math.max(1000, 850 + Math.abs(dist) * 0.42));
     dirNow = dir; part = 0; goal = to;
-    raf = requestAnimationFrame(step0);
-    function step0(now) {
-      const k = Math.min(1, Math.max(0, (now - t0) / dur)), e = (1 - Math.cos(Math.PI * k)) / 2;
-      window.scrollTo({ top: from + dist * e, behavior: "instant" });
-      if (k < 1) raf = requestAnimationFrame(step0); else { raf = 0; doneAt = now; }
+    let t0 = 0;
+    const step = (now) => {
+      t0 ||= now;
+      const k = Math.min(1, (now - t0) / dur);
+      window.scrollTo({ top: k < 1 ? from + k * (v + k * k * (c3 + k * (c4 + k * c5))) : to, behavior: "instant" });
+      speed = (v + k * k * (3 * c3 + k * (4 * c4 + k * 5 * c5))) / dur;
       part = k;
-    }
+      if (k < 1) raf = requestAnimationFrame(step); else { raf = 0; speed = 0; doneAt = now; }
+    };
+    raf = requestAnimationFrame(step);
   }
   const next = (dir, y) => (dir > 0 ? pts.find((p) => p > y + 8) : [...pts].reverse().find((p) => p < y - 8));
   const off = () => !src || calm.matches || document.body.style.overflow === "hidden";
@@ -52,8 +58,8 @@
     if (!raf && dir > 0 && y >= end - 2) { if (tail && now - doneAt < 900) e.preventDefault(); return; } // free from here on
     if (!raf && dir < 0 && y > end + 2) { if (y - d > end) return; e.preventDefault(); go(end, -1); return; }
     e.preventDefault();
-    if (raf ? !(fresh && dir !== dirNow) : tail) return;
-    const to = next(dir, y);
+    if (raf ? !fresh || (dir === dirNow && part < 0.6) : tail) return;
+    const to = next(dir, raf && dir === dirNow ? goal : y);
     if (to !== undefined) go(to, dir);
   }, { passive: false });
 
@@ -66,8 +72,8 @@
     const y = window.scrollY, end = pts[pts.length - 1];
     if (!raf && (dir > 0 ? y >= end - 2 : y > end + 2)) return;
     e.preventDefault();
-    if (raf && dir === dirNow) return;
-    const to = next(dir, y);
+    if (raf && dir === dirNow && part < 0.6) return;
+    const to = next(dir, raf && dir === dirNow ? goal : y);
     if (to !== undefined) go(to, dir);
   });
   window.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") stop(); }, { passive: true });
