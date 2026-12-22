@@ -54,12 +54,18 @@
       ja: { title: "ノイズ除去", body: "マイクが部屋の響きを聴き取ります。", why: "壁や床が生むノイズを、スピーカーが取り除きます。" } },
   ];
   const PLACE = [[0.037, 0.444], [0.731, 0.444], [0.731, 0.456], [0.731, 0.6], [0.731, 0.444], [0.556, 0.6], [0.037, 0.2], [0.037, 0.511], [0.394, 0.2], [0.037, 0.2], [0.731, 0.2], [0.713, 0.511], [0.731, 0.511], [0.037, 0.456]];
-  const TAIL = 0.5; // extra screens after the last part before the page moves on
-  const STRETCH = 1.8; // more scroll for each part, so the film unfolds more slowly
-  for (const p of PARTS) p.w *= STRETCH;
+  // Scrolling moves from stop to stop (assets/steps.js). On touch screens one swipe is one stop, so stops sit about
+  // one screen apart; elsewhere each part keeps a longer run, so the film unfolds slowly while it glides.
+  const TOUCH = window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const TAIL = TOUCH ? 0.15 : 0.5; // extra screens after the last part before the page moves on
+  const LAST = PARTS.length - 1, silent = (p) => !p.en.title && !p.en.body;
+  PARTS.forEach((p, i) => { p.w = TOUCH ? (i === 0 ? 0.55 : silent(p) ? 0.3 : i === LAST ? 1.6 : 1) : p.w * 1.8; });
   const TOTAL = PARTS.reduce((a, p) => a + p.w, 0);
   let acc = 0;
   root._parts = PARTS;
+  // where scrolling rests (in px from the film's top): the opening, then each part while all its words are up; the last
+  // part rests twice, first with the room's hills and dips, then after the speaker has evened them out
+  root._stops = () => PARTS.flatMap((p, i) => (i === 0 ? [0] : silent(p) ? [] : i === LAST ? [0.5, 0.98] : [0.6]).map((q) => (p.s0 + p.w * q) * (stage.offsetHeight || window.innerHeight)));
   for (const p of PARTS) { p.s0 = acc; acc += p.w; p.s1 = acc; }
 
   // ---------- DOM ----------
@@ -736,12 +742,12 @@
       const el = els[i], g = geom[i], q = (s - p.s0) / p.w;
       let vin, vout;
       if (p.kind === "intro") { vin = 1; vout = 1 - ramp(q, 0.3, 0.48); }
-      else { vin = ramp(q, 0.04, 0.26); vout = 1 - ramp(q, 0.76, 0.95); }
+      else { vin = ramp(q, 0.04, 0.26); vout = i === LAST ? 1 - ramp(q, 1.02, 1.1) : 1 - ramp(q, 0.76, 0.95); }
       const v = sm(Math.min(vin, vout));
       const leaving = vout < 1;
       const vs = v.toFixed(3);
-      // the reason ("why") follows the claim: it fades in a little after the caption, and leaves with it
-      const r = sm(Math.min(p.kind === "intro" ? ramp(q, 0.06, 0.2) : ramp(q, 0.24, 0.42), vout)).toFixed(3);
+      // the reason ("why") follows the claim: it fades in a little after the caption (at once in the opening), and leaves with it
+      const r = sm(Math.min(p.kind === "intro" ? 1 : ramp(q, 0.24, 0.42), vout)).toFixed(3);
       if (r !== g.r) { g.r = r; el.style.setProperty("--r", r); }
       if (vs !== g.v) { g.v = vs; el.style.setProperty("--v", vs); if (p.kind === "intro") stage.style.setProperty("--mark", vs); }
       if (leaving !== g.leaving) { g.leaving = leaving; el.classList.toggle("is-leaving", leaving); }
@@ -795,7 +801,9 @@
     raf = 0;
     const dt = last ? Math.min(64, now - last) : 16;
     last = now;
-    cur += (target - cur) * (1 - Math.exp(-dt / 110));
+    // follow the scroll, but never race: after a quick swipe the scene still plays through at a watchable pace
+    const want = (target - cur) * (1 - Math.exp(-dt / 110)), most = Math.max(4.5, Math.abs(target - cur) * 2.5) * dt / 1000;
+    cur += Math.max(-most, Math.min(most, want));
     if (Math.abs(target - cur) < 0.0015) cur = target;
     // the film is only on screen while the section is in view
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1;
