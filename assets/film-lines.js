@@ -647,7 +647,9 @@
   const inkCv = root.querySelector(".mf__ink"), ic = inkCv.getContext("2d");
   const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   const INKC = "30,36,137";
-  let inkOn = "";
+  let inkOn = "", hitoAt = 0, inkBusy = false;
+  const HITO_T = { hold: 0.8, morph: 3.6, rest: 0.3, fade: 1.2 }; // seconds
+  const soft = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * k * (k * (k * 6 - 15) + 10)); // gentle start and stop
   function inkClear() {
     const w = Math.round(W * DPR), h = Math.round(H * DPR);
     if (inkCv.width !== w || inkCv.height !== h) { inkCv.width = w; inkCv.height = h; } // resizing also clears
@@ -658,6 +660,8 @@
   function ink(t) {
     if (!ready) return;
     const horn = t > 20.05 && t < 22.1, drop = t > 14.92 && t < 16.88, mode = horn ? "horn" : drop ? "drop" : "";
+    inkBusy = false;
+    if (!horn) hitoAt = 0;
     if (!mode) { if (inkOn) { inkClear(); inkCv.style.opacity = "0"; inkOn = ""; } return; }
     if (inkOn !== mode) { inkOn = mode; inkCv.style.opacity = "1"; }
     inkClear();
@@ -668,7 +672,18 @@
     if (horn) {
       // the brush 人 sits on the horn leg, then its points slide onto the leg's outline
       const gh = (y1 - y0) * 1.15, gs = gh / HITO_H, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-      const show = ease((t - 20.1) / 0.55), mm = ease((t - 20.75) / 0.85), fade = 1 - ease((t - 21.75) / 0.32), sc = 1 + 0.06 * (1 - show);
+      // The scroll only brings the 人 in and takes it away. Once the page has come to rest here it plays on its own
+      // clock: the 人 holds for a moment, slowly becomes the leg, then lets go of it.
+      const show = ease((t - 20.2) / 0.7), away = 1 - ease((t - 21.8) / 0.3), sc = 1 + 0.06 * (1 - show);
+      let mm = ease((t - 20.75) / 0.85), fade = 1 - ease((t - 21.75) / 0.32);
+      if (!calm.matches) {
+        const now = performance.now() / 1000;
+        if (!hitoAt && t > 20.7 && Math.abs(target - t) < 0.03) hitoAt = now;
+        const c = hitoAt ? now - hitoAt : 0;
+        mm = soft((c - HITO_T.hold) / HITO_T.morph);
+        fade = away * (1 - soft((c - HITO_T.hold - HITO_T.morph - HITO_T.rest) / HITO_T.fade));
+        inkBusy = c < HITO_T.hold + HITO_T.morph + HITO_T.rest + HITO_T.fade;
+      }
       const P = [];
       for (let k = 0; k < N; k++) {
         const gx = cx + (HITO[k * 2] - HITO_W / 2) * gs, gy = cy + (HITO[k * 2 + 1] - HITO_H / 2) * gs, q = Pt[(k + S.off) % N];
@@ -809,8 +824,9 @@
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1;
     const live = ready && inView && !document.hidden && !calm.matches && (cur > 49.6 || (cur > 30.2 && cur < 46.6)); // screen and sound are animated
     if (ready && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) { L.render(sceneAt(cur)); drawnT = cur; need = false; ink(cur); }
+    else if (inkBusy) ink(cur); // only the brush layer moves: the drawing under it stays as it is
     updateCopy(dt);
-    if (cur !== target || moving || live) raf = requestAnimationFrame(tick);
+    if (cur !== target || moving || live || (inkBusy && inView && !document.hidden)) raf = requestAnimationFrame(tick);
     else last = 0;
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
