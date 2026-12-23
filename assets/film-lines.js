@@ -63,6 +63,7 @@
   const TOTAL = PARTS.reduce((a, p) => a + p.w, 0);
   let acc = 0;
   root._parts = PARTS;
+  root._hito = () => [cur, hito]; // for checks
   // where scrolling rests (in px from the film's top): the opening, then each part while all its words are up; the last
   // part rests twice, first with the room's hills and dips, then after the speaker has evened them out
   root._stops = () => PARTS.flatMap((p, i) => (i === 0 ? [0] : silent(p) ? [] : i === LAST ? [0.5, 0.98] : [0.6]).map((q) => (p.s0 + p.w * q) * (stage.offsetHeight || window.innerHeight)));
@@ -647,9 +648,18 @@
   const inkCv = root.querySelector(".mf__ink"), ic = inkCv.getContext("2d");
   const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   const INKC = "30,36,137";
-  let inkOn = "", hitoAt = 0, inkBusy = false;
-  const HITO_T = { hold: 0.8, morph: 3.6, rest: 0.3, fade: 1.2 }; // seconds
-  const soft = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * k * (k * (k * 6 - 15) + 10)); // gentle start and stop
+  let inkOn = "", hito = 0, inkBusy = false; // hito: seconds the 人 has been playing, 0 = not started
+  const HITO_T = { hold: 0.5, morph: 3.4, rest: 0.3, fade: 1.2 }, HITO_END = 3.9; // seconds; END = hold + morph
+  const soft = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : (1 - Math.cos(Math.PI * k)) / 2); // gentle start and stop
+  // The 人 always becomes the leg. It starts as the scene arrives; if the visitor scrolls on before it is done, the
+  // film waits here for a moment while it finishes at a quicker pace. Returns where the film may go.
+  function hitoPlay(to, dt) {
+    if (!ready || calm.matches || cur <= 20.05 || cur >= 22.1) { hito = 0; return to; }
+    const on = to > 21.75, back = to < 20.95;
+    if (hito || (cur > 20.85 && cur < 21.95)) hito += (dt / 1000) * (hito < HITO_END && (on || back) ? 4 : 1);
+    if (hito >= HITO_END || to > 29 || to < 14) return to; // done, or a jump to somewhere else on the page
+    return on ? 21.75 : back && (hito || cur > 20.9) ? 20.95 : to;
+  }
   function inkClear() {
     const w = Math.round(W * DPR), h = Math.round(H * DPR);
     if (inkCv.width !== w || inkCv.height !== h) { inkCv.width = w; inkCv.height = h; } // resizing also clears
@@ -661,7 +671,6 @@
     if (!ready) return;
     const horn = t > 20.05 && t < 22.1, drop = t > 14.92 && t < 16.88, mode = horn ? "horn" : drop ? "drop" : "";
     inkBusy = false;
-    if (!horn) hitoAt = 0;
     if (!mode) { if (inkOn) { inkClear(); inkCv.style.opacity = "0"; inkOn = ""; } return; }
     if (inkOn !== mode) { inkOn = mode; inkCv.style.opacity = "1"; }
     inkClear();
@@ -672,14 +681,12 @@
     if (horn) {
       // the brush 人 sits on the horn leg, then its points slide onto the leg's outline
       const gh = (y1 - y0) * 1.15, gs = gh / HITO_H, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-      // The scroll only brings the 人 in and takes it away. Once the page has come to rest here it plays on its own
-      // clock: the 人 holds for a moment, slowly becomes the leg, then lets go of it.
+      // The scroll only brings the 人 in and takes it away; hitoPlay() runs it: the 人 holds for a moment, slowly
+      // becomes the leg, then lets go of it.
       const show = ease((t - 20.2) / 0.7), away = 1 - ease((t - 21.8) / 0.3), sc = 1 + 0.06 * (1 - show);
       let mm = ease((t - 20.75) / 0.85), fade = 1 - ease((t - 21.75) / 0.32);
       if (!calm.matches) {
-        const now = performance.now() / 1000;
-        if (!hitoAt && t > 20.7 && Math.abs(target - t) < 0.03) hitoAt = now;
-        const c = hitoAt ? now - hitoAt : 0;
+        const c = hito;
         mm = soft((c - HITO_T.hold) / HITO_T.morph);
         fade = away * (1 - soft((c - HITO_T.hold - HITO_T.morph - HITO_T.rest) / HITO_T.fade));
         inkBusy = c < HITO_T.hold + HITO_T.morph + HITO_T.rest + HITO_T.fade;
@@ -817,9 +824,10 @@
     const dt = last ? Math.min(64, now - last) : 16;
     last = now;
     // follow the scroll, but never race: after a quick swipe the scene still plays through at a watchable pace
-    const want = (target - cur) * (1 - Math.exp(-dt / 110)), most = Math.max(4.5, Math.abs(target - cur) * 2.5) * dt / 1000;
+    const to = hitoPlay(target, dt);
+    const want = (to - cur) * (1 - Math.exp(-dt / 110)), most = Math.max(4.5, Math.abs(to - cur) * 2.5) * dt / 1000;
     cur += Math.max(-most, Math.min(most, want));
-    if (Math.abs(target - cur) < 0.0015) cur = target;
+    if (Math.abs(to - cur) < 0.0015) cur = to;
     // the film is only on screen while the section is in view
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1;
     const live = ready && inView && !document.hidden && !calm.matches && (cur > 49.6 || (cur > 30.2 && cur < 46.6)); // screen and sound are animated
