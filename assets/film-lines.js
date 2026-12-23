@@ -169,11 +169,11 @@
     hleg: { tg: [-1.4, 7.6, 0], yaw: 1.3, pitch: 0.06, dist: 17, sx: -0.32, sy: 0.08 },
     tuned: { tg: [-2.5, 3, 0], yaw: PI + 0.62, pitch: 0.16, dist: 58, sx: 0.28, sy: 0 },
     three: { tg: [0.3, 5.5, 0], yaw: 0.55, pitch: 0.24, dist: 76, sx: 0.28, sy: 0 },
-    level: { tg: [32, -1, 0], yaw: 0.5, pitch: 0.42, dist: 182, sx: 0, sy: -0.14 },
-    level2: { tg: [32, -1, 0], yaw: 0.3, pitch: 0.36, dist: 172, sx: 0, sy: -0.14 },
-    together: { tg: [50, 3, 42], yaw: PI / 2 - 0.14, pitch: 0.07, dist: 76, sx: 0, sy: -0.12 },
-    together2: { tg: [50, 3, 42], yaw: PI / 2 - 0.02, pitch: 0.05, dist: 72, sx: 0, sy: -0.12 },
-    ears: { tg: [36, 3, 41], yaw: PI / 2 - 0.24, pitch: 0.11, dist: 108, sx: 0, sy: -0.1 },
+    level: { tg: [32, -1, 0], yaw: 0.5, pitch: 0.42, dist: 182, sx: 0, sy: -0.14, ph: { span: 132, tg: [30, -1, 13] } },
+    level2: { tg: [32, -1, 0], yaw: 0.3, pitch: 0.36, dist: 172, sx: 0, sy: -0.14, ph: { span: 132, tg: [30, -1, 13] } },
+    together: { tg: [50, 3, 42], yaw: PI / 2 - 0.14, pitch: 0.07, dist: 76, sx: 0, sy: -0.12, ph: { span: 72 } },
+    together2: { tg: [50, 3, 42], yaw: PI / 2 - 0.02, pitch: 0.05, dist: 72, sx: 0, sy: -0.12, ph: { span: 70 } },
+    ears: { tg: [36, 3, 41], yaw: PI / 2 - 0.24, pitch: 0.11, dist: 108, sx: 0, sy: -0.1, ph: { span: 100, tg: [40, 3, 41] } },
     back: { tg: [-4.9, 0, -9.2], yaw: PI + 0.55, pitch: 0.12, dist: 38, sx: -0.36, sy: 0 },
     back2: { tg: [-4.9, 0.4, -9.2], yaw: PI + 0.28, pitch: 0.1, dist: 27, sx: -0.34, sy: 0 },
     room: { tg: [30, 16, -4], yaw: 0.95, pitch: 0.36, dist: 185, sx: 0.2, sy: -0.02 },
@@ -186,15 +186,23 @@
     [26.7, "three"], [28.9, "three"], [31.0, "level"], [37.8, "level2"], [39.6, "together"], [42.2, "together2"],
     [44.0, "ears"], [45.7, "ears"], [47.6, "back"], [49.9, "back2"],
     [51.3, "profile"], [53.2, "profile"], [55.6, "profile2"], [58.9, "room"], [END, "room2"]];
+  // phones: the camera steps back until the picture fills the width above the words. `ph` gives a scene its own
+  // framing there: `span` is how much width (in model units, at the subject) must fit, whatever the phone's shape.
+  const PHONE = {};
+  const phoneShot = (n, ar) => {
+    const key = n + ar.toFixed(3); if (PHONE[key]) return PHONE[key];
+    const s = SHOT[n], p = s.ph || {}, far = s.dist * Math.min(2.1, Math.max(1, 0.92 / ar));
+    return (PHONE[key] = { ...s, ...p, dist: p.span ? Math.max(far, p.span / (2 * Math.tan(0.3) * ar)) : far, sx: 0, sy: 0.26 });
+  };
   function shotAt(t, ar) {
     let i = 0;
     while (i < KEYS.length - 1 && KEYS[i + 1][0] <= t) i++;
-    const A = SHOT[KEYS[i][1]], j = Math.min(KEYS.length - 1, i + 1), B = SHOT[KEYS[j][1]];
+    const shot = (n) => (ar < 1.2 ? phoneShot(n, ar) : SHOT[n]);
+    const A = shot(KEYS[i][1]), j = Math.min(KEYS.length - 1, i + 1), B = shot(KEYS[j][1]);
     const k = j === i ? 0 : sm(ramp(t, KEYS[i][0], KEYS[j][0]));
     const tg = [0, 1, 2].map((n) => lerp(A.tg[n], B.tg[n], k));
     const yaw = lerp(A.yaw, B.yaw, k), pitch = lerp(A.pitch, B.pitch, k);
-    let dist = lerp(A.dist, B.dist, k), sx = lerp(A.sx, B.sx, k), sy = lerp(A.sy, B.sy, k);
-    if (ar < 1.2) { dist *= Math.min(2.1, Math.max(1, 0.92 / ar)); sx = 0; sy = 0.26; } // phones: the picture fills the width above the words
+    const dist = lerp(A.dist, B.dist, k), sx = lerp(A.sx, B.sx, k), sy = lerp(A.sy, B.sy, k);
     const eye = [tg[0] + dist * Math.cos(pitch) * Math.cos(yaw), tg[1] + dist * Math.sin(pitch), tg[2] + dist * Math.cos(pitch) * Math.sin(yaw)];
     return { eye, target: tg, fov: 0.6, shift: [sx, sy] };
   }
