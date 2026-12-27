@@ -879,9 +879,9 @@
       },
       {
        "id": "nav.product",
-       "label": "Product link",
-       "en": "Product",
-       "ja": "商品",
+       "label": "Products link",
+       "en": "Products",
+       "ja": "プロダクト",
        "pv": {
         "json": [
          [

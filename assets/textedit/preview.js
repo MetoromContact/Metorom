@@ -63,7 +63,7 @@
   // ---- 3. everything else: swap the matching text on the page ----
   const SKIP = "#mt-footer, .mf__part, .sc-waitlist__msg, script, style, textarea, .mt-tp";
   const orig = new WeakMap();
-  let titleOrig = null;
+  let titleOrig = null, titleSet = null;
   const norm = (s) => s.replace(/\s+/g, " ").trim();
   function swapText() {
     const l = lang();
@@ -80,11 +80,20 @@
       if (n.nodeValue !== want) n.nodeValue = want;
       if (want !== o) orig.set(n, { o, set: want }); else if (rec) orig.delete(n);
     }
-    // tab title
-    if (titleOrig == null) titleOrig = document.title;
+    // grey text inside empty form fields
+    for (const n of document.querySelectorAll("input[placeholder], textarea[placeholder]")) {
+      if (n.closest("#mt-footer, .mt-tp")) continue;
+      const rec = orig.get(n), o = rec && n.placeholder === rec.set ? rec.o : n.placeholder;
+      const want = map.has(norm(o)) ? map.get(norm(o)) : o;
+      if (n.placeholder !== want) n.placeholder = want;
+      if (want !== o) orig.set(n, { o, set: want }); else if (rec) orig.delete(n);
+    }
+    // tab title (if the page has set a new one since, that is the new original)
+    if (titleOrig == null || document.title !== titleSet) titleOrig = document.title;
     let t = titleOrig;
     for (const [f, to] of map) if (f && t.includes(f)) t = t.replace(f, norm(to));
     if (document.title !== t) document.title = t;
+    titleSet = document.title;
   }
 
   let queued = false;
