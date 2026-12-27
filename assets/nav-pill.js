@@ -60,8 +60,12 @@
   const isCurrent = (a) => {
     const h = a.getAttribute("href") || "";
     if (h.startsWith("#")) return here === "/" && (h === "#top" || h === "#");
-    try { return new URL(h, location.href).pathname === here; } catch { return false; }
+    try { const u = new URL(h, location.href); return u.pathname === here && (u.hash === "#about") === inAbout; } catch { return false; }
   };
+  // About is a section of the home page: the menu follows as it comes into view
+  let inAbout = false; const follow = [];
+  const sec = here === "/" && document.getElementById("about");
+  if (sec) new IntersectionObserver((es) => { inAbout = es[es.length - 1].isIntersecting; follow.forEach((f) => f()); }, { rootMargin: "-45% 0px -55% 0px" }).observe(sec);
 
   // ---- desktop: the sliding pill ----
   function setupDesktop(nav) {
@@ -73,7 +77,8 @@
     nav.prepend(pill);
     const links = () => [...nav.querySelectorAll(":scope > a")];
     const current = () => links().find(isCurrent) || null;
-    links().forEach((a) => { if (isCurrent(a)) a.setAttribute("aria-current", "page"); });
+    const mark = () => links().forEach((a) => (isCurrent(a) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+    mark(); follow.push(() => { mark(); if (!nav.matches(":hover")) moveTo(current()); });
     let first = true;
     const moveTo = (a) => {
       links().forEach((l) => l.classList.toggle("mt-hi", l === a));
@@ -114,7 +119,7 @@
     document.documentElement.classList.toggle("mt-menu-open", !!menu);
     if (menu && !menu.dataset.mtCard) {
       menu.dataset.mtCard = "1";
-      menu.querySelectorAll(".sc-mobile-menu__links > a").forEach((a) => { if (isCurrent(a)) a.setAttribute("aria-current", "page"); });
+      menu.querySelectorAll(".sc-mobile-menu__links > a").forEach((a) => (isCurrent(a) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     }
   }
   document.addEventListener("pointerdown", (e) => {

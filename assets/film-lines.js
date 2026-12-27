@@ -10,17 +10,17 @@
   const END = 63.3; // length of the film in seconds of "film time"
   // t: film time, w: how many screens of scrolling it takes
   const PARTS = [
-    { t: [0, 9.7], w: 1.3, side: "l", kind: "intro", en: { title: "Earthed\nSound." }, ja: { title: "腰を下せば、\n心は静まる。" } },
-    { t: [9.7, 12.3], w: 1.15, side: "r", wave: 4, en: { title: "Super\nSubwoofer" }, ja: { title: "スーパー\nサブウーファー" } },
-    { t: [12.3, 15.6], w: 1.15, side: "r", wave: 2, en: { title: "Fine-Tuned\nMidrange" }, ja: { title: "緻密に\n調律した中域" } },
-    { t: [15.6, 20.2], w: 1.15, side: "r", wave: 1.1, en: { title: "Bi-Radial\nDispersion\nHorn" }, ja: { title: "バイラジアル\n拡散ホーン" } },
-    { t: [20.2, 29.3], w: 1.7, side: "l", en: { title: "Three Parts,\nOne System." }, ja: { title: "3つのパート、\nひとつのシステム。" } },
-    { t: [29.3, 38.5], w: 1.7, kind: "scene", en: { title: "Leveled Listening" }, ja: { title: "目線をそろえて聴く" } },
-    { t: [38.5, 42.8], w: 1.15, kind: "scene", en: { title: "Together, on the floor" }, ja: { title: "床で、ともに" } },
-    { t: [42.8, 46.2], w: 1.15, kind: "scene", en: { title: "Ears at Horn Height" }, ja: { title: "耳とホーンが同じ高さに" } },
-    { t: [46.2, 50.4], w: 0.55, side: "r", en: { title: "" }, ja: { title: "" } },
-    { t: [50.4, 55.6], w: 1.3, side: "r", en: { title: "Personalize\nYour Sound" }, ja: { title: "あなただけの音に" } },
-    { t: [55.6, END], w: 1.9, side: "l", kind: "scene", en: { title: "Tuned to your\nroom, powered\nwith flexibility\nand efficiency." }, ja: { title: "部屋に合わせて\n整える。\n柔軟に、\n効率よく。" } },
+    { t: [0, 9.7], w: 1.8, side: "l", kind: "intro", en: { title: "Earthed\nSound." }, ja: { title: "腰を下せば、\n心は静まる。" } },
+    { t: [9.7, 12.3], w: 1.9, side: "r", wave: 4, en: { title: "Super\nSubwoofer" }, ja: { title: "スーパー\nサブウーファー" } },
+    { t: [12.3, 15.6], w: 1.9, side: "r", wave: 2, en: { title: "Fine-Tuned\nMidrange" }, ja: { title: "緻密に\n調律した中域" } },
+    { t: [15.6, 20.2], w: 1.9, side: "r", wave: 1.1, en: { title: "Bi-Radial\nDispersion\nHorn" }, ja: { title: "バイラジアル\n拡散ホーン" } },
+    { t: [20.2, 29.3], w: 2.6, side: "l", en: { title: "Three Parts,\nOne System." }, ja: { title: "3つのパート、\nひとつのシステム。" } },
+    { t: [29.3, 38.5], w: 2.6, kind: "scene", en: { title: "Leveled Listening" }, ja: { title: "目線をそろえて聴く" } },
+    { t: [38.5, 42.8], w: 1.9, kind: "scene", en: { title: "Together, on the floor" }, ja: { title: "床で、ともに" } },
+    { t: [42.8, 46.2], w: 1.9, kind: "scene", en: { title: "Ears at Horn Height" }, ja: { title: "耳とホーンが同じ高さに" } },
+    { t: [46.2, 50.4], w: 0.9, side: "r", en: { title: "" }, ja: { title: "" } },
+    { t: [50.4, 55.6], w: 2.0, side: "r", en: { title: "Personalize\nYour Sound" }, ja: { title: "あなただけの音に" } },
+    { t: [55.6, END], w: 2.9, side: "l", kind: "scene", en: { title: "Tuned to your\nroom, powered\nwith flexibility\nand efficiency." }, ja: { title: "部屋に合わせて\n整える。\n柔軟に、\n効率よく。" } },
   ];
   const PLACE = [[0.037, 0.4], [0.69, 0.42], [0.69, 0.42], [0.69, 0.38], [0.037, 0.4], [0.394, 0.2], [0.037, 0.2], [0.731, 0.2], [0.713, 0.511], [0.725, 0.44], [0.037, 0.2]];
   const TAIL = 0.15; // extra screens after the last part before the page moves on
@@ -449,7 +449,7 @@
   let L = null, R = null, ready = false, realUp = false;
   const progress = (k) => window.dispatchEvent(new CustomEvent("mt-load", { detail: k })); // the page's loading screen listens
   async function startReal() {
-    try { R = await GS1Real.create(realCv, "/assets/model/gs1-real.bin?v=1", progress); } catch (e) { R = null; }
+    try { R = await GS1Real.create(realCv, "/assets/model/gs1-real.bin?v=2", progress); } catch (e) { R = null; }
     realUp = !!R; if (R) { resize(true); need = true; draw(cur); } else realCv.style.display = "none";
     progress(1); kick();
     start();
@@ -714,7 +714,7 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     if (k < 0.998 && ready) L.render(sceneAt(t));
     drawnT = t; need = false;
   }
-  function sharpen() { rest = 0; if (q !== 1) { q = 1; slow = 0; sizeGL(); need = true; kick(); } }
+  function sharpen() { rest = 0; if (q !== 1) { q = 1; slow = 0; sizeGL(); need = true; } kick(); }
   function tick(now) {
     raf = 0;
     const dt = last ? now - last : 16, moved = cur !== target;
@@ -722,11 +722,13 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1, up = ready || realUp;
     // the sound, the screen and the lantern-lit room move on their own clock
     const live = ready && inView && !document.hidden && !calm.matches && (cur > 49.6 || (cur > 30.2 && cur < 46.6));
-    if (moved && dt < 200) { slow = dt > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 5 && q > 0.55) { q = Math.max(0.55, q * 0.8); slow = 0; sizeGL(); need = true; } }
+    if (moved && dt < 200) { slow = dt > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 5 && q > 0.7) { q = Math.max(0.7, q * 0.84); slow = 0; sizeGL(); need = true; } }
     if (moved) { clearTimeout(rest); rest = setTimeout(sharpen, 160); }
     if (up && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) draw(cur);
     updateCopy();
-    if (live) raf = requestAnimationFrame(tick); else last = 0;
+    // at rest the realistic picture keeps getting smoother for a few more frames
+    const more = !moved && !rest && inView && !document.hidden && R && realUp && REAL(cur) > 0.002 && drawnT === cur && R.refine();
+    if (live || more) raf = requestAnimationFrame(tick); if (!live) last = 0;
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
   function onScroll() {

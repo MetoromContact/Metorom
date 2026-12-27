@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.web3forms.com data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="build" content="dec27 redesign">
+<meta name="build" content="dec27 about on home">
 <script>/* always the secure address, then the visitor's language before anything is drawn */if(location.protocol==="http:"&&/(^|\.)metorom\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5));(function(k,l){l=new URLSearchParams(location.search).get("lang");try{if(l==="en"||l==="ja")localStorage.setItem(k,l);else l=localStorage.getItem(k)}catch(e){}document.documentElement.lang=l==="en"?"en":"ja"})("metorom-sculptural-language")</script>
 <script src="/assets/textedit/preview.js?v=4"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,30 +15,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/fonts/inter.css?v=3">
-<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=2">
+<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=3">
 <link rel="stylesheet" href="/assets/footer.css?v=5">
 </head>
 <body>
 <main class="home" id="top">
   <div class="dots">
-    <div class="dot"><span><img src="/assets/home/nature.webp" srcset="/assets/home/nature-m.webp 640w, /assets/home/nature.webp 1280w" sizes="(max-width:899px) 58vw, 34vw" width="1280" height="1280" alt="" data-alt-en="A tree whose leaves grow along the lines of a fingerprint" data-alt-ja="指紋の線に沿って葉が茂る木" fetchpriority="high"></span></div>
-    <div class="dot"><span><img src="/assets/home/tradition.webp" srcset="/assets/home/tradition-m.webp 640w, /assets/home/tradition.webp 1280w" sizes="(max-width:899px) 58vw, 34vw" width="1280" height="1280" alt="" data-alt-en="A Bon Odori festival tower with a drum and lit paper lanterns" data-alt-ja="太鼓と提灯をのせた盆踊りの櫓"></span></div>
-    <div class="dot"><span><img src="/assets/home/quality.webp" srcset="/assets/home/quality-m.webp 640w, /assets/home/quality.webp 1280w" sizes="(max-width:899px) 58vw, 34vw" width="1280" height="1280" alt="" data-alt-en="A face mill cutting a block of aluminium" data-alt-ja="アルミの塊を削るフェイスミル"></span></div>
+    <div class="dot" role="img" data-label-en="A tree whose crown is a fingerprint" data-label-ja="指紋の形に茂る木"><canvas></canvas></div>
+    <div class="dot" role="img" data-label-en="A festival tower with a drum and paper lanterns" data-label-ja="太鼓と提灯をのせた盆踊りの櫓"><canvas></canvas></div>
+    <div class="dot" role="img" data-label-en="A face mill cutting a block of metal" data-label-ja="金属の塊を削るフェイスミル"><canvas></canvas></div>
   </div>
   <h1 class="big"><span class="hth-root"><span class="hth-text"></span><canvas class="hth-dots" aria-hidden="true"></canvas></span></h1>
 </main>
-<section class="stand">
-  <h2 class="big" data-fade><span class="en">What we stand for</span><span class="ja">私たちが大切にすること</span></h2>
-  <ul>
-    <li data-fade><h3><span class="en">People first</span><span class="ja">まず、人から</span></h3><p class="lead"><span class="en">We start with how people sit, move and listen. Then we shape the sound to fit.</span><span class="ja">人がどう座り、動き、耳を傾けるか。そこから音の形を決めていきます。</span></p></li>
-    <li data-fade><h3><span class="en">Made to change</span><span class="ja">変化とともに</span></h3><p class="lead"><span class="en">Life never stands still. What we make can move, adapt and grow with you.</span><span class="ja">暮らしは、いつも動いています。私たちのつくるものも、あなたと一緒に動き、変わり、育ちます。</span></p></li>
-    <li data-fade><h3><span class="en">In harmony</span><span class="ja">響きあうこと</span></h3><p class="lead"><span class="en">People, spaces and objects that resonate with each other. That is what we are working towards.</span><span class="ja">人と、空間と、ものが響きあうこと。それが、私たちの目指すところです。</span></p></li>
-  </ul>
-  <a class="go" href="/about/" data-fade><span class="en">Who we are</span><span class="ja">私たちについて</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+<section class="about" id="about">
+  <h2 class="big" data-fade><span class="en">We design sound<br>people can live in.</span><span class="ja">人が暮らせる音を、<br>デザインする。</span></h2>
+  <div class="about__pic" data-fade><img src="/assets/about/field.webp" srcset="/assets/about/field-m.webp 900w, /assets/about/field.webp 1800w" sizes="93vw" width="1800" height="1200" alt="" data-alt-en="Two Ground Sound I speakers in a field below the mountains" data-alt-ja="山のふもとの草原に置かれた2台の地音Ⅰ" loading="lazy"></div>
+  <ol>
+    <li data-fade><h3><span class="en">Why we started</span><span class="ja">はじまり</span></h3><p class="lead"><span class="en">The world got loud. Noise, speed and information reach us all at once, and our senses lose their balance. We started metorom to bring that balance back.</span><span class="ja">世界は、騒がしくなりました。音も、速さも、情報も、いちどに押し寄せて、感覚の調和が崩れていく。それを取り戻すために、metoromを始めました。</span></p></li>
+    <li data-fade><h3><span class="en">What we make</span><span class="ja">つくるもの</span></h3><p class="lead"><span class="en">Speakers shaped by how people sit, move and listen, designed in Kyoto with nature, tradition and quality in mind.</span><span class="ja">人の座り方、動き方、聴き方から形づくるスピーカー。自然と、伝統と、品質を大切に、京都でデザインしています。</span></p></li>
+    <li data-fade><h3><span class="en">The future we want</span><span class="ja">めざす未来</span></h3><p class="lead"><span class="en">A world where people, spaces and objects are in harmony, with time to play, to remember and to listen together.</span><span class="ja">人と、空間と、ものが調和する世界。遊び、思い出し、ともに耳を傾ける時間のある世界です。</span></p></li>
+  </ol>
 </section>
 <div id="mt-footer"></div>
-<script src="/assets/shell.js?v=1"></script>
-<script src="/assets/dots.js?v=1"></script><script src="/assets/home.js?v=1"></script>
-<script defer src="/assets/nav-pill.js?v=3"></script><script defer src="/assets/dart-send.js?v=2"></script><script defer src="/assets/footer.js?v=11"></script>
+<script src="/assets/shell.js?v=2"></script>
+<script src="/assets/dots.js?v=1"></script><script src="/assets/home.js?v=2"></script><script src="/assets/dot-scenes.js?v=1"></script>
+<script defer src="/assets/nav-pill.js?v=4"></script><script defer src="/assets/dart-send.js?v=2"></script><script defer src="/assets/footer.js?v=12"></script>
 </body>
 </html>

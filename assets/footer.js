@@ -19,7 +19,7 @@
       nlInvalid: "Please enter a valid email address.",
       site: "Site",
       company: "Company",
-      links: [["Home", "/"], ["About", "/about/"], ["Products", "/products/"], ["Contact", "/contact/"]],
+      links: [["Home", "/"], ["About", "/#about"], ["Products", "/products/"], ["Contact", "/contact/"]],
       nav: "Footer",
     },
     ja: {
@@ -35,7 +35,7 @@
       nlInvalid: "正しいメールアドレスを入力してください。",
       site: "サイト",
       company: "会社情報",
-      links: [["ホーム", "/"], ["私たちについて", "/about/"], ["プロダクト", "/products/"], ["お問い合わせ", "/contact/"]],
+      links: [["ホーム", "/"], ["私たちについて", "/#about"], ["プロダクト", "/products/"], ["お問い合わせ", "/contact/"]],
       nav: "フッター",
     },
   };

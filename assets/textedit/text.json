@@ -16,33 +16,20 @@
        "id": "home.punch",
        "label": "Main line",
        "label_ja": "メインの一文",
-       "en": "Building with\n*nature*, *tradition*\nand *quality*.",
-       "ja": "*自然*と、*伝統*と、*品質*と、\nともにつくる。",
+       "en": "Building with\n[nature, tradition, quality].",
+       "ja": "[自然, 伝統, 品質]と、\nともにつくる。",
        "pv": {
         "home": 1
        },
        "multiline": true,
-       "hint": "Words between *stars* are coloured: the first belongs to the first picture, and so on. Keep three.",
-       "hint_ja": "*星印*ではさんだ言葉に色がつきます。1つ目が1枚目の絵に対応します。3つのままにしてください。"
+       "hint": "The words in [brackets] take turns, one for each picture. Keep three, with commas between them.",
+       "hint_ja": "[ ]の中の言葉が順番に入れかわります。絵と同じ順に、カンマで区切って3つのままにしてください。"
       }
      ]
     },
     {
-     "title": "What we stand for",
-     "title_ja": "私たちが大切にすること",
-     "items": []
-    }
-   ]
-  },
-  {
-   "id": "about",
-   "name": "About",
-   "name_ja": "私たちについて",
-   "url": "/about/",
-   "sections": [
-    {
-     "title": "Page",
-     "title_ja": "ページ",
+     "title": "About",
+     "title_ja": "私たちについて",
      "items": [
       {
        "id": "about.0.0",
