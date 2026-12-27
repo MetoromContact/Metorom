@@ -5,7 +5,7 @@
   "use strict";
   const root = document.documentElement, KEY = "metorom-sculptural-language";
   const lang = () => (root.lang === "en" ? "en" : "ja");
-  const NAV = [["/", "Home", "ホーム"], ["/about/", "About", "私たちについて"], ["/products/", "Products", "プロダクト"]];
+  const NAV = [["/", "Home", "ホーム"], ["/#about", "About", "私たちについて"], ["/products/", "Products", "プロダクト"]];
   const here = location.pathname.replace(/index\.html$/, "");
   const on = (h) => h === here || (h === "/products/" && here === "/product/");
   const two = (en, ja) => `<span class="en">${en}</span><span class="ja">${ja}</span>`;
@@ -49,6 +49,7 @@
     menu = document.createElement("nav"); menu.id = "sc-mobile-menu"; menu.className = "sc-mobile-menu"; menu.setAttribute("aria-label", "metorom");
     menu.innerHTML = `<button class="sc-mobile-close" type="button" aria-label="Close"></button><div class="sc-mobile-menu__links">${NAV.map(([h, en, ja]) => `<a href="${h}"${on(h) ? ' aria-current="page"' : ""}>${two(en, ja)}${arrow}</a>`).join("")}<a class="sc-mobile-menu__cta" href="/contact/">${two("Contact", "お問い合わせ")}</a></div>`;
     menu.querySelector(".sc-mobile-close").addEventListener("click", closeMenu);
+    menu.addEventListener("click", (e) => e.target.closest("a") && closeMenu()); // About is on the home page itself
     document.body.appendChild(menu); menuBtn.setAttribute("aria-expanded", "true");
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });

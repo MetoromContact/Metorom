@@ -7,7 +7,7 @@ window.GS1Real = (() => {
   const VS = `#version 300 es
   in vec3 p; in vec2 ao; in vec3 n;
   uniform mat4 vp; uniform vec3 lo; uniform float sz; uniform vec3 off;
-  out vec3 vW; out vec3 vO; out vec3 vN; out vec2 vA;
+  out vec3 vW; out vec3 vO; centroid out vec3 vN; centroid out vec2 vA;
   void main(){ vO = lo + (p + 32767.0) / 65534.0 * sz; vW = vO + off; vN = n; vA = ao; gl_Position = vp * vec4(vW, 1.0); }`;
   const COMMON = `
   float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -42,10 +42,11 @@ window.GS1Real = (() => {
   const FS = `#version 300 es
   precision highp float;` + COMMON + `
   uniform vec3 eye; uniform int mat; uniform float lift; uniform float alpha; uniform vec2 axis;
-  in vec3 vW; in vec3 vO; in vec3 vN; in vec2 vA; out vec4 o;
+  in vec3 vW; in vec3 vO; centroid in vec3 vN; centroid in vec2 vA; out vec4 o;
   void main(){
     vec3 n = normalize(vN), V = normalize(eye - vW);
     if (dot(n, V) < 0.0 && dot(normalize(cross(dFdx(vW), dFdy(vW))), V) < 0.0) n = -n;
+    n = normalize(n + V * max(0.0, 0.03 - dot(n, V)));                         // never lean away from the eye: no bright specks on outlines
     float ao = mix(vA.x, vA.y, lift);
     vec3 alb = vec3(0.02), f0 = vec3(0.04); float rough = 0.3, coat = 0.0, metal = 0.0, bump = 0.0, bs = 1.0;
     float fw = length(fwidth(vO));                                             // detail fades out before it can shimmer
@@ -85,7 +86,7 @@ window.GS1Real = (() => {
     vec3 col = alb * lamb(n) * ao * (0.55 + 0.45 * ao) * (1.0 - metal);
     col += env(R, sqrt(rough * rough + var)) * F * so * (1.0 - 0.6 * low) * (metal > 0.5 ? 0.62 : 0.8);
     if (coat > 0.0) { float Fc = coat * (0.04 + 0.96 * pow(1.0 - nv, 5.0));
-      col = col * (1.0 - Fc) + env(R, sqrt(0.0016 + var)) * Fc * so * (1.0 - 0.65 * low); }
+      col = col * (1.0 - Fc) + env(R, sqrt(0.005 + var)) * Fc * so * (1.0 - 0.65 * low); }
     o = vec4(film(col), alpha);
   }`;
   // the floor: the paper colour, darkened by the baked shadow; it melts into the page's own background
@@ -116,7 +117,7 @@ window.GS1Real = (() => {
   const AXIS = { lab12: [0, 0], midL: [9.2, 9.17], midR: [9.2, -9.17] };
 
   async function create(canvas, url, onProgress) {
-    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, depth: true, powerPreference: "high-performance" });
+    const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance" });
     if (!gl) return null;
     const res = await fetch(url); if (!res.ok) throw new Error(res.status);
     let buf;
@@ -147,8 +148,47 @@ window.GS1Real = (() => {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, head.floor.s, head.floor.s, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(buf, base + head.floor.o, head.floor.s * head.floor.s * 2));
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     let W = 1, H = 1;
+    /* Smooth edges. Every frame is drawn into a buffer with several samples per pixel and then averaged down. When the film
+       rests, refine() draws the same frame again and again, each time shifted by a fraction of a pixel, and shows the mean. */
+    const deep = !!gl.getExtension("EXT_color_buffer_float"), REST = 16, most = gl.getParameter(gl.MAX_SAMPLES);
+    const Pr = prog(gl, `#version 300 es
+  in vec2 p; out vec2 u; void main(){ u = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`, `#version 300 es
+  precision highp float; uniform sampler2D a; in vec2 u; out vec4 o; void main(){ o = vec4(texture(a, u).rgb, 1.0); }`, ["p"], ["a"]);
+    const fb = { many: gl.createFramebuffer(), one: gl.createFramebuffer(), sum: gl.createFramebuffer() }, rb = [gl.createRenderbuffer(), gl.createRenderbuffer()], tex = [gl.createTexture(), gl.createTexture()];
+    let bw = 0, bh = 0, shown = 0, held = null;
+    function buffers() {
+      if (bw === W && bh === H) return; bw = W; bh = H;
+      const n = Math.min(most, W * H > 3e6 ? 4 : 8);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb.many);
+      [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].forEach(([k, at], i) => {
+        gl.bindRenderbuffer(gl.RENDERBUFFER, rb[i]); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, k, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, rb[i]); });
+      [["one", gl.RGBA8, gl.UNSIGNED_BYTE], ["sum", gl.RGBA16F, gl.HALF_FLOAT]].forEach(([k, inner, type], i) => {
+        if (i && !deep) return;
+        gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, inner, W, H, 0, gl.RGBA, type, null);
+        for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb[k]); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex[i], 0); });
+    }
+    function copy(t, to) { // lay one finished picture over another buffer, or on the screen
+      gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.useProgram(Pr.p); gl.uniform1i(Pr.u.a, 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.bindVertexArray(fv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
+    }
+    const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+    function frame(s, i) {
+      buffers(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb.many);
+      if (i) { const x = (halton(i, 2) - 0.5) * 2 / W, y = (halton(i, 3) - 0.5) * 2 / H, m = Float32Array.from(s.vp); for (let c = 0; c < 16; c += 4) { m[c] += x * m[c + 3]; m[c + 1] += y * m[c + 3]; } s = { ...s, vp: m }; }
+      scene(s);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb.many); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb.one); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
+    }
+    function render(s) { frame(s, 0); copy(tex[0], null); held = s; shown = 1; }
+    function refine() { // true while there is more to gain
+      if (!held || !deep || shown >= REST) return false;
+      if (shown === 1) copy(tex[0], fb.sum); // the frame on screen is the first of the set
+      frame(held, shown); gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 1 / (shown + 1)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); copy(tex[0], fb.sum); gl.disable(gl.BLEND);
+      shown++; copy(tex[1], null); return shown < REST;
+    }
     /* s: { vp, eye, bg, lift (0 together … 1 lifted apart), off: { part: [x,y,z] } } */
-    function render(s) {
+    function scene(s) {
       gl.viewport(0, 0, W, H); gl.clearColor(s.bg[0], s.bg[1], s.bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
       gl.useProgram(Fl.p); gl.uniformMatrix4fv(Fl.u.vp, false, s.vp); gl.uniform1f(Fl.u.y, head.floor.y); gl.uniform1f(Fl.u.r, head.floor.r);
@@ -163,7 +203,7 @@ window.GS1Real = (() => {
       }
       gl.bindVertexArray(null);
     }
-    return { gl, render, size(w, h) { W = w; H = h; if (canvas.width !== w) canvas.width = w; if (canvas.height !== h) canvas.height = h; } };
+    return { gl, render, refine, size(w, h) { W = w; H = h; held = null; if (canvas.width !== w) canvas.width = w; if (canvas.height !== h) canvas.height = h; } };
   }
   return { create };
 })();
