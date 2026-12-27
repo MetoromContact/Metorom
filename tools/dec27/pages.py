@@ -9,7 +9,7 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-{'<meta name="build" content="dec27 about on home">' if build else ''}
+{'<meta name="build" content="dec27 stand on home">' if build else ''}
 <script>/* always the secure address, then the visitor's language before anything is drawn */if(location.protocol==="http:"&&/(^|\\.)metorom\\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5));(function(k,l){{l=new URLSearchParams(location.search).get("lang");try{{if(l==="en"||l==="ja")localStorage.setItem(k,l);else l=localStorage.getItem(k)}}catch(e){{}}document.documentElement.lang=l==="en"?"en":"ja"}})("metorom-sculptural-language")</script>
 <script src="/assets/textedit/preview.js?v=4"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,14 +20,14 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/fonts/inter.css?v=3">
-<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=4">
 {'<link rel="stylesheet" href="/assets/footer.css?v=5">' if footer else ''}{extra}
 </head>
 <body{bodyattr}>
 {body}
 {'<div id="mt-footer"></div>' if footer else ''}
-<script src="/assets/shell.js?v=2"></script>
-{scripts}<script defer src="/assets/nav-pill.js?v=4"></script>{'<script defer src="/assets/dart-send.js?v=2"></script><script defer src="/assets/footer.js?v=12"></script>' if footer else ''}
+<script src="/assets/shell.js?v=3"></script>
+{scripts}<script defer src="/assets/nav-pill.js?v=5"></script>{'<script defer src="/assets/dart-send.js?v=2"></script><script defer src="/assets/footer.js?v=13"></script>' if footer else ''}
 </body>
 </html>
 '''
@@ -43,14 +43,13 @@ HOME='''<main class="home" id="top">
   </div>
   <h1 class="big"><span class="hth-root"><span class="hth-text"></span><canvas class="hth-dots" aria-hidden="true"></canvas></span></h1>
 </main>
-<section class="about" id="about">
-  <h2 class="big" data-fade>'''+two('We design sound<br>people can live in.','人が暮らせる音を、<br>デザインする。')+'''</h2>
-  <div class="about__pic" data-fade><img src="/assets/about/field.webp" srcset="/assets/about/field-m.webp 900w, /assets/about/field.webp 1800w" sizes="93vw" width="1800" height="1200" alt="" data-alt-en="Two Ground Sound I speakers in a field below the mountains" data-alt-ja="山のふもとの草原に置かれた2台の地音Ⅰ" loading="lazy"></div>
-  <ol>
-    <li data-fade><h3>'''+two('Why we started','はじまり')+'''</h3><p class="lead">'''+two('The world got loud. Noise, speed and information reach us all at once, and our senses lose their balance. We started metorom to bring that balance back.','世界は、騒がしくなりました。音も、速さも、情報も、いちどに押し寄せて、感覚の調和が崩れていく。それを取り戻すために、metoromを始めました。')+'''</p></li>
-    <li data-fade><h3>'''+two('What we make','つくるもの')+'''</h3><p class="lead">'''+two('Speakers shaped by how people sit, move and listen, designed in Kyoto with nature, tradition and quality in mind.','人の座り方、動き方、聴き方から形づくるスピーカー。自然と、伝統と、品質を大切に、京都でデザインしています。')+'''</p></li>
-    <li data-fade><h3>'''+two('The future we want','めざす未来')+'''</h3><p class="lead">'''+two('A world where people, spaces and objects are in harmony, with time to play, to remember and to listen together.','人と、空間と、ものが調和する世界。遊び、思い出し、ともに耳を傾ける時間のある世界です。')+'''</p></li>
-  </ol>
+<section class="stand">
+  <h2 class="big" data-fade><span class="en">What we stand for</span><span class="ja">私たちが大切にすること</span></h2>
+  <ul>
+    <li data-fade><h3><span class="en">People first</span><span class="ja">まず、人から</span></h3><p class="lead"><span class="en">We start with how people sit, move and listen. Then we shape the sound to fit.</span><span class="ja">人がどう座り、動き、耳を傾けるか。そこから音の形を決めていきます。</span></p></li>
+    <li data-fade><h3><span class="en">Made to change</span><span class="ja">変化とともに</span></h3><p class="lead"><span class="en">Life never stands still. What we make can move, adapt and grow with you.</span><span class="ja">暮らしは、いつも動いています。私たちのつくるものも、あなたと一緒に動き、変わり、育ちます。</span></p></li>
+    <li data-fade><h3><span class="en">In harmony</span><span class="ja">響きあうこと</span></h3><p class="lead"><span class="en">People, spaces and objects that resonate with each other. That is what we are working towards.</span><span class="ja">人と、空間と、ものが響きあうこと。それが、私たちの目指すところです。</span></p></li>
+  </ul>
 </section>'''
 HS='''<script src="/assets/dots.js?v=1"></script><script src="/assets/home.js?v=2"></script><script src="/assets/dot-scenes.js?v=1"></script>
 '''
@@ -62,7 +61,7 @@ SHOP='''<main class="shop">
       <span class="shop__txt"><span class="shop__name">'''+two('Ground Sound I','地音Ⅰ')+'''</span><span class="shop__sub">'''+two('Waiting list open','ウェイティングリスト受付中')+'''</span></span>
       <span class="shop__view">'''+PLUS+two('Take a look','詳しく見る')+'''</span></a>
     <footer class="shop__foot">
-      <div><p>'''+two('Site','サイト')+'''</p><ul><li><a href="/">'''+two('Home','ホーム')+'''</a></li><li><a href="/#about">'''+two('About','私たちについて')+'''</a></li><li><a href="/contact/">'''+two('Contact','お問い合わせ')+'''</a></li></ul></div>
+      <div><p>'''+two('Site','サイト')+'''</p><ul><li><a href="/">'''+two('Home','ホーム')+'''</a></li><li><a href="/contact/">'''+two('Contact','お問い合わせ')+'''</a></li></ul></div>
       <div><p>'''+two('Company','会社情報')+'''</p><ul translate="no"><li>合同会社カタピラ</li><li>京都府京都市富永町139-2</li><li>ギオンサンビル4階A</li></ul></div>
       <div class="shop__brand"><b translate="no">metorom</b><a href="https://www.instagram.com/metorom.kyoto/" target="_blank" rel="noopener">Instagram</a></div>
       <div class="shop__legal"><a href="mailto:contact@metorom.com">contact@metorom.com</a><span translate="no">© 2026 合同会社カタピラ</span></div>
