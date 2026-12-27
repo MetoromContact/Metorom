@@ -28,87 +28,77 @@
      ]
     },
     {
-     "title": "About",
-     "title_ja": "私たちについて",
+     "title": "What we stand for",
+     "title_ja": "私たちが大切にすること",
      "items": [
       {
-       "id": "about.0.0",
-       "label": "Headline, line 1",
-       "label_ja": "見出し 1行目",
-       "en": "We design sound",
-       "ja": "人が暮らせる音を、",
+       "id": "stand.0",
+       "label": "Section heading",
+       "label_ja": "セクションの見出し",
+       "en": "What we stand for",
+       "ja": "私たちが大切にすること",
        "pv": {
         "dom": 1
        }
       },
       {
-       "id": "about.0.1",
-       "label": "Headline, line 2",
-       "label_ja": "見出し 2行目",
-       "en": "people can live in.",
-       "ja": "デザインする。",
-       "pv": {
-        "dom": 1
-       }
-      },
-      {
-       "id": "about.1",
+       "id": "stand.1",
        "label": "Heading",
        "label_ja": "見出し",
-       "en": "Why we started",
-       "ja": "はじまり",
+       "en": "People first",
+       "ja": "まず、人から",
        "pv": {
         "dom": 1
        }
       },
       {
-       "id": "about.2",
+       "id": "stand.2",
        "label": "Text",
        "label_ja": "文",
-       "en": "The world got loud. Noise, speed and information reach us all at once, and our senses lose their balance. We started metorom to bring that balance back.",
-       "ja": "世界は、騒がしくなりました。音も、速さも、情報も、いちどに押し寄せて、感覚の調和が崩れていく。それを取り戻すために、metoromを始めました。",
+       "en": "We start with how people sit, move and listen. Then we shape the sound to fit.",
+       "ja": "人がどう座り、動き、耳を傾けるか。そこから音の形を決めていきます。",
        "pv": {
         "dom": 1
        },
        "multiline": true
       },
       {
-       "id": "about.3",
+       "id": "stand.3",
        "label": "Heading",
        "label_ja": "見出し",
-       "en": "What we make",
-       "ja": "つくるもの",
+       "en": "Made to change",
+       "ja": "変化とともに",
        "pv": {
         "dom": 1
        }
       },
       {
-       "id": "about.4",
+       "id": "stand.4",
        "label": "Text",
        "label_ja": "文",
-       "en": "Speakers shaped by how people sit, move and listen, designed in Kyoto with nature, tradition and quality in mind.",
-       "ja": "人の座り方、動き方、聴き方から形づくるスピーカー。自然と、伝統と、品質を大切に、京都でデザインしています。",
+       "en": "Life never stands still. What we make can move, adapt and grow with you.",
+       "ja": "暮らしは、いつも動いています。私たちのつくるものも、あなたと一緒に動き、変わり、育ちます。",
        "pv": {
         "dom": 1
        },
        "multiline": true
       },
       {
-       "id": "about.5",
+       "id": "stand.5",
        "label": "Heading",
        "label_ja": "見出し",
-       "en": "The future we want",
-       "ja": "めざす未来",
+       "en": "In harmony",
+       "ja": "響きあうこと",
        "pv": {
         "dom": 1
        }
       },
       {
-       "id": "about.6",
+       "id": "stand.6",
        "label": "Text",
        "label_ja": "文",
-       "en": "A world where people, spaces and objects are in harmony, with time to play, to remember and to listen together.",
-       "ja": "人と、空間と、ものが調和する世界。遊び、思い出し、ともに耳を傾ける時間のある世界です。",
+       "en": "People, spaces and objects that resonate with each other. That is what we are working towards.",
+       "ja": "人と、空間と、ものが響きあうこと。それが、私たちの目指すところです。",
        "pv": {
         "dom": 1
        },
@@ -184,16 +174,6 @@
        "label_ja": "見出し",
        "en": "Home",
        "ja": "ホーム",
-       "pv": {
-        "dom": 1
-       }
-      },
-      {
-       "id": "products.6",
-       "label": "Heading",
-       "label_ja": "見出し",
-       "en": "About",
-       "ja": "私たちについて",
        "pv": {
         "dom": 1
        }
@@ -1090,22 +1070,12 @@
        "label_ja": "列 1 — ホームのリンク"
       },
       {
-       "id": "foot.linkAbout",
-       "label": "Link: About",
-       "label_ja": "リンク：私たちについて",
-       "en": "About",
-       "ja": "私たちについて",
-       "pv": {
-        "footLink": 1
-       }
-      },
-      {
        "id": "foot.linkProduct",
        "label": "Column 1 — Product link",
        "en": "Products",
        "ja": "プロダクト",
        "pv": {
-        "footLink": 2
+        "footLink": 1
        },
        "label_ja": "列 1 — プロダクトのリンク"
       },
@@ -1115,7 +1085,7 @@
        "en": "Contact",
        "ja": "お問い合わせ",
        "pv": {
-        "footLink": 3
+        "footLink": 2
        },
        "label_ja": "列 1 — お問い合わせのリンク"
       },
