@@ -74,7 +74,7 @@ window.GS1Lines = (() => {
   // with blotches and paper grain; the background colour still hides lines behind surfaces
   const FS_WASH = `#version 300 es
   precision highp float;` + NOISE + `
-  uniform vec4 col; uniform vec4 wash; uniform vec3 eye; uniform float seed; uniform int mode; uniform vec3 mcol; uniform vec3 cdir;
+  uniform vec4 col; uniform vec4 wash; uniform vec3 eye; uniform float seed; uniform int mode; uniform vec3 mcol; uniform vec3 cdir; uniform float base;
   in vec3 vW; out vec4 o;
   void main(){
     vec2 fc = gl_FragCoord.xy;
@@ -86,6 +86,7 @@ window.GS1Lines = (() => {
     vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
     if (dot(n, eye - vW) < 0.0) n = -n;
     vec3 L = normalize(vec3(0.75, 0.75, 0.45));
+    if (base < 0.0) { o = vec4(mix(col.rgb, mcol, -base * wash.a), 1.0); return; } // walls and floor: one even wash, whatever the angle
     if (mode == 1) { // marker rendering: decisive flat tones with crisp edges, laid in straight parallel strokes
       // lit from the viewer's upper left, whichever side the camera is on
       vec3 Vd = normalize(vec3(cdir.x, 0.0, cdir.z) + 1e-5), rt = normalize(cross(vec3(0.0, 1.0, 0.0), Vd));
@@ -102,8 +103,8 @@ window.GS1Lines = (() => {
       float u = dot(vW, normalize(vec3(0.8, 0.12, 0.6))), w = vW.y;
       float stroke = noise(vec3(u * 2.4, w * 0.06, seed)) * 0.65 + noise(vec3(u * 6.5, w * 0.1, seed + 7.0)) * 0.35;
       float k = 0.9 + 0.2 * stroke;
-      vec3 c = col.rgb;
-      c = mix(c, mix(col.rgb, mcol, 0.42 * k), b1 * wash.a);
+      vec3 c = mix(col.rgb, mcol, base * wash.a * (0.94 + 0.12 * stroke));
+      c = mix(c, mix(col.rgb, mcol, max(0.42, base + 0.2) * k), b1 * wash.a);
       c = mix(c, mcol * (1.06 - 0.12 * stroke), b2 * wash.a);
       c = mix(c, mcol * (0.42 + 0.08 * stroke), b3 * wash.a);
       // a clean white highlight where the light glances off the surface toward the eye
@@ -139,7 +140,7 @@ window.GS1Lines = (() => {
     attrs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col", "px", "wbase", "seed", "wash", "mode", "mcol", "silW", "silCol", "silMix", "cdir", "pscale", "wmin"]) u[n] = gl.getUniformLocation(p, n);
+    const u = {}; for (const n of ["vp", "model", "lo", "sz", "off", "eye", "crease", "col", "px", "wbase", "seed", "wash", "mode", "mcol", "silW", "silCol", "silMix", "cdir", "pscale", "wmin", "base"]) u[n] = gl.getUniformLocation(p, n);
     return { p, u };
   }
 
@@ -280,7 +281,7 @@ window.GS1Lines = (() => {
           set(F, it); gl.bindVertexArray(it.mesh.fv);
           const w = it.wash || 0, wc = s.wash || [0.3, 0.38, 0.72];
           gl.uniform4f(F.u.wash, wc[0], wc[1], wc[2], w * (it.col[3] > 0 ? Math.min(1, it.col[3] / 0.88) : 0)); gl.uniform1f(F.u.seed, it.seed || 0);
-          gl.uniform1i(F.u.mode, it.mcol ? 1 : 0); if (it.mcol) gl.uniform3fv(F.u.mcol, it.mcol);
+          gl.uniform1f(F.u.base, it.base || 0); gl.uniform1i(F.u.mode, it.mcol ? 1 : 0); if (it.mcol) gl.uniform3fv(F.u.mcol, it.mcol);
           gl.drawElements(gl.TRIANGLES, it.mesh.in, it.mesh.big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
         }
         gl.disable(gl.POLYGON_OFFSET_FILL);
