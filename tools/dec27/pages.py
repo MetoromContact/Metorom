@@ -9,9 +9,9 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-{'<meta name="build" content="dec27 stand on home">' if build else ''}
+{'<meta name="build" content="dec27 editor preview">' if build else ''}
 <script>/* always the secure address, then the visitor's language before anything is drawn */if(location.protocol==="http:"&&/(^|\\.)metorom\\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5));(function(k,l){{l=new URLSearchParams(location.search).get("lang");try{{if(l==="en"||l==="ja")localStorage.setItem(k,l);else l=localStorage.getItem(k)}}catch(e){{}}document.documentElement.lang=l==="en"?"en":"ja"}})("metorom-sculptural-language")</script>
-<script src="/assets/textedit/preview.js?v=4"></script>
+<script src="/assets/textedit/preview.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="{dja}">

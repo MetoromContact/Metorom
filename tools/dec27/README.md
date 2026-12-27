@@ -7,4 +7,5 @@ Nothing here is served on the site. Paths inside the scripts point to `/tmp/...`
 - `dots/`: `ex.py` and `tw.py` draw the three scenes, `pts.py` turns them into points (`assets/home/dots.bin`). `ex.py` needs the site as it was before PR #106 (commit `aae8016^1`), with the scene functions exposed. `t.html` is the tower scene.
 - `scene.py`, `export.py`, `lineup.py`: product pictures for the line-up.
 - `tests/`: Playwright checks against `localhost:8080`. `t1.py` is the main one (forms with a fake service, console and CSP problems, dead links, no WebGL). `p2.py` takes screenshots of the landing and products pages, `f2.py` of every film chapter, `al.py` of the speaker close up. `go.py` / `G.sh` take screenshots at given scroll positions.
+  `ed.py` edits every text in the editor and checks that it shows on the real page.
 - `preview/`: `build.py` makes the offline version that opens by double click, `t.py` clicks through it.

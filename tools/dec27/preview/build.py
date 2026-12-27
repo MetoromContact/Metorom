@@ -30,7 +30,7 @@ for r,_,fs in os.walk(O):
         elif n.endswith('.html'):
             s=open(p).read(); d=rel.count('/'); b='../'*d; site='/'+os.path.dirname(rel)+('/' if d else '')
             s=re.sub(r'\s*<meta http-equiv="Content-Security-Policy"[^>]*>','',s,count=1); s=re.sub(r'<link rel="preload"[^>]*>','',s); s=re.sub(r'<link rel="canonical"[^>]*>','',s)
-            s=s.replace('<script src="/assets/textedit/preview.js?v=4"></script>','')
+            s=s.replace('<script src="/assets/textedit/preview.js?v=5"></script>','')
             i=s.index('<meta name="referrer"'); s=s[:i]+f'<script>window.__B="{b}";window.__P="{site}"</script><script src="{b}assets/offline.js"></script>\n'+s[i:]
             s=re.sub(r'((?:src|href)=")/((?:assets|images)/[^"?]*)(\?v=\d+)?"',lambda m:f'{m[1]}{b}{m[2]}"',s)
             s=re.sub(r'(srcset=")([^"]*)"',lambda m:m[1]+re.sub(r'(^|, )/',lambda q:q[1]+b,m[2])+'"',s); s=s.replace(' crossorigin src=',' src='); open(p,'w').write(s)
