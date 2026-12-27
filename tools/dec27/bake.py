@@ -57,11 +57,28 @@ def core():
             quad(p(-2.8,i,2.72),p(-2.8,i+1,2.72),p(4.35,i+1,2.72),p(4.35,i,2.72)); quad(p(4.35,i,2.72),p(4.35,i+1,2.72),[4.35,9.2,s*9.17],[4.35,9.2,s*9.17])
     return np.array(V,float),np.array(F)
 CORE=core()
+from scipy.spatial import cKDTree
+def even(p,nn,i,rad,vals=(),sharp=.80,it=3,k=320):
+    # read the surface off points spread evenly over it, so long thin triangles do not count more than their neighbours
+    a,b,c=p[i[:,0]],p[i[:,1]],p[i[:,2]]; cr=np.cross(b-a,c-a); l=np.linalg.norm(cr,axis=1); ar=l/2; rs=np.random.default_rng(1)
+    m=int(min(400000,ar.sum()*k/(np.pi*(1.6*rad)**2)*1.0)); f=rs.choice(len(i),m,p=ar/ar.sum()); u,w=rs.random((2,m)).astype(np.float32); fl=u+w>1; u[fl],w[fl]=1-u[fl],1-w[fl]; bc=np.c_[1-u-w,u,w]
+    sp=np.einsum('ij,ijk->ik',bc,p[i[f]]); sn=(cr[f]/l[f,None]); sm=np.einsum('ij,ijk->ik',bc,nn[i[f]]); sn=(sm/np.maximum(1e-9,np.linalg.norm(sm,axis=1))[:,None]).astype(np.float32)
+    d,j=cKDTree(sp).query(p,k=k); g=np.exp(-d*d/(2*(rad*.62)**2)).astype(np.float32); n=nn.astype(np.float32).copy()
+    def wt(): return g*np.clip((np.einsum('ik,ijk->ij',n,sn[j])-sharp)/(1-sharp),0,1)
+    for _ in range(it):
+        w=wt(); q=np.einsum('ij,ijk->ik',w,sn[j]); L=np.linalg.norm(q,axis=1); n=np.where((L>1e-6)[:,None],q/np.maximum(1e-9,L)[:,None],n)
+    w=wt(); sw=w.sum(1); out=[]
+    for v in vals: sv=(bc*v[i[f]]).sum(1); out.append(np.where(sw>1e-6,(w*sv[j]).sum(1)/np.maximum(1e-9,sw),v))
+    print('  samples',m,flush=True); return n.astype(float),out
 G={}
 for k,(v,f) in P.items():
     v,f=weld(v,f)
-    if k in('housing','podL','podR','horn','plate','beams'): v,f=split(v,f,dict(housing=1.5,beams=.8,plate=1.0,horn=.8).get(k,.7))
-    G[k]=corners(v,f); print(k,len(v),len(f),len(G[k][0]),flush=True)
+    if k in('housing','podL','podR','horn','plate','beams'): v,f=split(v,f,dict(housing=1.5,beams=.8,plate=1.0,horn=.42).get(k,.7))
+    G[k]=corners(v,f); 
+    if k in('horn','podL','podR'): p,nn,i,fn=G[k]; G[k]=(p,even(p,nn,i,.30 if k=='horn' else .24,sharp=.87 if k=='horn' else .8,it=2)[0],i,fn)
+    if k in('podL','podR'): # the housings are true cylinders: use the exact direction there
+        p,nn,i,fn=G[k]; c=9.17 if p[:,2].mean()>0 else -9.17; q=np.c_[np.zeros(len(p)),p[:,1]-9.2,p[:,2]-c]; R_=np.linalg.norm(q,axis=1); q/=np.maximum(1e-9,R_)[:,None]; m=((q*nn).sum(1)>.97)&(R_>R_.max()-.06); nn[m]=q[m]; print('  exact',k,m.sum(),len(m)); G[k]=(p,nn,i,fn)
+    print(k,len(v),len(f),len(G[k][0]),flush=True)
 FL=-7.92
 def scene(ex):
     vs=[];fs=[];n=0
@@ -111,7 +128,8 @@ for k,(p,nn,i,fn) in G.items():
             sm=np.zeros(nw); ct=np.zeros(nw); w=a.copy(); sv=np.bincount(wk,a,nw)/np.bincount(wk,minlength=nw)
             x,y=wk[E[:,0]],wk[E[:,1]]; np.add.at(sm,y,sv[x]); np.add.at(ct,y,1); np.add.at(sm,x,sv[y]); np.add.at(ct,x,1); t=sm/np.maximum(ct,1); d=np.abs(sv-t)<.35; a=np.where(d[wk],a*.5+t[wk]*.5,a)
         return a
-    if k in('housing','horn','podL','podR'): h0,h1=(calm(heal(a0),5),calm(heal(a1),5)) if k=='horn' else (heal(a0),heal(a1))
+    if k=='housing': h0,h1=heal(a0),heal(a1)
+    elif k in('horn','podL','podR'): h0,h1=even(p,nn,i,.42 if k=='horn' else .35 if k!='housing' else .8,(heal(a0),heal(a1)),sharp=.7)[1]
     else: h0,h1=a0,a1
     keep=(see[i].max(1)>.004); i=i[keep]; used,inv=np.unique(i,return_inverse=True); i=inv.reshape(-1,3); p,nn,a0,a1=p[used],nn[used],h0[used],h1[used]
     q=np.zeros((len(p),12),np.uint8); q[:,0:6]=np.round((p-lo)/size*65534-32767).astype('<i2').view(np.uint8).reshape(-1,6)

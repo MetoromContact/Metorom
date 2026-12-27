@@ -1,0 +1,50 @@
+<!doctype html><body style="margin:0"><canvas id=c></canvas><script src="/assets/gs1-lines.js"></script><script>
+/* The three landing drawings, made with the product page's own sketch renderer and the same settings it uses for the speaker and the people. */
+const INK=[.118,.141,.537],BG=[.957,.953,.937],PAPER=[.90,.905,.955],BLUE=[.17,.20,.62],DARK=[.13,.13,.16],GREY=[.55,.58,.72];
+const CAM={nature:{K:10,e:[-3.4,3.5,13.6],t:[0,2.72,0],f:.445},tradition:{K:12.5,e:[4.4,3.3,10.2],t:[.02,1.86,.1],f:.50},quality:{K:11,e:[-6.9,6.4,8.3],t:[.05,1.42,.05],f:.60}};
+(async()=>{const cv=document.getElementById('c'),L=await GS1Lines.create(cv,'/assets/model/gs1.bin'),M=L.M;
+const rnd=(s=>()=>(s=Math.sin(s*91.7+3.1)*43758.5453,s-=Math.floor(s)))(.37);
+window.go=async(n,size,dpr)=>{const {K,e:e0,t:t0,f}=CAM[n],d=await(await fetch('/'+n+'.json')).json(),items=[],lines=[],S=v=>v.map(x=>x*K),e=S(e0),t=S(t0);
+const mk=k=>L.mesh(S(d[k].p),d[k].i);
+// an object, exactly as the film draws the speaker: white where lit, blue marker in the shade, black outline
+const obj=(mesh,o={})=>items.push({mesh,m:null,col:[.10,.11,.22,.88],solid:true,sketch:true,w:.7,seed:.5,wash:1,mcol:BLUE,silW:2.4,shadow:false,...o});
+// see-through pen drawing, exactly as the film draws the people
+const pen=(mesh,o={})=>items.push({mesh,m:null,col:[...INK,1],solid:true,sketch:true,xray:.2,wash:0,w:1.2,seed:1.7,shadow:false,...o});
+// freehand strokes along given points
+const strokes=(ps,o={})=>{const P=[],I=[];for(const q of ps)for(let i=0;i<q.length;i++){P.push(...S(q[i]));const j=P.length/3-1;if(i<q.length-1)I.push(j,j+1,j)}items.push({mesh:L.mesh(P,I),m:null,col:[...INK,.8],solid:false,sketch:true,w:.9,seed:3.3,wash:0,...o})};
+// a construction line runs past both ends
+const past=(a,b,k=.12)=>[a.map((v,i)=>v-(b[i]-v)*k),b.map((v,i)=>v+(v-a[i])*k)];
+const seg=(a,b,m=14)=>Array.from({length:m+1},(_,i)=>a.map((v,k)=>v+(b[k]-v)*i/m));
+const ring=(x,y,z,r,a0=0,a1=6.45,m=44)=>Array.from({length:m+1},(_,i)=>{const a=a0+(a1-a0)*i/m;return[x+r*Math.cos(a),y,z+r*Math.sin(a)]});
+const dash=(a,b,p=.16,q=.09)=>{const l=Math.hypot(...a.map((v,i)=>b[i]-v)),o=[];for(let s=0;s<l;s+=p+q)o.push(seg(a.map((v,i)=>v+(b[i]-v)*s/l),a.map((v,i)=>v+(b[i]-v)*Math.min(1,(s+p)/l)),4));return o};
+const grid=(y,r,st)=>{const g=[];for(let v=-r;v<=r+1e-6;v+=st){g.push(...S([v,y,-r]),...S([v,y,r]),...S([-r,y,v]),...S([r,y,v]))}lines.push({set:L.lines(g),col:[...INK,.13]})};
+let fy=0;
+if(n==='nature'){fy=0;grid(0,9,.9);const c=await(await fetch('/crown.json')).json();
+ pen(mk('bark'),{wash:1,mcol:BLUE,xray:0,silW:1.6,w:.8,crease:-2});
+ strokes(c.lines,{w:2.3,col:[...INK,1]});strokes(c.lines.map(q=>q.map(([x,y,z])=>[x*1.012+.012,y+.018,z*.98])),{w:.9,col:[...INK,.6],seed:9.1});
+ for(const kind of[0,1]){const P=[],I=[];for(const q of c.leaves)if(q[1]===kind){const o=P.length/3,m=q[0].length;for(const v of q[0])P.push(...S(v));for(let i=1;i<m-1;i++)I.push(o,o+i,o+i+1)}
+  items.push({mesh:L.mesh(P,I),m:null,col:[...INK,.95],solid:true,sketch:true,w:.6,seed:4+kind,wash:kind?1:0,base:kind?-.85:0,mcol:BLUE,crease:-2,silW:1.1,shadow:false})}
+ // construction: the circle the crown was set out with, its centre lines
+ const R=2.02,cy=3.45,C=[];for(let i=0;i<=70;i++){const a=i/70*6.6+.4;C.push([R*Math.cos(a),cy+R*.97*Math.sin(a),0])}strokes([C],{w:.45,col:[...INK,.45]});strokes([seg([0,-.0,0],[0,5.85,0]),seg([-2.4,cy,0],[2.4,cy,0])],{w:.4,col:[...INK,.34]});
+ strokes([ring(0,0,0,.55),ring(0,.0,0,1.5,0,6.5)],{w:.45,col:[...INK,.4]});
+}
+if(n==='tradition'){
+ obj(mk('tim'),{mcol:BLUE,w:.6,silW:1.9});obj(mk('tile'),{mcol:BLUE,w:.55,silW:2});obj(mk('red'),{mcol:BLUE,base:-.80,w:.6,silW:1.6,crease:-2});obj(mk('wht'),{wash:0,w:.6,silW:1.6});
+ obj(mk('drum'),{mcol:DARK,w:.7});obj(mk('skin'),{wash:0,w:.8,silW:1.8});obj(mk('br'),{mcol:DARK,w:.3,silW:0,shadow:false});
+ pen(mk('lw'),{xray:0,w:.75,silW:1.7,wash:1,mcol:[.95,.35,.3],col:[.85,0,0,1],silCol:[.8,0,0],shadow:false});pen(mk('lr'),{xray:0,w:.75,silW:1.7,wash:1,mcol:[.95,.35,.3],col:[.85,0,0,1],shadow:false});obj(mk('dk'),{mcol:DARK,w:.3,silW:1,shadow:false});pen(mk('rope'),{xray:0,w:.6,shadow:false});
+ strokes(d.rings.map(([x,y,z,r])=>ring(x,y,z,r,0,6.3,24)),{w:.5,col:[.85,0,0,.8]});
+}
+if(n==='quality'){grid(0,9,.9);
+ obj(mk('side'),{w:.8,silW:2.6});obj(mk('raw'),{w:.7,silW:2.0});obj(mk('mill'),{wash:0,w:.5,silW:1,shadow:false});
+ obj(mk('steel'),{mcol:DARK,w:.6,silW:2.4});obj(mk('sh'),{mcol:BLUE,w:.6,silW:2.4});obj(mk('scr'),{mcol:DARK,w:.4,silW:1});obj(mk('ins'),{wash:0,w:.6,silW:1.8});obj(mk('chip'),{mcol:BLUE,base:.2,w:.45,silW:1.1,shadow:false});
+ // arcs the inserts leave on the finished face
+ const z=2*.95-.16+.006,R=.95,A=[];for(const xc of[-1.25,.25])for(let y0=-3.2;y0<3;y0+=.135){let run=[];for(let i=0;i<=40;i++){const a=(.03+.94*i/40)*Math.PI,x=xc+R*Math.cos(a),y=y0+R*Math.sin(a),ok=(xc<0?x<-.71:y>-.15)&&Math.abs(y)<1.65&&x>-2.15&&!(xc>0&&Math.hypot(x-.25,y+.15)<.98);if(ok)run.push([x,z,-y]);else{if(run.length>2)A.push(run);run=[]}}if(run.length>2)A.push(run)}
+ strokes(A,{w:.5,col:[...INK,.55]});
+ // construction: edges run past the corners, spindle axis, turning and feed arrows, a dimension line
+ const X=2.2,Y=1.7,T=1.9,C=[];C.push(past([-X,0,Y],[X,0,Y],.10),past([-X,T,Y],[X,T,Y],.10),past([-X,0,-Y],[-X,0,Y],.12),past([-X,T,-Y],[-X,T,Y],.12),past([-X,0,Y],[-X,T,Y],.25),past([X,0,Y],[X,T,Y],.25),past([-X,0,-Y],[-X,T,-Y],.25));strokes(C.map(([a,b])=>seg(a,b,24)),{w:.45,col:[...INK,.5]});
+ strokes([...dash([.25,T-.9,.15],[.25,5.6,.15],.30,.12)],{w:.5,col:[...INK,.6]});
+ const q=ring(.25,3.05,.15,.98,-.6,3.9,40),l=q[q.length-1];strokes([q,[l,[l[0]-.05,l[1]+.13,l[2]-.24]],[l,[l[0]+.20,l[1]-.06,l[2]-.14]]],{w:1.0,col:[...INK,.85]});
+ const dy=-.0,dz=Y+.62;strokes([seg([-X,dy,dz],[X,dy,dz],20),seg([-X,dy,Y+.12],[-X,dy,dz+.14],6),seg([X,dy,Y+.12],[X,dy,dz+.14],6),[[-X,dy,dz],[-X+.2,dy,dz-.08]],[[-X,dy,dz],[-X+.2,dy,dz+.08]],[[X,dy,dz],[X-.2,dy,dz-.08]],[[X,dy,dz],[X-.2,dy,dz+.08]]],{w:.6,col:[...INK,.7]});
+}
+const v=[e[0]-t[0],0,e[2]-t[2]],l=Math.hypot(v[0],v[2]),D=[v[0]/l,0,v[2]/l],r=[D[2],0,-D[0]];L.size(size,size);
+const go=()=>L.render({eye:e,target:t,fov:f,bg:BG,items,lines,crease:.82,dpr,silCol:[.05,.05,.09],shadow:0&&{L:[D[0]*.9-r[0]*.35,1.25,D[2]*.9-r[2]*.35],y:0,a:1}});go();go();return cv.toDataURL('image/png')};window.ok=1})()</script>
