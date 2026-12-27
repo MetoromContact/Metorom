@@ -9,6 +9,19 @@
   };
   const lang = () => ((document.documentElement.lang || "").toLowerCase().startsWith("ja") ? "ja" : "en");
   const txt = (k) => { const pv = window.MTTextPreview && window.MTTextPreview.waitlist && window.MTTextPreview.waitlist(lang()); return (pv && pv[k] != null ? pv[k] : COPY[lang()][k]); };
+  // How many people are on the list: the number kept in content/waitlist.json ({"count": 0} hides the line).
+  // It is typed in by hand from the real sign-up emails; after joining, the visitor's own page counts them in.
+  const countBox = document.querySelector(".sc-waitlist__count"), num = countBox && countBox.querySelector("b"); let people = 0;
+  const showCount = (n, from = 0) => {
+    if (!countBox || !(n > 0)) return; people = n; countBox.hidden = false;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { num.textContent = n.toLocaleString(); return; }
+    let t0 = 0; const step = (t) => { t0 ||= t; const k = Math.min(1, (t - t0) / 900); num.textContent = Math.round(from + (n - from) * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  if (countBox) fetch("/content/waitlist.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => {
+    const n = Math.floor(+j.count) || 0; if (!(n > 0)) return; countBox.hidden = false; num.textContent = "0";
+    new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { io.disconnect(); showCount(n); } }).observe(countBox);
+  }).catch(() => {});
   document.addEventListener("submit", async (ev) => {
     const form = ev.target;
     if (!form.classList || !form.classList.contains("sc-waitlist__form")) return;
@@ -29,7 +42,7 @@
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || j.success === false) throw new Error(j.message || r.status);
-      say("done", "done"); form.reset(); form.classList.add("is-done");
+      say("done", "done"); form.reset(); form.classList.add("is-done"); if (people) showCount(people + 1, people);
     } catch (e) {
       say("error", "error");
     }

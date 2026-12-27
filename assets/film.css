@@ -6,13 +6,12 @@
 .mf__canvas{position:absolute;left:0;top:0;display:block;transform-origin:0 0;will-change:transform}
 .mf__copy{position:absolute;inset:0;pointer-events:none}
 .mf__part{position:absolute;left:0;top:0;width:min(360px,27vw);--v:0;visibility:hidden;will-change:transform}
-.mf__title{margin:0;font-size:clamp(1.7rem,2.7vw,2.9rem);line-height:1.04;font-weight:600;letter-spacing:-.028em;text-transform:uppercase;white-space:pre-line;word-break:keep-all;width:max-content;max-width:calc(100vw - 48px);opacity:min(1,calc(var(--v) * 1.6));-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--v) * 140% - 40%),transparent calc(var(--v) * 140%));mask-image:linear-gradient(90deg,#000 calc(var(--v) * 140% - 40%),transparent calc(var(--v) * 140%))}
+.mf__title{margin:0;font-size:clamp(1.9rem,3.1vw,3.6rem);line-height:1.04;font-weight:600;letter-spacing:-.028em;text-transform:uppercase;white-space:pre-line;word-break:keep-all;width:max-content;max-width:calc(100vw - 48px);opacity:min(1,calc(var(--v) * 1.6));-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--v) * 140% - 40%),transparent calc(var(--v) * 140%));mask-image:linear-gradient(90deg,#000 calc(var(--v) * 140% - 40%),transparent calc(var(--v) * 140%))}
 .mf__part.is-leaving .mf__title{-webkit-mask-image:none;mask-image:none}
-.mf__body{margin:14px 0 0;font-size:clamp(.95rem,1.05vw,1.15rem);line-height:1.55;max-width:30em;opacity:var(--v);transform:translateY(calc((1 - var(--v)) * 6px))}
 .mf__part--detail .mf__title,.mf__part--detail .mf__body,.mf__part--intro .mf__title,.mf__part--intro .mf__body{text-shadow:0 0 18px var(--mf-top,#f2f2f2),0 0 36px var(--mf-top,#f2f2f2)}
-.mf__part--detail .mf__title{font-size:clamp(1.45rem,2.15vw,2.35rem)}
+.mf__part--detail .mf__title{font-size:clamp(1.8rem,3.1vw,3.6rem)}
 .mf__part--intro{width:min(330px,22vw)}
-.mf__part--intro .mf__title{font-size:clamp(1.9rem,3.2vw,3.4rem);line-height:1.02}
+.mf__part--intro .mf__title{font-size:clamp(2.2rem,4.2vw,4.8rem);line-height:1.02}
 .mf__part--scene{top:clamp(104px,16vh,170px);left:clamp(24px,5vw,80px);width:auto;max-width:80vw}
 .mf__part--scene .mf__title{font-size:clamp(2.1rem,4.2vw,4.5rem);line-height:1.02}
 .mf.is-dark{color:#fff}
@@ -25,7 +24,7 @@
 .mf.is-portrait .mf__part--detail .mf__title,.mf.is-portrait .mf__part--detail .mf__body,.mf.is-portrait .mf__part--intro .mf__title,.mf.is-portrait .mf__part--intro .mf__body{text-shadow:none}
 /* line film: the words sit straight on the paper, with no glow or box behind them */
 .mf--lines .mf__title,.mf--lines .mf__body,.mf--lines.is-dark .mf__title,.mf--lines.is-dark .mf__body{text-shadow:none!important}
-.mf--nogl .mf__stage{background:#f4f3ef url(/assets/film/d/f0001.webp) center/contain no-repeat}
+.mf--nogl .mf__stage{background:#f4f3ef url(/assets/lineup/gs1.webp) center/min(80vw,900px) no-repeat}
 /* phones: the drawing fades into the paper above the words, so text never sits on dense lines */
 .mf--lines.is-portrait .mf__canvas{-webkit-mask-image:linear-gradient(#000 0,#000 58%,transparent 76%);mask-image:linear-gradient(#000 0,#000 58%,transparent 76%)}
 
@@ -34,18 +33,16 @@
 .mf--lines.is-portrait .mf__mark{width:30vw;right:5%;bottom:4%}
 @media (prefers-reduced-motion:reduce){.mf__mark{transition:none}}
 
-/* ink overlays on the legs (brush 人 → horn leg, raindrop → midrange leg), drawn over the film in its ink colour */
-.mf__ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s ease}
-/* the reason: a short follow-up line that fades in after the claim (--r is set by film-lines.js) */
-.mf__why{margin:8px 0 0;font-size:clamp(.95rem,1.05vw,1.15rem);line-height:1.55;max-width:30em;opacity:calc(var(--r,0) * .7);transform:translateY(calc((1 - var(--r,0)) * 8px))}
-.mf__part--detail .mf__why,.mf__part--intro .mf__why,.mf.is-dark .mf__why{text-shadow:0 0 18px var(--mf-top,#f2f2f2),0 0 36px var(--mf-top,#f2f2f2)}
-.mf.is-portrait .mf__part--detail .mf__why,.mf.is-portrait .mf__part--intro .mf__why,.mf--lines .mf__why{text-shadow:none!important}
-
 /* driver headings: a wave through the top of the letters */
 .mf__title--wave{color:transparent;-webkit-text-fill-color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='%23CDD0EE' d='M0 0H100V35C83 35 67 13 50 13S17 35 0 35Z'/%3E%3C/svg%3E") 0 0/var(--wl) .7em repeat-x,#101d8f;-webkit-background-clip:text;background-clip:text;animation:mftw var(--dur) linear infinite paused}
 .is-shown .mf__title--wave{animation-play-state:running}
 @keyframes mftw{to{background-position:var(--wl) 0,0 0}}
 @media (prefers-reduced-motion:reduce){.mf__title--wave{animation:none}}
 
-/* Japanese lines break after 、 first, never inside a word unless there is no other way */
-html:lang(ja) :is(.mf__body,.mf__why){word-break:keep-all;overflow-wrap:anywhere}
+
+
+/* the realistic picture lies over the sketch and dissolves into it */
+.mf__real{z-index:1}.mf__mark,.mf__copy,.mf__fade{z-index:2}
+.mf__mark{z-index:0}
+html:not([lang="en"]) .mf__title{line-height:1.18;letter-spacing:-.01em}
+.mf__part--scene:last-child .mf__title{font-size:clamp(1.8rem,3.3vw,3.7rem)}

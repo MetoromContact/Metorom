@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built": "2026-12-14T05:14Z",
+ "built": "2026-12-27",
  "pages": [
   {
    "id": "home",
@@ -9,221 +9,267 @@
    "url": "/",
    "sections": [
     {
-     "title": "Hero",
-     "title_ja": "ヒーロー",
+     "title": "First screen",
+     "title_ja": "最初の画面",
      "items": [
       {
-       "id": "home.heroBefore",
-       "label": "Words before the changing word",
-       "en": "Designing relationships between",
-       "ja": "",
-       "hint": "English reads “Designing relationships between ___”. Japanese puts its words after the changing word (next field down).",
+       "id": "home.punch",
+       "label": "Main line",
+       "label_ja": "メインの一文",
+       "en": "Building with\n*nature*, *tradition*\nand *quality*.",
+       "ja": "*自然*と、*伝統*と、*品質*と、\nともにつくる。",
        "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "heroBefore"
-         ]
-        ],
-        "reload": 1
+        "home": 1
        },
-       "label_ja": "切り替わる語の前の言葉",
-       "hint_ja": "英語は「Designing relationships between ___」の形です。日本語は切り替わる語の後に言葉が続きます（下の欄）。"
-      },
-      {
-       "id": "home.heroWord1",
-       "label": "Changing word 1",
-       "en": "people.",
-       "ja": "人",
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "heroWord1"
-         ]
-        ],
-        "reload": 1
-       },
-       "label_ja": "切り替わる語 1"
-      },
-      {
-       "id": "home.heroWord2",
-       "label": "Changing word 2",
-       "en": "sound.",
-       "ja": "音",
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "heroWord2"
-         ]
-        ],
-        "reload": 1
-       },
-       "label_ja": "切り替わる語 2"
-      },
-      {
-       "id": "home.heroWord3",
-       "label": "Changing word 3",
-       "en": "space.",
-       "ja": "空間",
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "heroWord3"
-         ]
-        ],
-        "reload": 1
-       },
-       "label_ja": "切り替わる語 3"
-      },
-      {
-       "id": "home.heroWord4",
-       "label": "Changing word 4",
-       "en": "resonance.",
-       "ja": "響き",
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "heroWord4"
-         ]
-        ],
-        "reload": 1
-       },
-       "label_ja": "切り替わる語 4"
-      },
-      {
-       "id": "home.heroAfter",
-       "label": "Words after the changing word",
-       "en": "",
-       "ja": "との関係を",
        "multiline": true,
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "heroAfter"
-         ]
-        ],
-        "reload": 1
-       },
-       "label_ja": "切り替わる語の後の言葉"
-      },
-      {
-       "id": "home.heroTitle",
-       "label": "Whole hero sentence (read out by screen readers and search engines)",
-       "en": "Designing relationships between people, sound, space, and resonance.",
-       "ja": "人と、音と、空間と、響きとの関係をデザイン",
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "heroTitle"
-         ]
-        ],
-        "reload": 1
-       },
-       "label_ja": "ヒーローの文全体（読み上げソフトと検索エンジン用）"
+       "hint": "Words between *stars* are coloured: the first belongs to the first picture, and so on. Keep three.",
+       "hint_ja": "*星印*ではさんだ言葉に色がつきます。1つ目が1枚目の絵に対応します。3つのままにしてください。"
       }
      ]
     },
     {
-     "title": "Chapters",
-     "title_ja": "チャプター",
-     "items": [
-      {
-       "id": "home.natureTitle",
-       "label": "I — nature",
-       "en": "Building around nature,\nin symbiosis.",
-       "ja": "自然と共生して、\nつくる。",
-       "multiline": true,
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "natureTitle"
-         ]
-        ],
-        "reload": 1
-       },
-       "label_ja": "I — 自然"
-      },
-      {
-       "id": "home.traditionTitle",
-       "label": "II — tradition and culture",
-       "en": "Building with\ntradition and culture.",
-       "ja": "伝統と文化と、\nともにつくる。",
-       "multiline": true,
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "traditionTitle"
-         ]
-        ],
-        "reload": 1
-       },
-       "label_ja": "II — 伝統と文化"
-      },
-      {
-       "id": "home.qualityTitle",
-       "label": "III — quality",
-       "en": "Building with\nquality.",
-       "ja": "品質とともに、\nつくる。",
-       "multiline": true,
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "qualityTitle"
-         ]
-        ],
-        "reload": 1
-       },
-       "label_ja": "III — 品質"
-      }
-     ],
-     "note": "In English everything after “Building” or “Building with” is coloured. In Japanese everything before “して、つくる。”, “と、ともにつくる。” or “とともに、つくる。” is coloured. A title without those words is coloured all the way through.",
-     "note_ja": "英語では「Building」「Building with」の後ろがすべて色付きになります。日本語では「して、つくる。」「と、ともにつくる。」「とともに、つくる。」の前がすべて色付きになります。これらの言葉がないタイトルは全体が色付きになります。"
-    },
+     "title": "What we stand for",
+     "title_ja": "私たちが大切にすること",
+     "items": []
+    }
+   ]
+  },
+  {
+   "id": "about",
+   "name": "About",
+   "name_ja": "私たちについて",
+   "url": "/about/",
+   "sections": [
     {
-     "title": "Browser tab and search results",
-     "title_ja": "ブラウザーのタブと検索結果",
+     "title": "Page",
+     "title_ja": "ページ",
      "items": [
       {
-       "id": "home.metaTitle",
-       "label": "Tab title",
-       "en": "metorom — People, sound, and space in resonance",
-       "ja": "metorom — 人と、音と、空間が響きあう。",
+       "id": "about.0.0",
+       "label": "Headline, line 1",
+       "label_ja": "見出し 1行目",
+       "en": "We design sound",
+       "ja": "人が暮らせる音を、",
        "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "metaTitle"
-         ]
-        ],
-        "reload": 1
-       },
-       "label_ja": "タブのタイトル"
+        "dom": 1
+       }
       },
       {
-       "id": "home.metaDescription",
-       "label": "Description in search results",
-       "en": "metorom explores acoustic space design from Kyoto, bringing people, sound, and space into resonance through human-centered and modular design.",
-       "ja": "京都を拠点に、人と、音と、空間の関係を考えるmetorom。人間中心の視点とモジュラー音響設計から、誰もがくつろぎ、心躍る音の世界を目指します。",
-       "multiline": true,
+       "id": "about.0.1",
+       "label": "Headline, line 2",
+       "label_ja": "見出し 2行目",
+       "en": "people can live in.",
+       "ja": "デザインする。",
        "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-landing.json",
-          "metaDescription"
-         ]
-        ],
-        "reload": 1
+        "dom": 1
+       }
+      },
+      {
+       "id": "about.1",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Why we started",
+       "ja": "はじまり",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "about.2",
+       "label": "Text",
+       "label_ja": "文",
+       "en": "The world got loud. Noise, speed and information reach us all at once, and our senses lose their balance. We started metorom to bring that balance back.",
+       "ja": "世界は、騒がしくなりました。音も、速さも、情報も、いちどに押し寄せて、感覚の調和が崩れていく。それを取り戻すために、metoromを始めました。",
+       "pv": {
+        "dom": 1
        },
-       "label_ja": "検索結果の説明文"
+       "multiline": true
+      },
+      {
+       "id": "about.3",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "What we make",
+       "ja": "つくるもの",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "about.4",
+       "label": "Text",
+       "label_ja": "文",
+       "en": "Speakers shaped by how people sit, move and listen, designed in Kyoto with nature, tradition and quality in mind.",
+       "ja": "人の座り方、動き方、聴き方から形づくるスピーカー。自然と、伝統と、品質を大切に、京都でデザインしています。",
+       "pv": {
+        "dom": 1
+       },
+       "multiline": true
+      },
+      {
+       "id": "about.5",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "The future we want",
+       "ja": "めざす未来",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "about.6",
+       "label": "Text",
+       "label_ja": "文",
+       "en": "A world where people, spaces and objects are in harmony, with time to play, to remember and to listen together.",
+       "ja": "人と、空間と、ものが調和する世界。遊び、思い出し、ともに耳を傾ける時間のある世界です。",
+       "pv": {
+        "dom": 1
+       },
+       "multiline": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "products",
+   "name": "Products",
+   "name_ja": "プロダクト",
+   "url": "/products/",
+   "sections": [
+    {
+     "title": "Page",
+     "title_ja": "ページ",
+     "items": [
+      {
+       "id": "products.0",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Products",
+       "ja": "プロダクト",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.1",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Ground Sound I",
+       "ja": "地音Ⅰ",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.2",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Waiting list open",
+       "ja": "ウェイティングリスト受付中",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.3",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Take a look",
+       "ja": "詳しく見る",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.4",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Site",
+       "ja": "サイト",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.5",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Home",
+       "ja": "ホーム",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.6",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "About",
+       "ja": "私たちについて",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.7",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Contact",
+       "ja": "お問い合わせ",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.8",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Company",
+       "ja": "会社情報",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.9",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Open",
+       "ja": "開く",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.10",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Sandwich Speaker",
+       "ja": "サンドイッチスピーカー",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.11",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Coming soon",
+       "ja": "近日公開",
+       "pv": {
+        "dom": 1
+       }
+      },
+      {
+       "id": "products.12",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Taiko",
+       "ja": "太鼓",
+       "pv": {
+        "dom": 1
+       }
       }
      ]
     }
@@ -231,631 +277,175 @@
   },
   {
    "id": "product",
-   "name": "Product",
-   "name_ja": "プロダクト",
+   "name": "Ground Sound I",
+   "name_ja": "地音Ⅰ",
    "url": "/product/",
    "sections": [
     {
-     "title": "Film captions",
-     "title_ja": "フィルムのキャプション",
+     "title": "Film titles",
+     "title_ja": "フィルムの見出し",
      "items": [
       {
        "id": "film.0.title",
-       "label": "1. Opening — heading",
+       "label": "1. Opening",
+       "label_ja": "1. オープニング",
        "en": "Earthed\nSound.",
        "ja": "腰を下せば、\n心は静まる。",
-       "hint": "Line breaks are kept.",
-       "multiline": true,
        "pv": {
         "film": [
          0,
          "title"
         ]
        },
-       "label_ja": "1. オープニング — 見出し",
+       "multiline": true,
+       "hint": "Line breaks are kept.",
        "hint_ja": "改行はそのまま反映されます。"
       },
       {
-       "id": "film.0.body",
-       "label": "1. Opening — text",
-       "en": "A speaker for listening on the floor.",
-       "ja": "床で聴くためのスピーカー。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         0,
-         "body"
-        ]
-       },
-       "label_ja": "1. オープニング — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.0.why",
-       "label": "1. Opening — reason (follows the text)",
-       "en": "Sit low, slow down, and really listen.",
-       "ja": "低く座れば心が落ち着き、音楽が深く聴こえます。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         0,
-         "why"
-        ]
-       },
-       "label_ja": "1. オープニング — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
-      },
-      {
        "id": "film.1.title",
-       "label": "2. Bass cabinet — heading",
-       "en": "Bass Cabinet",
-       "ja": "低域キャビネット",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
+       "label": "2. Bass cabinet",
+       "label_ja": "2. 低音",
+       "en": "Super\nSubwoofer",
+       "ja": "スーパー\nサブウーファー",
        "pv": {
         "film": [
          1,
          "title"
         ]
        },
-       "label_ja": "2. 低域キャビネット — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.1.body",
-       "label": "2. Bass cabinet — text",
-       "en": "The big box plays the deep notes.",
-       "ja": "下の大きな箱が、低い音を鳴らします。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         1,
-         "body"
-        ]
-       },
-       "label_ja": "2. 低域キャビネット — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.1.why",
-       "label": "2. Bass cabinet — reason (follows the text)",
-       "en": "It's sealed, so the bass stays firm, not boomy.",
-       "ja": "密閉なので、低音がぼやけず締まります。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         1,
-         "why"
-        ]
-       },
-       "label_ja": "2. 低域キャビネット — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
+       "multiline": true,
+       "hint": "Line breaks are kept.",
+       "hint_ja": "改行はそのまま反映されます。"
       },
       {
        "id": "film.2.title",
-       "label": "3. Midrange pods — heading",
-       "en": "Midrange Pods",
-       "ja": "中域ポッド",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
+       "label": "3. Midrange",
+       "label_ja": "3. 中域",
+       "en": "Fine-Tuned\nMidrange",
+       "ja": "緻密に\n調律した中域",
        "pv": {
         "film": [
          2,
          "title"
         ]
        },
-       "label_ja": "3. 中域ポッド — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.2.body",
-       "label": "3. Midrange pods — text",
-       "en": "The round pods play voices and instruments.",
-       "ja": "丸いポッドが、声と楽器を鳴らします。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         2,
-         "body"
-        ]
-       },
-       "label_ja": "3. 中域ポッド — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.2.why",
-       "label": "3. Midrange pods — reason (follows the text)",
-       "en": "Their own space keeps singers clear.",
-       "ja": "専用の空間で、歌声がはっきり届きます。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         2,
-         "why"
-        ]
-       },
-       "label_ja": "3. 中域ポッド — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
+       "multiline": true,
+       "hint": "Line breaks are kept.",
+       "hint_ja": "改行はそのまま反映されます。"
       },
       {
        "id": "film.3.title",
-       "label": "4. Midrange leg — heading",
-       "en": "Midrange Leg",
-       "ja": "中域の脚",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
+       "label": "4. Horn",
+       "label_ja": "4. ホーン",
+       "en": "Bi-Radial\nDispersion\nHorn",
+       "ja": "バイラジアル\n拡散ホーン",
        "pv": {
         "film": [
          3,
          "title"
         ]
        },
-       "label_ja": "4. 中域の脚 — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.3.body",
-       "label": "4. Midrange leg — text",
-       "en": "Each pod stands on its own leg, shaped like a raindrop.",
-       "ja": "各ポッドは、雨のしずくの形をした専用の脚で立ちます。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         3,
-         "body"
-        ]
-       },
-       "label_ja": "4. 中域の脚 — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.3.why",
-       "label": "4. Midrange leg — reason (follows the text)",
-       "en": "Kept off the bass box, so its shaking can't blur the voices.",
-       "ja": "低音の箱から離すことで、振動が声を濁らせません。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         3,
-         "why"
-        ]
-       },
-       "label_ja": "4. 中域の脚 — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
+       "multiline": true,
+       "hint": "Line breaks are kept.",
+       "hint_ja": "改行はそのまま反映されます。"
       },
       {
        "id": "film.4.title",
-       "label": "5. The horn — heading",
-       "en": "Horn",
-       "ja": "ホーン",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
+       "label": "5. The legs: three parts",
+       "label_ja": "5. 脚：3つのパート",
+       "en": "Three Parts,\nOne System.",
+       "ja": "3つのパート、\nひとつのシステム。",
        "pv": {
         "film": [
          4,
          "title"
         ]
        },
-       "label_ja": "5. ホーン — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.4.body",
-       "label": "5. The horn — text",
-       "en": "A horn of aged Japanese maple plays the high notes.",
-       "ja": "熟成した日本のメープル材のホーンが、高い音を鳴らします。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         4,
-         "body"
-        ]
-       },
-       "label_ja": "5. ホーン — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.4.why",
-       "label": "5. The horn — reason (follows the text)",
-       "en": "Its shape spreads them evenly, wherever you sit.",
-       "ja": "その形が、どこに座っても音を均一に届けます。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         4,
-         "why"
-        ]
-       },
-       "label_ja": "5. ホーン — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
+       "multiline": true,
+       "hint": "Line breaks are kept.",
+       "hint_ja": "改行はそのまま反映されます。"
       },
       {
        "id": "film.5.title",
-       "label": "6. Horn leg — heading",
-       "en": "Horn Leg",
-       "ja": "ホーンの脚",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
+       "label": "6. Listening scene",
+       "label_ja": "6. 聴くシーン",
+       "en": "Leveled Listening",
+       "ja": "目線をそろえて聴く",
        "pv": {
         "film": [
          5,
          "title"
         ]
        },
-       "label_ja": "6. ホーンの脚 — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.5.body",
-       "label": "6. Horn leg — text",
-       "en": "One leg, drawn from the kanji 人, holds the horn.",
-       "ja": "「人」の字から生まれた1本の脚が、ホーンを支えます。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         5,
-         "body"
-        ]
-       },
-       "label_ja": "6. ホーンの脚 — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.5.why",
-       "label": "6. Horn leg — reason (follows the text)",
-       "en": "It sits at your ear height, where highs sound best.",
-       "ja": "高さは座ったときの耳の位置。高音が一番よく聴こえます。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         5,
-         "why"
-        ]
-       },
-       "label_ja": "6. ホーンの脚 — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
+       "multiline": true,
+       "hint": "Line breaks are kept.",
+       "hint_ja": "改行はそのまま反映されます。"
       },
       {
        "id": "film.6.title",
-       "label": "7. Tuned to your room — heading",
-       "en": "Tuned to Your Room",
-       "ja": "部屋に合わせて整える",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
+       "label": "7. People together",
+       "label_ja": "7. ふたりのシーン",
+       "en": "Together, on the floor",
+       "ja": "床で、ともに",
        "pv": {
         "film": [
          6,
          "title"
         ]
        },
-       "label_ja": "7. 部屋に合わせて整える — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.6.body",
-       "label": "7. Tuned to your room — text",
-       "en": "An amplifier and a small sound computer are built in.",
-       "ja": "アンプと、音を整えるコンピューターを内蔵。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         6,
-         "body"
-        ]
-       },
-       "label_ja": "7. 部屋に合わせて整える — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.6.why",
-       "label": "7. Tuned to your room — reason (follows the text)",
-       "en": "They adjust the sound to fit your room.",
-       "ja": "あなたの部屋に合わせて音を整えます。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         6,
-         "why"
-        ]
-       },
-       "label_ja": "7. 部屋に合わせて整える — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
+       "multiline": true,
+       "hint": "Line breaks are kept.",
+       "hint_ja": "改行はそのまま反映されます。"
       },
       {
        "id": "film.7.title",
-       "label": "8. Three parts, one system — heading",
-       "en": "Three Parts,\nOne System.",
-       "ja": "3つのパート、\nひとつのシステム。",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
+       "label": "8. Ears at horn height",
+       "label_ja": "8. 耳とホーン",
+       "en": "Ears at Horn Height",
+       "ja": "耳とホーンが同じ高さに",
        "pv": {
         "film": [
          7,
          "title"
         ]
        },
-       "label_ja": "8. 3つのパート、ひとつのシステム — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.7.body",
-       "label": "8. Three parts, one system — text",
-       "en": "Three parts: horn, pods and bass box.",
-       "ja": "ホーン、ポッド、低音の箱。3つのパート。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         7,
-         "body"
-        ]
-       },
-       "label_ja": "8. 3つのパート、ひとつのシステム — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.7.why",
-       "label": "8. Three parts, one system — reason (follows the text)",
-       "en": "Each does one job well, and together they sound as one.",
-       "ja": "それぞれが役割に集中し、ひとつの音になります。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         7,
-         "why"
-        ]
-       },
-       "label_ja": "8. 3つのパート、ひとつのシステム — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
-      },
-      {
-       "id": "film.8.title",
-       "label": "9. Scene: sitting on the floor — heading",
-       "en": "Leveled Listening",
-       "ja": "目線をそろえて聴く",
-       "hint": "Leave it empty to remove the heading.",
        "multiline": true,
-       "pv": {
-        "film": [
-         8,
-         "title"
-        ]
-       },
-       "label_ja": "9. シーン：床に座る — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.8.body",
-       "label": "9. Scene: sitting on the floor — text",
-       "en": "On the floor, every part faces you.",
-       "ja": "床に座ると、すべてがあなたを向きます。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         8,
-         "body"
-        ]
-       },
-       "label_ja": "9. シーン：床に座る — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.8.why",
-       "label": "9. Scene: sitting on the floor — reason (follows the text)",
-       "en": "Sound that comes straight to you is clearer.",
-       "ja": "まっすぐ届く音は、より澄んで聴こえます。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         8,
-         "why"
-        ]
-       },
-       "label_ja": "9. シーン：床に座る — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
+       "hint": "Line breaks are kept.",
+       "hint_ja": "改行はそのまま反映されます。"
       },
       {
        "id": "film.9.title",
-       "label": "10. Scene: people together — heading",
-       "en": "Together, on the floor",
-       "ja": "床で、ともに",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
+       "label": "10. The screen",
+       "label_ja": "10. 画面",
+       "en": "Personalize\nYour Sound",
+       "ja": "あなただけの音に",
        "pv": {
         "film": [
          9,
          "title"
         ]
        },
-       "label_ja": "10. シーン：みんなで — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.9.body",
-       "label": "10. Scene: people together — text",
-       "en": "",
-       "ja": "",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         9,
-         "body"
-        ]
-       },
-       "label_ja": "10. シーン：みんなで — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
+       "multiline": true,
+       "hint": "Line breaks are kept.",
+       "hint_ja": "改行はそのまま反映されます。"
       },
       {
        "id": "film.10.title",
-       "label": "11. Scene: ears at horn height — heading",
-       "en": "Ears at Horn Height",
-       "ja": "耳とホーンが同じ高さに",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
+       "label": "11. The room",
+       "label_ja": "11. 部屋",
+       "en": "Tuned to your\nroom, powered\nwith flexibility\nand efficiency.",
+       "ja": "部屋に合わせて\n整える。\n柔軟に、\n効率よく。",
        "pv": {
         "film": [
          10,
          "title"
         ]
        },
-       "label_ja": "11. シーン：耳とホーンの高さ — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.10.body",
-       "label": "11. Scene: ears at horn height — text",
-       "en": "On the floor, your ears meet the horn.",
-       "ja": "床に座ると、耳がホーンの高さに。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         10,
-         "body"
-        ]
-       },
-       "label_ja": "11. シーン：耳とホーンの高さ — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.10.why",
-       "label": "11. Scene: ears at horn height — reason (follows the text)",
-       "en": "That's where the sound is clearest.",
-       "ja": "そこが、音が一番クリアな場所です。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         10,
-         "why"
-        ]
-       },
-       "label_ja": "11. シーン：耳とホーンの高さ — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
-      },
-      {
-       "id": "film.11.title",
-       "label": "12. Back panel — heading",
-       "en": "",
-       "ja": "",
-       "hint": "Leave it empty to remove the heading.",
        "multiline": true,
-       "pv": {
-        "film": [
-         11,
-         "title"
-        ]
-       },
-       "label_ja": "12. 背面 — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.11.body",
-       "label": "12. Back panel — text",
-       "en": "",
-       "ja": "",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         11,
-         "body"
-        ]
-       },
-       "label_ja": "12. 背面 — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.12.title",
-       "label": "13. Back panel: personalize your sound — heading",
-       "en": "Personalize\nYour Sound",
-       "ja": "あなただけの音に",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
-       "pv": {
-        "film": [
-         12,
-         "title"
-        ]
-       },
-       "label_ja": "13. 背面：あなただけの音に — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.12.body",
-       "label": "13. Back panel: personalize your sound — text",
-       "en": "Pick the sound that suits you.",
-       "ja": "好みの音を選べます。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         12,
-         "body"
-        ]
-       },
-       "label_ja": "13. 背面：あなただけの音に — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.12.why",
-       "label": "13. Back panel: personalize your sound — reason (follows the text)",
-       "en": "Everyone listens differently.",
-       "ja": "聴き方は、人それぞれだから。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         12,
-         "why"
-        ]
-       },
-       "label_ja": "13. 背面：あなただけの音に — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
-      },
-      {
-       "id": "film.13.title",
-       "label": "14. Back panel: noise removal — heading",
-       "en": "Noise removal",
-       "ja": "ノイズ除去",
-       "hint": "Leave it empty to remove the heading.",
-       "multiline": true,
-       "pv": {
-        "film": [
-         13,
-         "title"
-        ]
-       },
-       "label_ja": "14. 背面：ノイズ除去 — 見出し",
-       "hint_ja": "空にすると見出しが消えます。"
-      },
-      {
-       "id": "film.13.body",
-       "label": "14. Back panel: noise removal — text",
-       "en": "A microphone listens to your room.",
-       "ja": "マイクが部屋の響きを聴き取ります。",
-       "hint": "Leave it empty for no text under the heading.",
-       "pv": {
-        "film": [
-         13,
-         "body"
-        ]
-       },
-       "label_ja": "14. 背面：ノイズ除去 — 文",
-       "hint_ja": "空にすると見出しの下の文がなくなります。"
-      },
-      {
-       "id": "film.13.why",
-       "label": "14. Back panel: noise removal — reason (follows the text)",
-       "en": "Then the speaker removes the noise your walls and floor add.",
-       "ja": "壁や床が生むノイズを、スピーカーが取り除きます。",
-       "hint": "Appears a moment after the text. Leave it empty for none.",
-       "pv": {
-        "film": [
-         13,
-         "why"
-        ]
-       },
-       "label_ja": "14. 背面：ノイズ除去 — 文（理由・後から表示）",
-       "hint_ja": "本文の少し後に表示されます。空欄なら表示しません。"
+       "hint": "Line breaks are kept.",
+       "hint_ja": "改行はそのまま反映されます。"
       }
-     ],
-     "note": "The captions that appear as the speaker film plays, in order.",
-     "note_ja": "スピーカーのフィルムに合わせて現れるキャプション（順番どおり）。"
+     ]
     },
     {
      "title": "Waiting list",
@@ -871,6 +461,16 @@
         "dom": 1
        },
        "label_ja": "見出し"
+      },
+      {
+       "id": "wl.people",
+       "label": "After the number of people",
+       "label_ja": "人数の後の言葉",
+       "en": "people already on the list",
+       "ja": "人が登録しています",
+       "pv": {
+        "dom": 1
+       }
       },
       {
        "id": "wl.placeholder",
@@ -933,75 +533,6 @@
         "wl": "error"
        },
        "label_ja": "送信できなかった時"
-      }
-     ]
-    },
-    {
-     "title": "Photo carousel",
-     "title_ja": "写真のカルーセル",
-     "items": [
-      {
-       "id": "product.environmentTitle",
-       "label": "Heading",
-       "en": "Speaker in the Environment",
-       "ja": "風景の中のスピーカー",
-       "pv": {
-        "dom": 1
-       },
-       "label_ja": "見出し"
-      }
-     ]
-    },
-    {
-     "title": "Ending",
-     "title_ja": "ページの最後",
-     "items": [
-      {
-       "id": "product.comingSoon",
-       "label": "Last line of the page",
-       "en": "Coming soon.",
-       "ja": "まもなく登場。",
-       "pv": {
-        "dom": 1
-       },
-       "label_ja": "ページ最後の一文"
-      }
-     ]
-    },
-    {
-     "title": "Browser tab and search results",
-     "title_ja": "ブラウザーのタブと検索結果",
-     "items": [
-      {
-       "id": "product.tabTitle",
-       "label": "Tab title (shown after “METOROM — ”)",
-       "en": "Earthed Sound\n",
-       "ja": "腰を下せば\n心は静まる",
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-home.json",
-          "heroTitle"
-         ]
-        ]
-       },
-       "label_ja": "タブのタイトル（「METOROM — 」の後）"
-      },
-      {
-       "id": "product.description",
-       "label": "Description in search results",
-       "en": "Ground Sound Ⅰ is a Three-Way Monitor Speaker made for Floor-Based Full Body Listening for a Natural Sound Experience",
-       "ja": "地音Ⅰ\n畳・絨毯など床で最高峰の音を堪能する3ウェイモニタースピーカーです。",
-       "multiline": true,
-       "pv": {
-        "json": [
-         [
-          "content/sculptural-v3-home.json",
-          "heroBody"
-         ]
-        ]
-       },
-       "label_ja": "検索結果の説明文"
       }
      ]
     }
@@ -1572,12 +1103,22 @@
        "label_ja": "列 1 — ホームのリンク"
       },
       {
-       "id": "foot.linkProduct",
-       "label": "Column 1 — Product link",
-       "en": "Product",
-       "ja": "プロダクト",
+       "id": "foot.linkAbout",
+       "label": "Link: About",
+       "label_ja": "リンク：私たちについて",
+       "en": "About",
+       "ja": "私たちについて",
        "pv": {
         "footLink": 1
+       }
+      },
+      {
+       "id": "foot.linkProduct",
+       "label": "Column 1 — Product link",
+       "en": "Products",
+       "ja": "プロダクト",
+       "pv": {
+        "footLink": 2
        },
        "label_ja": "列 1 — プロダクトのリンク"
       },
@@ -1587,7 +1128,7 @@
        "en": "Contact",
        "ja": "お問い合わせ",
        "pv": {
-        "footLink": 2
+        "footLink": 3
        },
        "label_ja": "列 1 — お問い合わせのリンク"
       },

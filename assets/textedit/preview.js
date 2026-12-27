@@ -43,6 +43,7 @@
       for (const it of mine((x) => x.film && x.film[0] === n && x.lang === l)) o[it.film[1]] = it.to;
       return Object.keys(o).length ? o : null;
     },
+    home(l) { const it = mine((x) => x.home && x.lang === l)[0]; return it ? it.to : null; },
     waitlist(l) {
       const o = {};
       for (const it of mine((x) => x.wl && x.lang === l)) o[it.wl] = it.to;
