@@ -318,10 +318,10 @@
       },
       {
        "id": "film.4.title",
-       "label": "5. The legs: three parts",
-       "label_ja": "5. 脚：3つのパート",
-       "en": "Three Parts,\nOne System.",
-       "ja": "3つのパート、\nひとつのシステム。",
+       "label": "5. The legs: isolation",
+       "label_ja": "5. 脚：振動を断つ",
+       "en": "Every Driver,\nIsolated.",
+       "ja": "ひとつずつ、\n振動を断つ。",
        "pv": {
         "film": [
          4,

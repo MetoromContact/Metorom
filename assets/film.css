@@ -24,9 +24,9 @@
 .mf.is-portrait .mf__part--detail .mf__title,.mf.is-portrait .mf__part--detail .mf__body,.mf.is-portrait .mf__part--intro .mf__title,.mf.is-portrait .mf__part--intro .mf__body{text-shadow:none}
 /* line film: the words sit straight on the paper, with no glow or box behind them */
 .mf--lines .mf__title,.mf--lines .mf__body,.mf--lines.is-dark .mf__title,.mf--lines.is-dark .mf__body{text-shadow:none!important}
-.mf--nogl .mf__stage{background:#f4f3ef url(/assets/lineup/gs1.webp) center/min(80vw,900px) no-repeat}
+.mf--nogl .mf__stage{background:#f4f3ef url(/assets/lineup/gs1.webp?v=2) center/min(80vw,900px) no-repeat}
 /* phones: the drawing fades into the paper above the words, so text never sits on dense lines */
-.mf--lines.is-portrait .mf__canvas{-webkit-mask-image:linear-gradient(#000 0,#000 58%,transparent 76%);mask-image:linear-gradient(#000 0,#000 58%,transparent 76%)}
+.mf--lines.is-portrait .mf__canvas:not(.mf__real){-webkit-mask-image:linear-gradient(#000 0,#000 58%,transparent 76%);mask-image:linear-gradient(#000 0,#000 58%,transparent 76%)}
 
 /* the GROUND SOUND wordmark behind the opening screen: ink on the paper, faint, leaving with the intro */
 .mf__mark{position:absolute;right:3%;bottom:4%;width:clamp(140px,15vw,260px);height:auto;aspect-ratio:308.1/146;pointer-events:none;mix-blend-mode:multiply;opacity:calc(.22 * var(--mark,1));transition:opacity .2s linear}
@@ -38,3 +38,5 @@
 .mf__mark{z-index:0}
 html:not([lang="en"]) .mf__title{line-height:1.18;letter-spacing:-.01em}
 .mf__part--scene:last-child .mf__title{font-size:clamp(1.8rem,3.3vw,3.7rem)}
+/* phones: blurring the moving picture behind the menu bar costs more than the picture itself; a nearly solid bar looks the same */
+@media (pointer:coarse){body:has(#metorom-film) .sc-nav-shell{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(251,251,248,.95)!important}}

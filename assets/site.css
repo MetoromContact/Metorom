@@ -104,3 +104,8 @@ html:not([lang="en"]) .sc-waitlist__title{letter-spacing:-.01em;line-height:1.12
 .sc-waitlist__msg[data-state="error"]{color:#ffd1c4}
 @media (max-width:599px){.sc-waitlist__form{flex-direction:column}.sc-waitlist__email{flex:0 0 56px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Taiko waits behind frosted glass: a picture that is already blurred, fine grain, and light along the edges of the pane */
+.shop__glass{position:absolute;inset:0;background:url(/assets/lineup/taiko-glass.webp) center/cover}
+.shop__glass::before{content:"";position:absolute;inset:0;background:url(/assets/lineup/grain.webp) 0 0/80px 80px;opacity:.55}
+.shop__glass::after{content:"";position:absolute;inset:12px;border-radius:18px;background:linear-gradient(128deg,rgba(255,255,255,.62),rgba(255,255,255,.14) 34%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.34));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 1px 0 #fff,0 10px 34px rgba(16,29,143,.10)}
