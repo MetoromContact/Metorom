@@ -8,27 +8,35 @@
   if (!root) return;
 
   const END = 63.3; // length of the film in seconds of "film time"
-  // t: film time, w: how many screens of scrolling it takes
+  /* How film time is spread over the scroll: [film time, screens of scrolling since the line above]. Every camera move gets
+     scrolling in proportion to how far the picture travels (about 60 % of the screen height per screen scrolled), and every
+     view is held for the same length, so the ratio feels equal all the way. The times are those of KEYS below.
+     tools/dec27/tests/speed.js measures it: run it after changing a camera or a number here. */
+  const TRACK = [[0, 0], [9.0, 1.5], [10.6, 0.82], [11.7, 0.9], [13.1, 0.9], [14.7, 0.9], [16.7, 0.7], [19.2, 0.9], [21.8, 0.95], [28.6, 2.0],
+    [31.0, 1.15], [37.8, 0.9], [39.6, 0.88], [42.2, 0.9], [44.0, 0.98], [45.7, 0.9], [47.6, 1.22], [49.9, 0.4], [51.3, 1.38], [55.6, 0.9], [58.4, 2.4], [END, 0.9]];
+  // t: film time; hold: from which line of TRACK to which the view rests (its title is there then)
   const PARTS = [
-    { t: [0, 9.7], w: 1.8, side: "l", kind: "intro", en: { title: "Earthed\nSound." }, ja: { title: "腰を下せば、\n心は静まる。" } },
-    { t: [9.7, 12.3], w: 1.9, side: "r", en: { title: "Super\nSubwoofer" }, ja: { title: "スーパー\nサブウーファー" } },
-    { t: [12.3, 15.6], w: 1.9, side: "r", en: { title: "Fine-Tuned\nMidrange" }, ja: { title: "緻密に\n調律した中域" } },
-    { t: [15.6, 20.2], w: 1.9, side: "r", en: { title: "Bi-Radial\nDispersion\nHorn" }, ja: { title: "バイラジアル\n拡散ホーン" } },
-    { t: [20.2, 29.3], w: 2.6, side: "l", en: { title: "Every Driver,\nIsolated." }, ja: { title: "ひとつずつ、\n振動を断つ。" } },
-    { t: [29.3, 38.5], w: 2.6, kind: "scene", en: { title: "Leveled Listening" }, ja: { title: "目線をそろえて聴く" } },
-    { t: [38.5, 42.8], w: 1.9, kind: "scene", en: { title: "Together, on the floor" }, ja: { title: "床で、ともに" } },
-    { t: [42.8, 46.2], w: 1.9, kind: "scene", en: { title: "Ears at Horn Height" }, ja: { title: "耳とホーンが同じ高さに" } },
-    { t: [46.2, 50.4], w: 0.9, side: "r", en: { title: "" }, ja: { title: "" } },
-    { t: [50.4, 55.6], w: 2.0, side: "r", en: { title: "Personalize\nYour Sound" }, ja: { title: "あなただけの音に" } },
-    { t: [55.6, END], w: 2.9, side: "l", kind: "scene", en: { title: "Tuned to your\nroom, powered\nwith flexibility\nand efficiency." }, ja: { title: "部屋に合わせて\n整える。\n柔軟に、\n効率よく。" } },
+    { t: [0, 9.7], hold: [0, 1], side: "l", kind: "intro", en: { title: "Earthed\nSound." }, ja: { title: "腰を下せば、\n心は静まる。" } },
+    { t: [9.7, 12.3], hold: [2, 3], side: "r", en: { title: "Super\nSubwoofer" }, ja: { title: "スーパー\nサブウーファー" } },
+    { t: [12.3, 15.6], hold: [4, 5], side: "r", en: { title: "Fine-Tuned\nMidrange" }, ja: { title: "緻密に\n調律した中域" } },
+    { t: [15.6, 20.2], hold: [6, 7], side: "r", en: { title: "Bi-Radial\nDispersion\nHorn" }, ja: { title: "バイラジアル\n拡散ホーン" } },
+    { t: [20.2, 29.3], hold: [8, 9], side: "l", en: { title: "Every Driver,\nIsolated." }, ja: { title: "ひとつずつ、\n振動を断つ。" } },
+    { t: [29.3, 38.5], hold: [10, 11], kind: "scene", en: { title: "Leveled Listening" }, ja: { title: "目線をそろえて聴く" } },
+    { t: [38.5, 42.8], hold: [12, 13], kind: "scene", en: { title: "Together, on the floor" }, ja: { title: "床で、ともに" } },
+    { t: [42.8, 46.2], hold: [14, 15], kind: "scene", en: { title: "Ears at Horn Height" }, ja: { title: "耳とホーンが同じ高さに" } },
+    { t: [46.2, 50.4], hold: [16, 17], side: "r", en: { title: "" }, ja: { title: "" } },
+    { t: [50.4, 55.6], hold: [18, 19], side: "r", en: { title: "Personalize\nYour Sound" }, ja: { title: "あなただけの音に" } },
+    { t: [55.6, END], hold: [20, 21], side: "l", kind: "scene", en: { title: "Tuned to your\nroom, powered\nwith flexibility\nand efficiency." }, ja: { title: "部屋に合わせて\n整える。\n柔軟に、\n効率よく。" } },
   ];
   const PLACE = [[0.037, 0.4], [0.69, 0.42], [0.69, 0.42], [0.69, 0.38], [0.037, 0.4], [0.394, 0.2], [0.037, 0.2], [0.731, 0.2], [0.713, 0.511], [0.725, 0.44], [0.037, 0.2]];
   const TAIL = 0.15; // extra screens after the last part before the page moves on
   const LAST = PARTS.length - 1;
-  const TOTAL = PARTS.reduce((a, p) => a + p.w, 0);
-  let acc = 0;
+  let acc = 0; for (const k of TRACK) k[1] = acc += k[1];
+  const TOTAL = acc;
   root._parts = PARTS;
-  for (const p of PARTS) { p.s0 = acc; acc += p.w; p.s1 = acc; }
+  // a: the view comes to rest, b: it moves on (in screens); s0 to s1: the chapter, meeting its neighbours halfway through the move
+  PARTS.forEach((p) => { p.a = TRACK[p.hold[0]][1]; p.b = TRACK[p.hold[1]][1]; });
+  PARTS.forEach((p, i) => { p.s0 = i ? (PARTS[i - 1].b + p.a) / 2 : 0; p.s1 = i < LAST ? (p.b + PARTS[i + 1].a) / 2 : TOTAL; p.w = p.s1 - p.s0; });
 
   // ---------- DOM ----------
   root.className = "mf mf--lines";
@@ -92,8 +100,8 @@
   const scrollPos = () => (window.scrollY - sectionTop()) / unit();
   function timeAt(s) {
     if (s <= 0) return 0;
-    for (const p of PARTS) if (s < p.s1) return p.t[0] + ((s - p.s0) / p.w) * (p.t[1] - p.t[0]);
-    return PARTS[PARTS.length - 1].t[1];
+    for (let i = 1; i < TRACK.length; i++) { const [t0, s0] = TRACK[i - 1], [t1, s1] = TRACK[i]; if (s < s1) return t0 + (t1 - t0) * (s - s0) / (s1 - s0); }
+    return END;
   }
 
   // ---------- the drawing ----------
@@ -560,7 +568,7 @@
       { set: KIT.grid, col: [INK[0], INK[1], INK[2], 0.07 * sc] },
       { set: KIT.screen, col: [INK[0], INK[1], INK[2], 0.95 * win(t, 49.6, 57.6, 0.6)] },
     ];
-    const rw = win(t, 57.3, END + 2, 0.7);
+    const rw = win(t, 57.8, END + 2, 0.35); // only once the camera has come round to the open side: before that a wall would hide the speaker
     if (rw > 0.003) {
       const rf = roomFrame(t, clockNow()); KIT.roomA.set(rf.out); KIT.roomB.set(rf.soft);
       lines.push({ set: KIT.room, col: [INK[0], INK[1], INK[2], 0.55 * rw] }, { set: KIT.roomFaint, col: [INK[0], INK[1], INK[2], 0.22 * rw] },
@@ -693,8 +701,8 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     PARTS.forEach((p, i) => {
       const el = els[i], g = geom[i], q = (s - p.s0) / p.w;
       let vin, vout;
-      if (p.kind === "intro") { vin = 1; vout = 1 - ramp(q, 0.3, 0.48); }
-      else { vin = ramp(q, 0.04, 0.26); vout = i === LAST ? 1 - ramp(q, 1.02, 1.1) : 1 - ramp(q, 0.76, 0.95); }
+      if (p.kind === "intro") { vin = 1; vout = 1 - ramp(s, 0.54, 0.86); }
+      else { vin = ramp(s, p.a - 0.38, p.a + 0.04); vout = i === LAST ? 1 - ramp(s, TOTAL + 0.04, TOTAL + 0.2) : 1 - ramp(s, p.b - 0.3, p.b + 0.06); }
       const v = sm(Math.min(vin, vout));
       const leaving = vout < 1;
       const vs = v.toFixed(3);
