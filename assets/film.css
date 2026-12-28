@@ -26,7 +26,7 @@
 .mf--lines .mf__title,.mf--lines .mf__body,.mf--lines.is-dark .mf__title,.mf--lines.is-dark .mf__body{text-shadow:none!important}
 .mf--nogl .mf__stage{background:#f4f3ef url(/assets/lineup/gs1.webp?v=2) center/min(80vw,900px) no-repeat}
 /* phones: the drawing fades into the paper above the words, so text never sits on dense lines */
-.mf--lines.is-portrait .mf__canvas:not(.mf__real){-webkit-mask-image:linear-gradient(#000 0,#000 58%,transparent 76%);mask-image:linear-gradient(#000 0,#000 58%,transparent 76%)}
+.mf--lines.is-portrait .mf__copy::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(244,243,239,0) 58%,#f4f3ef 76%)}
 
 /* the GROUND SOUND wordmark behind the opening screen: ink on the paper, faint, leaving with the intro */
 .mf__mark{position:absolute;right:3%;bottom:4%;width:clamp(140px,15vw,260px);height:auto;aspect-ratio:308.1/146;pointer-events:none;mix-blend-mode:multiply;opacity:calc(.22 * var(--mark,1));transition:opacity .2s linear}

@@ -246,7 +246,7 @@ window.GS1Real = (() => {
       const one = target("one", W, H, B8), dz = (T.depth ||= { t: tex2(NE, NE, E, E) }); gl.bindTexture(gl.TEXTURE_2D, dz.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, W, H, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, one.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, dz.t, 0);
       target("out", W, H, B8); if (deep) target("sum", W, H, HD, NE); const k = lite ? 6 : 4; target("air", Math.round(W / k), Math.round(H / k), B8);
-      for (let i = 0; i < BL; i++) target("b" + i, W >> (i + 1), H >> (i + 1), HD);
+      for (let i = 0; i < BL; i++) target("b" + i, W >> (i + 1 + lite), H >> (i + 1 + lite), HD);
     }
     const bind = (P, k, unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); if (P.u[k]) gl.uniform1i(P.u[k], unit); };
     const full = (P, to, w, h) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, w, h); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
@@ -274,7 +274,7 @@ window.GS1Real = (() => {
         const all = P === G.body; gl.useProgram(P.p); gl.colorMask(all, all, all, all); gl.depthFunc(all && !lite ? gl.EQUAL : gl.LEQUAL); gl.depthMask(!all || lite);
         bind(P, "dm", 2, dispT); gl.uniformMatrix4fv(P.u.vp, false, s.vp); gl.uniform3fv(P.u.lo, head.lo); gl.uniform1f(P.u.sz, head.size);
         if (all) { beam(P); bind(P, "env", 1, envT); gl.uniform3fv(P.u.eye, s.eye); gl.uniform3fv(P.u.sh, SH); gl.uniform1f(P.u.lift, s.lift || 0); gl.uniform1f(P.u.tick, i); gl.uniform1f(P.u.legs, s.legs || 0); }
-        for (const pt of parts) {
+        for (const pt of parts) { if (pt.id === "plate" || pt.id === "knob") continue; // the back is never in this half of the film
           gl.uniform3fv(P.u.off, at(s, pt.id)); gl.uniform1i(P.u.mat, pt.mat); if (all) gl.uniform1i(P.u.leg, LEG.has(pt.id) ? 1 : 0); gl.uniform2fv(P.u.axis, pt.axis); gl.bindVertexArray(pt.va); gl.drawElements(gl.TRIANGLES, pt.n, pt.big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0); }
       }
       gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
@@ -292,17 +292,18 @@ window.GS1Real = (() => {
       gl.useProgram(G.up.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       for (let k = BL - 1; k > 0; k--) { const a = T["b" + k], to = T["b" + (k - 1)]; bind(G.up, "a", 0, a.t); gl.uniform2f(G.up.u.px, 1 / a.w, 1 / a.h); gl.uniform1f(G.up.u.k, 0.9); full(G.up, to.f, to.w, to.h); } gl.disable(gl.BLEND);
       const Q = G.post; gl.useProgram(Q.p); bind(Q, "a", 0, T.one.t); bind(Q, "dp", 1, T.depth.t); bind(Q, "vol", 2, T.air.t); bind(Q, "blo", 3, T.b0.t); gl.uniformMatrix4fv(Q.u.inv, false, inv); gl.uniform1f(Q.u.paper, paper); gl.uniform2f(Q.u.px, 1 / W, 1 / H); gl.uniform2f(Q.u.sc, sx, sy);
-      gl.uniform1f(Q.u.blur, lite ? 0 : blur); gl.uniform2f(Q.u.foot, s.foot ? s.foot[0] : -2, s.foot ? s.foot[1] : -1); gl.uniform3fv(Q.u.bg, s.bg); gl.uniformMatrix4fv(Q.u.was, false, before || s.vp); full(Q, T.out.f, w, h); outX = sx; outY = sy;
+      gl.uniform1f(Q.u.blur, lite ? 0 : blur); gl.uniform2f(Q.u.foot, s.foot ? s.foot[0] : -2, s.foot ? s.foot[1] : -1); gl.uniform3fv(Q.u.bg, s.bg); gl.uniformMatrix4fv(Q.u.was, false, before || s.vp); if (s.now) full(Q, null, W, H); else { full(Q, T.out.f, w, h); outX = sx; outY = sy; }
     }
     /* s: { vp, eye, bg, lift (0 together … 1 lifted apart), off: { part: [x,y,z] }, legs (0 … 1: legs in blue, the rest pale), blur (0 none … 1 the whole way since the last picture), q (size while moving, 0.5 … 1),
        mid (where the backdrop is brightest), when (clock for the dust) } */
-    function render(s) { frame(s, 0, s.q || 1, before ? s.blur || 0 : 0); copy(T.out.t, null); held = s; before = s.vp; shown = 0; }
+    function render(s) { if (lite) s.now = true; frame(s, 0, s.q || 1, before ? s.blur || 0 : 0); if (lite) s.now = false; else copy(T.out.t, null); held = s; before = s.vp; shown = 0; }
     // at rest: true while there is more to gain. Each step only mixes a little in, so a picture that was drawn smaller or
     // blurred by motion settles softly into the sharp one instead of jumping
     function refine() {
       if (!held || shown >= REST) return false;
       if (!deep) { frame(held, 0, restQ, 0); copy(T.out.t, null); shown = REST; return false; }
-      if (shown === 0) copy(T.out.t, T.sum.f);
+      if (shown === 0) { if (lite) frame(held, 0, held.q || 1, 0); copy(T.out.t, T.sum.f); if (lite) { shown = 0.5; return true; } }
+      shown = Math.floor(shown);
       shown++; frame(held, shown, restQ, 0); gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, shown < 8 ? Math.max(0.3, 1 / (shown + 1)) : 1 / (shown - 4)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); copy(T.out.t, T.sum.f); gl.disable(gl.BLEND);
       copy(T.sum.t, null); return shown < REST;
     }
