@@ -40,12 +40,9 @@ html:not([lang="en"]) .big{letter-spacing:-.01em;line-height:1.2;word-break:keep
   .dot:nth-child(1){left:0;top:0}.dot:nth-child(2){right:0;top:calc(var(--d)*.72)}.dot:nth-child(3){left:0;top:calc(var(--d)*1.44)}
 }
 
-/* what we stand for */
-.stand{background:var(--deep);color:#fff;padding:clamp(72px,9vw,140px) var(--gut)}
+/* our dream for the future */
+.stand{background:var(--deep);color:#fff;padding:clamp(80px,10vw,160px) var(--gut)}
 .stand .lead{color:rgba(255,255,255,.78)}
-.stand ul{list-style:none;margin:clamp(36px,5vw,72px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,72px)}
-.stand h3{margin:0 0 14px;font-size:clamp(1.45rem,2.1vw,2.2rem);line-height:1.12;letter-spacing:-.02em;font-weight:700}
-@media (max-width:899px){.stand ul{grid-template-columns:1fr;gap:36px}}
 
 /* ---------- products: one close-up, three products beside it ---------- */
 /* products: three boxes that fill the screen, side by side on a computer and one under the other on a phone */
@@ -126,37 +123,9 @@ html:not([lang="en"]) .sc-waitlist__title{letter-spacing:-.01em;line-height:1.12
 .shop__cell--link:focus-visible .shop__lit{opacity:1}.shop__cell--link:focus-visible .shop__ray{opacity:1;transform:none}
 @media (max-width:899px),(max-aspect-ratio:11/10){.shop__sun{width:min(76%,440px);margin-top:92px}}
 /* home, below the first screen, in three chapters: why we started, what we provide, our dream for the future */
-.story{background:#fff}
-.say{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:end;}
-.story .say{padding:clamp(80px,10vw,160px) var(--gut)}
-.say .big{grid-column:1/8}
-.story .big,.phil .big,.stand .big{font-size:clamp(2.3rem,5.6vw,6rem)}
-.say .lead{grid-column:8/13;max-width:34em;padding-bottom:.4em}
-.story__wide{overflow:hidden}
-.story__wide img{width:100%;height:min(92svh,56vw);object-fit:cover;object-position:50% 62%}
-.phil{background:var(--paper);padding:clamp(80px,10vw,160px) var(--gut)}
-.phil article{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:center;margin-top:clamp(48px,7vw,112px)}
-.phil article img{grid-column:1/8;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
-.phil article div{grid-column:8/13;padding-left:clamp(0px,3vw,56px)}
-.phil article:nth-of-type(even) img{grid-column:6/13;order:2}
-.phil article:nth-of-type(even) div{grid-column:1/6;order:1;padding:0 clamp(0px,3vw,56px) 0 0}
-.phil h3{margin:0 0 18px;font-size:clamp(2rem,3.6vw,3.8rem);line-height:1.05;letter-spacing:-.03em;font-weight:700}
-.phil .lead{max-width:30em}
-.path{--b:clamp(56px,6.4vw,104px);list-style:none;margin:clamp(72px,9vw,144px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.path li{position:relative;padding:calc(var(--b) + 28px) clamp(16px,2.4vw,40px) 0 0}
-.path li::before{content:"";position:absolute;left:0;top:0;width:var(--b);height:var(--b);border-radius:50%;border:2px solid var(--ink);background:var(--paper);z-index:1}
-.path li.is-now::before{background:var(--ink)}
-.path li:not(:last-child)::after{content:"";position:absolute;left:var(--b);right:0;top:calc(var(--b)/2 - 1px);height:2px;background:var(--ink)}
-.path h3{margin:0 0 10px;font-size:clamp(1.45rem,2.1vw,2.2rem);line-height:1.12;letter-spacing:-.02em;font-weight:700}
-.path .go{margin-top:14px}
-@media (max-width:899px){
-  .say,.phil article{display:block}
-  .say .lead{margin-top:24px}
-  .story__wide img{height:74vw}
-  .phil article img{width:calc(100% + var(--gut)*2);max-width:none;margin:0 calc(var(--gut)*-1) 26px}
-  .phil article div,.phil article:nth-of-type(even) div{padding:0}
-  .path{--b:44px;grid-template-columns:1fr}
-  .path li{padding:6px 0 44px calc(var(--b) + 22px)}
-  .path li:last-child{padding-bottom:0}
-  .path li:not(:last-child)::after{left:calc(var(--b)/2 - 1px);right:auto;top:var(--b);bottom:0;width:2px;height:auto}
-}
+.say{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:start}
+.say .big{grid-column:1/8;font-size:clamp(2.3rem,5.6vw,6rem)}
+.say .lead{grid-column:8/13;max-width:34em;padding-top:.5em}
+.story,.phil{background:#fff;padding:clamp(80px,10vw,160px) var(--gut)}
+.phil{background:var(--paper)}
+@media (max-width:899px){.say{display:block}.say .lead{margin-top:24px;padding-top:0}}
