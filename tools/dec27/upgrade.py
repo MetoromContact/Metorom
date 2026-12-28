@@ -1,6 +1,6 @@
 """Second step after bake.py: takes assets/model/gs1-real.bin as bake.py wrote it (version 2, PR #108) and adds what the
 December 27 renderer needs. usage: upgrade.py <in.bin> <studio.hdr> <out.bin>
- - finer triangles on the drivers and the beams, so the displacement map has points to move
+ - no beams, a third of the triangles, and light and floor shadow baked again for a speaker that stands on the floor
  - the studio HDRI (Poly Haven "Studio Small 03", CC0): GGX-blurred levels as RGB9E5 and 9 numbers for matt light
  - the displacement map: R wood grain, G paper fibre, B lacquer/brushing, tileable """
 import numpy as np,json,struct,sys,cv2
@@ -24,7 +24,53 @@ def split(v,f,L):
             s=(ab>=0)&(bc>=0)&(ca<0); out+=[np.c_[ab,b_,bc][s],np.c_[a,ab,bc][s],np.c_[a,bc,c][s]]
         s=(m>=0).all(1); a,b_,c=f[s].T; x,y,z=m[s].T; out+=[np.c_[a,x,z],np.c_[x,b_,y],np.c_[z,y,c],np.c_[x,y,z]]; f=np.vstack(out)
     return v,f
-for k,L in dict(lab12=.20,midL=.17,midR=.17,beams=.26).items(): P[k]=list(split(*P[k],L))
+# ---- the speaker stands on the floor: no beams
+del P['beams']; FL=-6.02
+OFF=dict(horn=[0,7,0],hornDriver=[0,7,0],hornCover=[0,7,0],hornStand=[0,3.5,0],connectors=[0,3.5,0],plugs=[0,3.5,0],wire=[0,3.5,0],podL=[0,4.5,4],midL=[0,4.5,4],standL=[0,2,4],podR=[0,4.5,-4],midR=[0,4.5,-4],standR=[0,2,-4])  # as in assets/film-lines.js
+import trimesh,fast_simplification
+from scipy.spatial import cKDTree
+from scipy.ndimage import gaussian_filter as gf
+full={k:(v.copy(),f) for k,(v,f) in P.items() if not k.startswith('core')}
+def scene(ex):
+    vs=[];fs=[];n=0
+    for k,(v,f) in full.items(): vs.append(v[:,:3]+np.array(OFF.get(k,[0,0,0]))*ex); fs.append(f+n); n+=len(v)
+    vs.append(np.array([[-90,FL,-90],[90,FL,-90],[90,FL,90],[-90,FL,90.]])); fs.append(np.array([[0,2,1],[0,3,2]])+n)
+    m=trimesh.Trimesh(np.vstack(vs),np.vstack(fs),process=False); r=trimesh.ray.ray_pyembree.RayMeshIntersector(m); r.nf=len(m.faces); return r
+R0,R1=scene(0),scene(1); NR=320
+def sky(ray,p,nn,floor=False): # share of the light above that a point can see
+    i=(np.arange(NR)+.5)/NR; ph=np.pi*(1+5**.5)*np.arange(NR); r=np.sqrt(i); L=np.c_[r*np.cos(ph),r*np.sin(ph),np.sqrt(1-i)]
+    t=np.where(np.abs(nn[:,1:2])>.9,[[1,0,0]],[[0,1,0]]); u=np.cross(t,nn); u/=np.linalg.norm(u,axis=1)[:,None]; w=np.cross(nn,u); out=np.zeros(len(p)); B=4000
+    for s in range(0,len(p),B):
+        q,a,b_,c=p[s:s+B],u[s:s+B],w[s:s+B],nn[s:s+B]; m=len(q); rot=rng.random(m)*6.283; cr,sr=np.cos(rot),np.sin(rot); lx=L[None,:,0]*cr[:,None]-L[None,:,1]*sr[:,None]; ly=L[None,:,0]*sr[:,None]+L[None,:,1]*cr[:,None]
+        d=(lx[...,None]*a[:,None]+ly[...,None]*b_[:,None]+L[None,:,2,None]*c[:,None]).reshape(-1,3); hit=ray.intersects_first(np.repeat(q+c*2e-2,NR,0),d); hs=hit>=0
+        wt=np.ones(len(d)) if not floor else 1+1.6*np.maximum(0,d@np.array([.45,.6,.35])/.83)**2; vis=np.where(hs,0. if floor else np.where(hit>=ray.nf-2,.45,0.),1.); out[s:s+B]=(vis*wt).reshape(m,NR).sum(1)/wt.reshape(m,NR).sum(1)
+    return out
+# fewer triangles: simplify the shape, then read the original's smooth directions back onto it
+GOAL=dict(podL=3200,podR=3200,horn=9000,standL=1100,standR=1100,hornCover=1100,hornStand=3600,connectors=2200,plugs=700,wire=2200,plate=2600)
+FINE=dict(podL=.9,podR=.9)
+for k,(v,f) in list(P.items()):
+    if k.startswith('core'): continue
+    if k not in GOAL: # cabinet, drivers, small parts: exactly as they were (drivers a little finer, for the displacement map)
+        if k in('lab12','midL','midR'): v,f=split(v,f,.42 if k=='lab12' else .40)
+        pp=v[:,:3]; qq=v[:,5:]/np.maximum(1e-9,np.linalg.norm(v[:,5:],axis=1))[:,None]; g=f
+    else:
+        key=np.round(v[:,:3]*2000).astype(np.int64); u,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); p=v[ix,:3]; g=inv.reshape(-1)[f]; g=g[(g[:,0]!=g[:,1])&(g[:,1]!=g[:,2])&(g[:,0]!=g[:,2])]
+        if k in GOAL and len(g)>GOAL[k]: p,g=fast_simplification.simplify(p.astype(np.float32),g.astype(np.int32),target_count=GOAL[k],agg=3); p=p.astype(float); g=g.astype(np.int64)
+        if k in FINE: p,g=split(p,g,FINE[k])
+        a,b_,c=p[g[:,0]],p[g[:,1]],p[g[:,2]]; fn=np.cross(b_-a,c-a); ar=np.linalg.norm(fn,axis=1); g=g[ar>1e-9]; fn=fn[ar>1e-9]/ar[ar>1e-9][:,None]
+        on=v[:,5:]/np.maximum(1e-9,np.linalg.norm(v[:,5:],axis=1))[:,None]; d,j=cKDTree(v[:,:3]).query(p,k=24)
+        cor=g.reshape(-1); cn=np.repeat(fn,3,0); dd=d[cor]; nn=on[j[cor]]; dot=np.einsum('ij,ikj->ik',cn,nn); h_=dd[:,:1]*.6+.02; w=np.exp(-(dd/h_)**2*.5)*np.clip((dot-.72)/.28,0,1); q=np.einsum('ik,ikj->ij',w,nn); l=np.linalg.norm(q,axis=1); q=np.where((l>1e-7)[:,None],q/np.maximum(l,1e-9)[:,None],cn)
+        if k in('podL','podR'): # true cylinders: exact direction on the barrel
+            z0=9.17 if k=='podL' else -9.17; e=np.c_[np.zeros(len(cor)),p[cor,1]-9.2,p[cor,2]-z0]; R_=np.linalg.norm(e,axis=1); e/=np.maximum(R_,1e-9)[:,None]; m=((e*q).sum(1)>.97)&(R_>R_.max()-.06); q[m]=e[m]
+        kk=np.c_[cor,np.round(q*40).astype(int)]; u,ix,inv=np.unique(kk,axis=0,return_index=True,return_inverse=True); pp,qq=p[cor[ix]],q[ix]; g=inv.reshape(-1,3)
+    ao=[sky(R0,pp,qq),sky(R1,pp+np.array(OFF.get(k,[0,0,0])),qq)]
+    for n_ in(0,1): # points buried under another part would smear black: give them their neighbours' light
+        x=ao[n_]; bad=x<.06; 
+        if k in('housing','podL','podR','horn') and bad.any() and (~bad).any(): dd,j=cKDTree(np.c_[pp,qq*3][~bad]).query(np.c_[pp,qq*3][bad],k=4); ok=dd[:,0]<2.2; t=x[bad]; t[ok]=x[~bad][j[ok]].mean(1); x[bad]=t
+    keep=np.maximum(*ao)[g].max(1)>.004 ; keep&=(pp[g][:,:,1].max(1)>-5.99); g=g[keep]; u,inv=np.unique(g,return_inverse=True)
+    P[k]=[np.c_[pp[u],ao[0][u]*255,ao[1][u]*255,qq[u]*127],inv.reshape(-1,3)]; print(k,len(f),'->',len(g),'points',len(u),flush=True)
+S_=96; X=np.linspace(-34,34,S_); gg=np.stack(np.meshgrid(X,X,indexing='xy'),-1).reshape(-1,2); fp=np.c_[gg[:,0],np.full(len(gg),FL+.01),gg[:,1]]; up=np.tile([0,1.,0],(len(gg),1))
+ground=np.round(np.stack([gf(sky(R,fp,up,True).reshape(S_,S_),1.0).reshape(-1) for R in(R0,R1)],1)*255).astype(np.uint8).tobytes()
 piece={k:(v,f,np.zeros(len(v))) for k,(v,f) in P.items()}
 # ---- HDRI
 def dirs(w,h):
@@ -74,7 +120,7 @@ for k,(v,f,c) in piece.items():
     q=np.zeros((len(v),12),np.uint8); q[:,:6]=np.clip(np.round((v[:,:3]-lo)/sz*65534-32767),-32768,32767).astype('<i2').view(np.uint8).reshape(-1,6); q[:,6:8]=np.clip(np.round(v[:,3:5]),0,255)
     n=v[:,5:]/np.maximum(1e-6,np.linalg.norm(v[:,5:],axis=1))[:,None]; q[:,8:11]=np.round(n*127).astype(np.int8).view(np.uint8); q[:,11]=c; big=len(v)>65535
     vo=put(q.tobytes()); io=put(f.astype('<u4' if big else '<u2').tobytes()); head.append(dict(id=k,v=vo,vn=len(v),i=io,n=int(f.size),big=big))
-fl=H['floor']; fo=put(b[base+fl['o']:base+fl['o']+fl['s']**2*2]); en=[put(e5(l).tobytes()) for l in levels]; do=put(disp.tobytes())
+fl=dict(s=S_,r=34,y=FL); fo=put(ground); en=[put(e5(l).tobytes()) for l in levels]; do=put(disp.tobytes())
 J=json.dumps(dict(lo=lo.tolist(),size=sz,parts=head,floor={**fl,'o':fo},env=dict(w=W0,o=en,sh=sh),disp=dict(s=M,o=do))).encode(); J+=b' '*((4-len(J)%4)%4)
 open(dst,'wb').write(struct.pack('<I',len(J))+J+b''.join(pack)); print('MB',(off+len(J))/1e6,'tris',sum(len(p[1]) for p in piece.values())); print('sh0',sh[0])
 import os

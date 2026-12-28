@@ -9,7 +9,7 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-{'<meta name="build" content="dec28 smooth">' if build else ''}
+{'<meta name="build" content="dec28 legs">' if build else ''}
 <script>/* always the secure address, then the visitor's language before anything is drawn */if(location.protocol==="http:"&&/(^|\\.)metorom\\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5));(function(k,l){{l=new URLSearchParams(location.search).get("lang");try{{if(l==="en"||l==="ja")localStorage.setItem(k,l);else l=localStorage.getItem(k)}}catch(e){{}}document.documentElement.lang=l==="en"?"en":"ja"}})("metorom-sculptural-language")</script>
 <script src="/assets/textedit/preview.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,14 +20,14 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/fonts/inter.css?v=3">
-<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=4">
+<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=5">
 {'<link rel="stylesheet" href="/assets/footer.css?v=5">' if footer else ''}{extra}
 </head>
 <body{bodyattr}>
 {body}
 {'<div id="mt-footer"></div>' if footer else ''}
 <script src="/assets/shell.js?v=3"></script>
-{scripts}<script defer src="/assets/nav-pill.js?v=5"></script>{'<script defer src="/assets/dart-send.js?v=2"></script><script defer src="/assets/footer.js?v=13"></script>' if footer else ''}
+{scripts}<script defer src="/assets/nav-pill.js?v=6"></script>{'<script defer src="/assets/dart-send.js?v=2"></script><script defer src="/assets/footer.js?v=13"></script>' if footer else ''}
 </body>
 </html>
 '''
@@ -68,12 +68,12 @@ SHOP='''<main class="shop">
     </footer>
   </div>
   <div class="shop__side">
-    <a class="shop__cell shop__cell--link" href="/product/"><span class="shop__txt"><span class="shop__name">'''+two('Ground Sound I','地音Ⅰ')+'''</span></span><img src="/assets/lineup/gs1.webp" width="1120" height="960" alt="" data-alt-en="Ground Sound I, a dark green floor speaker on two pine beams" data-alt-ja="2本の角材にのった深緑のフロアスピーカー、地音Ⅰ"><span class="shop__open">'''+two('Open','開く')+'''</span></a>
-    <div class="shop__cell"><span class="shop__txt"><span class="shop__name">'''+two('Sandwich Speaker','サンドイッチスピーカー')+'''</span><span class="shop__sub">'''+two('Coming soon','近日公開')+'''</span></span><canvas id="spin" width="560" height="358" role="img" aria-label="Sandwich Speaker"></canvas></div>
-    <div class="shop__cell"><span class="shop__txt"><span class="shop__name">'''+two('Taiko','太鼓')+'''</span><span class="shop__sub">'''+two('Coming soon','近日公開')+'''</span></span><img src="/assets/lineup/taiko.webp" width="960" height="800" alt="" loading="lazy"></div>
+    <a class="shop__cell shop__cell--link" href="/product/"><span class="shop__txt"><span class="shop__name">'''+two('Ground Sound I','地音Ⅰ')+'''</span></span><img src="/assets/lineup/gs1.webp?v=2" width="1120" height="960" alt="" data-alt-en="Ground Sound I, a dark green floor speaker" data-alt-ja="深緑のフロアスピーカー、地音Ⅰ"><span class="shop__open">'''+two('Open','開く')+'''</span></a>
+    <div class="shop__cell"><span class="shop__txt"><span class="shop__name">'''+two('Sandwich Speaker','サンドイッチスピーカー')+'''</span><span class="shop__sub">'''+two('Coming soon','近日公開')+'''</span></span><img src="/assets/lineup/sandwich.webp" width="560" height="358" alt="Sandwich Speaker" loading="lazy"></div>
+    <div class="shop__cell"><span class="shop__txt"><span class="shop__name">'''+two('Taiko','太鼓')+'''</span><span class="shop__sub">'''+two('Coming soon','近日公開')+'''</span></span><span class="shop__glass" aria-hidden="true"></span></div>
   </div>
 </main>'''
-page('/products/','Products — metorom','プロダクト — metorom','The metorom line-up: Ground Sound I, Sandwich Speaker and Taiko.','metoromのラインアップ。地音Ⅰ、サンドイッチスピーカー、太鼓。',SHOP,scripts='<script src="/assets/lineup.js?v=1"></script>\n',footer=False)
+page('/products/','Products — metorom','プロダクト — metorom','The metorom line-up: Ground Sound I, Sandwich Speaker and Taiko.','metoromのラインアップ。地音Ⅰ、サンドイッチスピーカー、太鼓。',SHOP,scripts='<script src=""></script>\n',footer=False)
 GS='''<div id="metorom-film"></div>
 <main>
 <section class="sc-waitlist" id="waitlist" aria-labelledby="wl-title">
@@ -88,4 +88,4 @@ GS='''<div id="metorom-film"></div>
   <p class="sc-waitlist__msg" role="status" aria-live="polite"></p>
 </section>
 </main>'''
-page('/product/','Ground Sound I — metorom','地音Ⅰ — metorom','Ground Sound I is a three-way speaker made for listening on the floor.','床に座って聴くための3ウェイスピーカー、地音Ⅰ。',GS,extra='<link rel="stylesheet" href="/assets/film.css?v=29"><link rel="preload" as="fetch" crossorigin href="/assets/model/gs1-real.bin?v=4">',scripts='<script src="/assets/gs1-lines.js?v=16"></script><script src="/assets/gs1-real.js?v=4"></script><script src="/assets/film-lines.js?v=48"></script><script defer src="/assets/waitlist.js?v=5"></script>\n',bodyattr=' data-load')
+page('/product/','Ground Sound I — metorom','地音Ⅰ — metorom','Ground Sound I is a three-way speaker made for listening on the floor.','床に座って聴くための3ウェイスピーカー、地音Ⅰ。',GS,extra='<link rel="stylesheet" href="/assets/film.css?v=30"><link rel="preload" as="fetch" crossorigin href="/assets/model/gs1-real.bin?v=5">',scripts='<script src="/assets/gs1-lines.js?v=16"></script><script src="/assets/gs1-real.js?v=5"></script><script src="/assets/film-lines.js?v=49"></script><script defer src="/assets/waitlist.js?v=5"></script>\n',bodyattr=' data-load')
