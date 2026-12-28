@@ -9,7 +9,7 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-{'<meta name="build" content="dec28 even scroll">' if build else ''}
+{'<meta name="build" content="dec28 round rings">' if build else ''}
 <script>/* always the secure address, then the visitor's language before anything is drawn */if(location.protocol==="http:"&&/(^|\\.)metorom\\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5));(function(k,l){{l=new URLSearchParams(location.search).get("lang");try{{if(l==="en"||l==="ja")localStorage.setItem(k,l);else l=localStorage.getItem(k)}}catch(e){{}}document.documentElement.lang=l==="en"?"en":"ja"}})("metorom-sculptural-language")</script>
 <script src="/assets/textedit/preview.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,7 +57,7 @@ page('/','metorom — People, sound, and space in resonance','metorom — 人と
 SHOP='''<main class="shop">
   <h1 class="sr"><span class="en">Products</span><span class="ja">プロダクト</span></h1>
   <div class="shop__row">
-    <a class="shop__cell shop__cell--link" href="/product/"><span class="shop__txt"><span class="shop__name"><span class="en">Ground Sound I</span><span class="ja">地音Ⅰ</span></span><span class="shop__sub"><span class="en">Waiting list open</span><span class="ja">ウェイティングリスト受付中</span></span></span><span class="shop__sun"><img src="/assets/lineup/gs1.webp?v=2" width="1120" height="960" alt="" data-alt-en="Ground Sound I, a dark green floor speaker" data-alt-ja="深緑のフロアスピーカー、地音Ⅰ"><img class="shop__lit" src="/assets/lineup/gs1-lit.webp" width="1120" height="960" alt="" aria-hidden="true"><i class="shop__ray" aria-hidden="true"></i></span><span class="shop__open"><span class="en">Open</span><span class="ja">開く</span></span></a>
+    <a class="shop__cell shop__cell--link" href="/product/"><span class="shop__txt"><span class="shop__name"><span class="en">Ground Sound I</span><span class="ja">地音Ⅰ</span></span><span class="shop__sub"><span class="en">Waiting list open</span><span class="ja">ウェイティングリスト受付中</span></span></span><span class="shop__sun"><img src="/assets/lineup/gs1.webp?v=3" width="1120" height="960" alt="" data-alt-en="Ground Sound I, a dark green floor speaker" data-alt-ja="深緑のフロアスピーカー、地音Ⅰ"><img class="shop__lit" src="/assets/lineup/gs1-lit.webp?v=2" width="1120" height="960" alt="" aria-hidden="true"><i class="shop__ray" aria-hidden="true"></i></span><span class="shop__open"><span class="en">Open</span><span class="ja">開く</span></span></a>
     <div class="shop__cell"><span class="shop__txt"><span class="shop__name"><span class="en">Sandwich Speaker</span><span class="ja">サンドイッチスピーカー</span></span><span class="shop__sub"><span class="en">Coming soon</span><span class="ja">近日公開</span></span></span><img src="/assets/lineup/sandwich.webp" width="560" height="358" alt="Sandwich Speaker" loading="lazy"></div>
     <div class="shop__cell"><span class="shop__txt"><span class="shop__name"><span class="en">Taiko</span><span class="ja">太鼓</span></span><span class="shop__sub"><span class="en">Coming soon</span><span class="ja">近日公開</span></span></span><span class="shop__glass" aria-hidden="true"></span></div>
   </div>
@@ -96,4 +96,4 @@ GS='''<div id="metorom-film"></div>
   </div>
 </section>
 </main>'''
-page('/product/','Ground Sound I — metorom','地音Ⅰ — metorom','Ground Sound I is a three-way speaker made for listening on the floor.','床に座って聴くための3ウェイスピーカー、地音Ⅰ。',GS,extra='<link rel="stylesheet" href="/assets/film.css?v=32"><link rel="preload" as="fetch" crossorigin href="/assets/model/gs1-real.bin?v=5">',scripts='<script src="/assets/gs1-lines.js?v=16"></script><script src="/assets/gs1-real.js?v=7"></script><script src="/assets/film-lines.js?v=53"></script><script defer src="/assets/waitlist.js?v=7"></script>\n',bodyattr=' data-load')
+page('/product/','Ground Sound I — metorom','地音Ⅰ — metorom','Ground Sound I is a three-way speaker made for listening on the floor.','床に座って聴くための3ウェイスピーカー、地音Ⅰ。',GS,extra='<link rel="stylesheet" href="/assets/film.css?v=33"><link rel="preload" as="fetch" crossorigin href="/assets/model/gs1-real.bin?v=6">',scripts='<script src="/assets/gs1-lines.js?v=16"></script><script src="/assets/gs1-real.js?v=8"></script><script src="/assets/film-lines.js?v=54"></script><script defer src="/assets/waitlist.js?v=7"></script>\n',bodyattr=' data-load')
