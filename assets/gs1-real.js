@@ -8,7 +8,7 @@
      4. bloom         made from the HDR part only
      5. finish        motion blur while scrolling, then shafts and bloom on top
    assets/model/gs1-real.bin: points (position, normal, two baked light values), floor shadow, the studio
-   HDRI in six blurred sizes, and the displacement map. Built by tools/dec27/bake.py and upgrade.py (site-tools branch). */
+   HDRI in six blurred sizes, and the displacement map. Built by tools/dec27/bake.py, upgrade.py and rims.py (site-tools branch). */
 window.GS1Real = (() => {
   // displacement: how far the surface is pushed at a point. The same map also bends the light in the fragment shader.
   const DISP = `
