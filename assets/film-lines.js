@@ -1,7 +1,7 @@
 /* Ground Sound I — the scroll-driven film on the product page.
    From the opening to "Every driver, isolated" the speaker is drawn realistically (assets/gs1-real.js); at "Leveled
    listening" the picture dissolves into the marker sketch (assets/gs1-lines.js), same camera, same place.
-   The film follows the scroll one to one: no snapping and no catching up. Only titles, no text under them.
+   The film follows the scroll closely, with a short soft start and an exponential finish: no snapping. Only titles, no text under them.
    Models: assets/model/gs1-real.bin (realistic) and assets/model/gs1.bin (sketch, fetched after the first is up). */
 (() => {
   const root = document.getElementById("metorom-film");
@@ -123,8 +123,8 @@
     bass: { tg: [0.8, 1.2, 0], yaw: 0.78, pitch: 0.12, dist: 58, sx: -0.3, sy: -0.06 },
     pods: { tg: [1.3, 9.2, -9.2], yaw: 0.6, pitch: 0.24, dist: 32, sx: -0.32, sy: 0 },
     horn: { tg: [2.6, 9.95, 0], yaw: 0.34, pitch: 0.36, dist: 37, sx: -0.36, sy: 0 },
-    legs: { tg: [0.3, 6.5, 0], yaw: 0.58, pitch: 0.15, dist: 60, sx: 0.28, sy: 0 },
-    legs2: { tg: [1.0, 8.8, 5.4], yaw: 0.42, pitch: 0.13, dist: 40, sx: 0.26, sy: 0, ph: { tg: [1.0, 9.2, 8.6], span: 19 } }, // close to two of the legs as the drivers settle on them
+    legs: { tg: [0.3, 5.5, 0], yaw: 0.62, pitch: 0.2, dist: 66, sx: 0.28, sy: 0 },
+    legs2: { tg: [0.3, 5.5, 0], yaw: 0.36, pitch: 0.24, dist: 68, sx: 0.28, sy: 0 },
     level: { tg: [32, -1, 0], yaw: 0.5, pitch: 0.42, dist: 182, sx: 0, sy: -0.14, ph: { span: 132, tg: [30, -1, 13] } },
     level2: { tg: [32, -1, 0], yaw: 0.3, pitch: 0.36, dist: 172, sx: 0, sy: -0.14, ph: { span: 132, tg: [30, -1, 13] } },
     together: { tg: [50, 3, 42], yaw: PI / 2 - 0.14, pitch: 0.07, dist: 76, sx: 0, sy: -0.12, ph: { span: 72 } },
@@ -138,7 +138,7 @@
     profile2: { tg: SCREEN, yaw: PI - 0.03, pitch: 0.03, dist: 5.1, sx: -0.34, sy: 0 },
   };
   const KEYS = [[0, "intro0"], [9.0, "intro1"], [10.6, "bass"], [11.7, "bass"], [13.1, "pods"], [14.7, "pods"],
-    [16.7, "horn"], [19.2, "horn"], [21.8, "legs"], [23.6, "legs"], [25.8, "legs2"], [28.7, "legs2"], [31.0, "level"], [37.8, "level2"], [39.6, "together"], [42.2, "together2"],
+    [16.7, "horn"], [19.2, "horn"], [21.8, "legs"], [28.6, "legs2"], [31.0, "level"], [37.8, "level2"], [39.6, "together"], [42.2, "together2"],
     [44.0, "ears"], [45.7, "ears"], [47.6, "back"], [49.9, "back2"],
     [51.3, "profile"], [53.2, "profile"], [55.6, "profile2"], [58.4, "room"], [END, "room2"]];
   // phones: the camera steps back until the picture fills the width above the words. `ph` gives a scene its own
@@ -460,7 +460,7 @@
   let W = 0, H = 0, DPR = 1, box = null;
   async function start() {
     try {
-      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=10");
+      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=11");
     } catch (e) { L = null; }
     if (!L) { root.classList.add("mf--nogl"); return; }
     const parts = L.parts;
@@ -585,7 +585,7 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
       const w = i < 24 ? snd.lv : snd.talk;
       lines.push({ set: r, col: [INK[0], INK[1], INK[2], 0.75 * a * Math.max(snd.lv, snd.talk)] }, { set: g, col: [INK[0], INK[1], INK[2], 0.32 * a * Math.max(snd.lv, snd.talk)] });
     });
-    return { ...cam, bg: BG, items, lines, crease: 0.82, dpr: DPR, wash: [0.36, 0.43, 0.74], silCol: [0.05, 0.05, 0.09], shadow: MK ? { L: camLight(cam), y: FLOOR, a: 1 } : null };
+    return { ...cam, bg: BG, items, lines, crease: 0.82, dpr: Math.min(2, window.devicePixelRatio || 1), wash: [0.36, 0.43, 0.74], silCol: [0.05, 0.05, 0.09], shadow: MK ? { L: camLight(cam), y: FLOOR, a: 1 } : null };
   }
 
   // where the chapter's subject sits on screen, for placing the words: centre x, y, left, right, top, bottom (0–1)
@@ -630,6 +630,7 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
   const PHONE_ = matchMedia("(pointer: coarse)").matches, LOW = PHONE_ ? 0.6 : 0.7; // LOW: how coarse the sketch may be drawn while moving
   let beat = 0; // phones: when the last picture of a scene that moves by itself was drawn
   let need = true, cur = 0, target = 0, last = 0, drawnT = -1, q = 1,
+    qs = 1, // size the sketch is drawn at while scrolling, learnt once a device falls behind; always full size at rest
     qr = 1, late = 0, movedAt = 0, seenS = 0, smear = 0; // qr: size the realistic picture is drawn at while scrolling, measured at the start and corrected as it goes; smear: motion blur, eased
   let sized = null;
   function resize(force) {
@@ -647,12 +648,26 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
   }
   // q: how sharp the pictures are drawn. Full sharpness at rest; if a device cannot keep up while scrolling, it draws a
   // little coarser until the scroll stops, so the film never falls behind the finger
-  function sizeGL() { const w = Math.round(W * DPR * q), h = Math.round(H * DPR * q); if (L) L.size(w, h); if (R) R.size(Math.round(W * DPR), Math.round(H * DPR)); }
+  function sizeGL() { const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(W * d * q), h = Math.round(H * d * q); if (L) L.size(w, h); if (R) R.size(Math.round(W * DPR), Math.round(H * DPR)); }
   const bgc = `rgb(${BG.map((v) => Math.round(v * 255)).join(",")})`;
   root.style.setProperty("--mf-top", bgc); root.style.setProperty("--mf-bot", bgc);
 
   // ---------- words ----------
   let scrollS = 0, moving = false;
+  /* The film follows the scroll softly. The page itself scrolls as the browser does it; the film's place (scrollS) runs after
+     the real place (goal) like a damped spring without any bounce: it gathers speed gently, then closes in exponentially.
+     PULL is how hard it pulls, per second: the film trails by about 2 / PULL seconds. A finger wants less delay than a wheel. */
+  let goal = 0, pace = 0, easedAt = 0, jump = true;
+  const PULL = PHONE_ ? 30 : 20;
+  function follow(now) { // true while the film is still on its way
+    const d = scrollS - goal;
+    if (jump || calm.matches || Math.abs(d) > 4) { jump = false; scrollS = goal; pace = 0; easedAt = 0; return d !== 0; } // first picture, new window size, far jumps, less motion: straight there
+    if (d === 0 && pace === 0) { easedAt = 0; return false; }
+    const dt = easedAt ? Math.min(0.05, (now - easedAt) / 1000) : 1 / 60, e = Math.exp(-PULL * dt), t = (pace + PULL * d) * dt; easedAt = now;
+    pace = (pace - PULL * t) * e; scrollS = goal + (d + t) * e;
+    if (Math.abs(scrollS - goal) < 0.0004 && Math.abs(pace) < 0.01) { scrollS = goal; pace = 0; easedAt = 0; }
+    return true;
+  }
   const pos = PARTS.map(() => null);
   geom = PARTS.map(() => ({ mid: null, x0: 1, ew: -1, eh: 0, v: null, vis: null, leaving: null, tf: null }));
   function layoutPart(i) {
@@ -723,15 +738,16 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     if (k < 0.998 && ready) L.render(sceneAt(t));
     drawnT = t; need = false;
   }
-  function sharpen() { rest = 0; smear = 0; if (q !== 1 && !PHONE_) { q = 1; slow = 0; sizeGL(); need = true; } kick(); }
+  function sharpen() { rest = 0; smear = 0; if (q !== 1) { q = 1; slow = 0; sizeGL(); need = true; } kick(); }
   function tick(now) {
     raf = 0;
-    const dt = last ? now - last : 16, moved = cur !== target;
-    last = now; cur = target; // one to one with the scroll
+    const dt = last ? now - last : 16, going = follow(now); target = Math.min(END, timeAt(scrollS)); const moved = cur !== target;
+    last = now; cur = target;
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1, up = ready || realUp;
     // the sound, the screen and the lantern-lit room move on their own clock
     const live = ready && inView && !document.hidden && !calm.matches && (cur > 49.6 || (cur > 30.2 && cur < 46.6));
-    if (moved && dt < 200) { slow = dt > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 5 && q > LOW && REAL(cur) < 0.5) { q = Math.max(LOW, q * 0.84); slow = 0; sizeGL(); need = true; } }
+    if (moved && q !== qs && REAL(cur) < 0.5) { q = qs; sizeGL(); need = true; }
+    if (moved && dt < 200) { slow = dt > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 5 && q > LOW && REAL(cur) < 0.5) { qs = q = Math.max(LOW, q * 0.84); slow = 0; sizeGL(); need = true; } }
     if (moved) {
       const gap = now - movedAt, run = gap < 120; movedAt = now; // run: in the middle of a scroll, not its first picture
       if (run && REAL(cur) > 0.5) { late = gap > 21 ? late + 1 : Math.max(0, late - 0.4); if (late > 3 && qr > 0.5) { qr = Math.max(0.5, qr * 0.85); late = 0; } }
@@ -744,21 +760,20 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     updateCopy();
     // at rest the realistic picture keeps getting smoother for a few more frames
     const more = !moved && !rest && inView && !document.hidden && R && realUp && REAL(cur) > 0.002 && drawnT === cur && R.refine();
-    if (live || more) raf = requestAnimationFrame(tick); if (!live) last = 0;
+    if (live || more || going) raf = requestAnimationFrame(tick); if (!live && !going) last = 0;
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
   function onScroll() {
-    scrollS = scrollPos();
-    target = Math.min(END, timeAt(scrollS));
+    goal = scrollPos();
     kick();
   }
 
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", () => { resize(); onScroll(); });
+  window.addEventListener("resize", () => { const w = W, h = H; resize(); if (w !== W || h !== H) jump = true; onScroll(); });
   if (window.ResizeObserver) new ResizeObserver(() => { geo = null; onScroll(); }).observe(document.body);
   resize();
   onScroll();
-  cur = target;
+  jump = false; scrollS = goal; cur = target = Math.min(END, timeAt(scrollS));
   const go = () => (window.GS1Lines && window.GS1Real ? startReal() : setTimeout(go, 30));
   go();
 })();

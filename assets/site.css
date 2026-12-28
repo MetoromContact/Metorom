@@ -99,3 +99,21 @@ html:not([lang="en"]) .sc-waitlist__title{letter-spacing:-.01em;line-height:1.12
 .shop__glass::before{content:"";position:absolute;inset:0;background:url(/assets/lineup/grain.webp) 0 0/80px 80px;opacity:.55}
 .shop__glass::after{content:"";position:absolute;inset:12px;border-radius:18px;background:linear-gradient(128deg,rgba(255,255,255,.62),rgba(255,255,255,.14) 34%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.34));
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 1px 0 #fff,0 10px 34px rgba(16,29,143,.10)}
+/* buying and waiting, side by side */
+.offer{display:grid;grid-template-columns:1fr 1fr;background:#f7f7f5}
+.offer .sc-waitlist,.sc-buy{padding:clamp(108px,9.5vw,150px) var(--gut) clamp(64px,7vw,110px)}
+.offer .sc-waitlist__title{font-size:clamp(2.2rem,4.5vw,4.6rem)}html:not([lang="en"]) .offer .sc-waitlist__title{font-size:clamp(1.8rem,3.3vw,3.4rem);max-width:11em}
+.sc-buy{color:var(--ink)}
+.sc-buy__form{display:grid;max-width:480px}
+.sc-buy__form label,.sc-buy__label{font-size:15px;font-weight:600;margin:0 0 8px}
+.sc-buy__form input:not(.sr){height:56px;padding:0 24px;margin:0 0 20px;border:1px solid rgba(16,29,143,.4);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.sc-buy__form input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(16,29,143,.16)}
+.sc-buy__qty{display:inline-flex;align-items:center;justify-self:start;margin:0 0 28px;border:1px solid rgba(16,29,143,.4);border-radius:999px;background:#fff}
+.sc-buy__qty button{width:56px;height:54px;border:0;border-radius:999px;background:none;color:inherit;font-size:22px;cursor:pointer}.sc-buy__qty button:hover{background:rgba(16,29,143,.07)}
+.sc-buy__qty output{min-width:2ch;text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.sc-buy__send{height:60px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer;transition:transform .15s,opacity .2s,background-color .2s}
+.sc-buy__send:hover{background:#2334c4}.sc-buy__send:active{transform:scale(.98)}.sc-buy__send:disabled{opacity:.6}
+.sc-buy button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.sc-buy__note{max-width:480px;margin:16px 0 0;font-size:15px;color:var(--mut)}
+.sc-buy .sc-waitlist__msg{color:var(--ink);font-weight:600}.sc-buy .sc-waitlist__msg[data-state="error"]{color:#b3261e}
+@media (max-width:899px){.offer{grid-template-columns:1fr}.offer .sc-waitlist{padding-top:72px}}

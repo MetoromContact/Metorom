@@ -405,6 +405,78 @@
      ]
     },
     {
+     "title": "Buy",
+     "title_ja": "購入",
+     "items": [
+      {
+       "id": "buy.title",
+       "label": "Heading",
+       "label_ja": "見出し",
+       "en": "Buy Ground Sound I",
+       "ja": "地音Ⅰを購入",
+       "pv": {
+        "dom": 1
+       },
+       "multiline": true
+      },
+      {
+       "id": "buy.name",
+       "label": "Name box",
+       "label_ja": "お名前欄",
+       "en": "Name",
+       "ja": "お名前",
+       "pv": {
+        "dom": 1
+       },
+       "multiline": false
+      },
+      {
+       "id": "buy.qty",
+       "label": "Quantity",
+       "label_ja": "数量",
+       "en": "Quantity",
+       "ja": "数量",
+       "pv": {
+        "dom": 1
+       },
+       "multiline": false
+      },
+      {
+       "id": "buy.button",
+       "label": "Button",
+       "label_ja": "ボタン",
+       "en": "Request to buy",
+       "ja": "購入を希望する",
+       "pv": {
+        "dom": 1
+       },
+       "multiline": false
+      },
+      {
+       "id": "buy.note",
+       "label": "Line under the button",
+       "label_ja": "ボタンの下の文",
+       "en": "Nothing is paid now. We reply with the price and delivery.",
+       "ja": "この時点でお支払いはありません。価格とお届けについて、メールでご案内します。",
+       "pv": {
+        "dom": 1
+       },
+       "multiline": true
+      },
+      {
+       "id": "buy.done",
+       "label": "Message after sending",
+       "label_ja": "送信後のメッセージ",
+       "en": "Thank you. We'll write to you soon with the price and delivery.",
+       "ja": "ありがとうございます。価格とお届けについて、近日中にメールでご連絡します。",
+       "pv": {
+        "wl": "buyDone"
+       },
+       "multiline": true
+      }
+     ]
+    },
+    {
      "title": "Waiting list",
      "title_ja": "ウェイティングリスト",
      "items": [
