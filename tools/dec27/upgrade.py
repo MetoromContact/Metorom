@@ -1,7 +1,6 @@
 """Second step after bake.py: takes assets/model/gs1-real.bin as bake.py wrote it (version 2, PR #108) and adds what the
 December 27 renderer needs. usage: upgrade.py <in.bin> <studio.hdr> <out.bin>
  - finer triangles on the drivers and the beams, so the displacement map has points to move
- - Voronoi pieces: every triangle is cut along the cell borders; the free 12th byte of a point holds its piece
  - the studio HDRI (Poly Haven "Studio Small 03", CC0): GGX-blurred levels as RGB9E5 and 9 numbers for matt light
  - the displacement map: R wood grain, G paper fibre, B lacquer/brushing, tileable """
 import numpy as np,json,struct,sys,cv2
@@ -26,50 +25,7 @@ def split(v,f,L):
         s=(m>=0).all(1); a,b_,c=f[s].T; x,y,z=m[s].T; out+=[np.c_[a,x,z],np.c_[x,b_,y],np.c_[z,y,c],np.c_[x,y,z]]; f=np.vstack(out)
     return v,f
 for k,L in dict(lab12=.20,midL=.17,midR=.17,beams=.26).items(): P[k]=list(split(*P[k],L))
-# ---- Voronoi: seeds spread evenly over the surface, a little denser on the small parts
-allp=[];w=[]
-for k,(v,f) in P.items():
-    if k.startswith('core') or k=='wire': continue
-    t=v[f][:,:,:3]; ar=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1); q=t.mean(1); allp.append(q); w.append(ar)
-allp=np.vstack(allp); w=np.concatenate(w); c=allp[rng.choice(len(allp),30000,p=w/w.sum())]; N=72; S=[c[0]]; d=np.full(len(c),1e9)
-for _ in range(N-1):
-    d=np.minimum(d,np.linalg.norm(c-S[-1],axis=1)); top=np.argsort(d)[-900:]; S.append(c[rng.choice(top)])   # farthest-ish: uneven enough to look broken, not tiled
-S=np.array(S)+rng.normal(0,.35,(N,3)); piece={}
-def clip(poly,n,o):
-    out=[]; m=len(poly); s=poly[:,:3]@n-o
-    for i in range(m):
-        j=(i+1)%m
-        if s[i]<=0: out.append(poly[i])
-        if (s[i]<0)!=(s[j]<0) and s[i]!=0 and s[j]!=0:
-            # always from the same end, so neighbours get exactly the same cut point
-            a,b_=(i,j) if tuple(poly[i,:3])<tuple(poly[j,:3]) else (j,i); t=s[a]/(s[a]-s[b_]); out.append(poly[a]+(poly[b_]-poly[a])*t)
-    return np.array(out)
-from scipy.spatial import cKDTree
-for k,(v,f) in P.items():
-    if k.startswith('core'): piece[k]=(v,f,np.full(len(v),255)); continue
-    t=v[f][:,:,:3]; q=t.mean(1); r=np.linalg.norm(t-q[:,None],axis=2).max(1); D=np.linalg.norm(q[:,None]-S[None],axis=2); near=D<=D.min(1)[:,None]+2*r[:,None]+1e-6; one=near.sum(1)==1
-    nv=[];nf=[];nc=[];n=0
-    ids=np.full(len(f),-1); ids[one]=near[one].argmax(1)
-    for cell in np.unique(ids[one]):
-        g=f[ids==cell]; u,inv=np.unique(g,return_inverse=True); nv.append(v[u]); nf.append(inv.reshape(-1,3)+n); nc.append(np.full(len(u),cell)); n+=len(u)
-    cache={}
-    for ti in np.where(~one)[0]:
-        cs=np.where(near[ti])[0]
-        for a in cs:
-            poly=v[f[ti]]
-            for o in cs:
-                if o==a: continue
-                nn=S[o]-S[a]; poly=clip(poly,nn,(S[o]@S[o]-S[a]@S[a])/2)
-                if len(poly)<3: break
-            if len(poly)<3: continue
-            idx=[]
-            for x in poly:
-                key=(int(a),)+tuple(np.round(x[:3]*3000).astype(int))+tuple(np.round(x[5:]/4).astype(int))
-                if key not in cache: cache[key]=n; nv.append(x[None]); nc.append(np.array([a])); n+=1
-                idx.append(cache[key])
-            for j in range(1,len(idx)-1):
-                if len({idx[0],idx[j],idx[j+1]})==3: nf.append(np.array([[idx[0],idx[j],idx[j+1]]]))
-    piece[k]=(np.vstack(nv),np.vstack(nf),np.concatenate(nc)); print(k,len(f),'->',len(piece[k][1]),'points',len(piece[k][0]),flush=True)
+piece={k:(v,f,np.zeros(len(v))) for k,(v,f) in P.items()}
 # ---- HDRI
 def dirs(w,h):
     a=((np.arange(w)+.5)/w-.5)*2*np.pi; t=(np.arange(h)+.5)/h*np.pi; a,t=np.meshgrid(a,t); return np.stack([np.sin(t)*np.cos(a),np.cos(t),np.sin(t)*np.sin(a)],-1)
@@ -119,7 +75,7 @@ for k,(v,f,c) in piece.items():
     n=v[:,5:]/np.maximum(1e-6,np.linalg.norm(v[:,5:],axis=1))[:,None]; q[:,8:11]=np.round(n*127).astype(np.int8).view(np.uint8); q[:,11]=c; big=len(v)>65535
     vo=put(q.tobytes()); io=put(f.astype('<u4' if big else '<u2').tobytes()); head.append(dict(id=k,v=vo,vn=len(v),i=io,n=int(f.size),big=big))
 fl=H['floor']; fo=put(b[base+fl['o']:base+fl['o']+fl['s']**2*2]); en=[put(e5(l).tobytes()) for l in levels]; do=put(disp.tobytes())
-J=json.dumps(dict(lo=lo.tolist(),size=sz,parts=head,floor={**fl,'o':fo},env=dict(w=W0,o=en,sh=sh),disp=dict(s=M,o=do),cells=S.round(3).tolist())).encode(); J+=b' '*((4-len(J)%4)%4)
+J=json.dumps(dict(lo=lo.tolist(),size=sz,parts=head,floor={**fl,'o':fo},env=dict(w=W0,o=en,sh=sh),disp=dict(s=M,o=do))).encode(); J+=b' '*((4-len(J)%4)%4)
 open(dst,'wb').write(struct.pack('<I',len(J))+J+b''.join(pack)); print('MB',(off+len(J))/1e6,'tris',sum(len(p[1]) for p in piece.values())); print('sh0',sh[0])
 import os
 if os.environ.get('DBG'): cv2.imwrite('/tmp/rv/env.png',np.vstack([cv2.resize((np.clip(l/(1+l)*1.3,0,1)**.45*255)[:,:,::-1],(512,256)) for l in levels]))
