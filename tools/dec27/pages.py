@@ -73,7 +73,7 @@ SHOP='''<main class="shop">
     <div class="shop__cell"><span class="shop__txt"><span class="shop__name">'''+two('Taiko','太鼓')+'''</span><span class="shop__sub">'''+two('Coming soon','近日公開')+'''</span></span><span class="shop__glass" aria-hidden="true"></span></div>
   </div>
 </main>'''
-page('/products/','Products — metorom','プロダクト — metorom','The metorom line-up: Ground Sound I, Sandwich Speaker and Taiko.','metoromのラインアップ。地音Ⅰ、サンドイッチスピーカー、太鼓。',SHOP,scripts='<script src=""></script>\n',footer=False)
+page('/products/','Products — metorom','プロダクト — metorom','The metorom line-up: Ground Sound I, Sandwich Speaker and Taiko.','metoromのラインアップ。地音Ⅰ、サンドイッチスピーカー、太鼓。',SHOP,footer=False)
 GS='''<div id="metorom-film"></div>
 <main>
 <section class="sc-waitlist" id="waitlist" aria-labelledby="wl-title">
