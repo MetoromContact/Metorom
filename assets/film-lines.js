@@ -1,5 +1,5 @@
 /* Ground Sound I — the scroll-driven film on the product page.
-   From the opening to "Three parts, one system" the speaker is drawn realistically (assets/gs1-real.js); at "Leveled
+   From the opening to "Every driver, isolated" the speaker is drawn realistically (assets/gs1-real.js); at "Leveled
    listening" the picture dissolves into the marker sketch (assets/gs1-lines.js), same camera, same place.
    The film follows the scroll one to one: no snapping and no catching up. Only titles, no text under them.
    Models: assets/model/gs1-real.bin (realistic) and assets/model/gs1.bin (sketch, fetched after the first is up). */
@@ -14,7 +14,7 @@
     { t: [9.7, 12.3], w: 1.9, side: "r", en: { title: "Super\nSubwoofer" }, ja: { title: "スーパー\nサブウーファー" } },
     { t: [12.3, 15.6], w: 1.9, side: "r", en: { title: "Fine-Tuned\nMidrange" }, ja: { title: "緻密に\n調律した中域" } },
     { t: [15.6, 20.2], w: 1.9, side: "r", en: { title: "Bi-Radial\nDispersion\nHorn" }, ja: { title: "バイラジアル\n拡散ホーン" } },
-    { t: [20.2, 29.3], w: 2.6, side: "l", en: { title: "Three Parts,\nOne System." }, ja: { title: "3つのパート、\nひとつのシステム。" } },
+    { t: [20.2, 29.3], w: 2.6, side: "l", en: { title: "Every Driver,\nIsolated." }, ja: { title: "ひとつずつ、\n振動を断つ。" } },
     { t: [29.3, 38.5], w: 2.6, kind: "scene", en: { title: "Leveled Listening" }, ja: { title: "目線をそろえて聴く" } },
     { t: [38.5, 42.8], w: 1.9, kind: "scene", en: { title: "Together, on the floor" }, ja: { title: "床で、ともに" } },
     { t: [42.8, 46.2], w: 1.9, kind: "scene", en: { title: "Ears at Horn Height" }, ja: { title: "耳とホーンが同じ高さに" } },
@@ -123,8 +123,8 @@
     bass: { tg: [0.8, 1.2, 0], yaw: 0.78, pitch: 0.12, dist: 58, sx: -0.3, sy: -0.06 },
     pods: { tg: [1.3, 9.2, -9.2], yaw: 0.6, pitch: 0.24, dist: 32, sx: -0.32, sy: 0 },
     horn: { tg: [2.6, 9.95, 0], yaw: 0.34, pitch: 0.36, dist: 37, sx: -0.36, sy: 0 },
-    three: { tg: [0.3, 5.5, 0], yaw: 0.62, pitch: 0.2, dist: 66, sx: 0.28, sy: 0 },
-    three2: { tg: [0.3, 5.5, 0], yaw: 0.36, pitch: 0.24, dist: 68, sx: 0.28, sy: 0 },
+    legs: { tg: [0.3, 6.5, 0], yaw: 0.58, pitch: 0.15, dist: 60, sx: 0.28, sy: 0 },
+    legs2: { tg: [1.0, 8.8, 5.4], yaw: 0.42, pitch: 0.13, dist: 40, sx: 0.26, sy: 0, ph: { tg: [1.0, 9.2, 8.6], span: 19 } }, // close to two of the legs as the drivers settle on them
     level: { tg: [32, -1, 0], yaw: 0.5, pitch: 0.42, dist: 182, sx: 0, sy: -0.14, ph: { span: 132, tg: [30, -1, 13] } },
     level2: { tg: [32, -1, 0], yaw: 0.3, pitch: 0.36, dist: 172, sx: 0, sy: -0.14, ph: { span: 132, tg: [30, -1, 13] } },
     together: { tg: [50, 3, 42], yaw: PI / 2 - 0.14, pitch: 0.07, dist: 76, sx: 0, sy: -0.12, ph: { span: 72 } },
@@ -138,7 +138,7 @@
     profile2: { tg: SCREEN, yaw: PI - 0.03, pitch: 0.03, dist: 5.1, sx: -0.34, sy: 0 },
   };
   const KEYS = [[0, "intro0"], [9.0, "intro1"], [10.6, "bass"], [11.7, "bass"], [13.1, "pods"], [14.7, "pods"],
-    [16.7, "horn"], [19.2, "horn"], [21.8, "three"], [28.6, "three2"], [31.0, "level"], [37.8, "level2"], [39.6, "together"], [42.2, "together2"],
+    [16.7, "horn"], [19.2, "horn"], [21.8, "legs"], [23.6, "legs"], [25.8, "legs2"], [28.7, "legs2"], [31.0, "level"], [37.8, "level2"], [39.6, "together"], [42.2, "together2"],
     [44.0, "ears"], [45.7, "ears"], [47.6, "back"], [49.9, "back2"],
     [51.3, "profile"], [53.2, "profile"], [55.6, "profile2"], [58.4, "room"], [END, "room2"]];
   // phones: the camera steps back until the picture fills the width above the words. `ph` gives a scene its own
@@ -175,7 +175,9 @@
   // how much of the picture is the realistic one: all of it, then a soft fade into the sketch as the speaker takes its place
   const REAL = (t) => 1 - sm(ramp(t, 29.0, 30.8));
   const chapterWin = (i, t) => win(t, PARTS[i].t[0], PARTS[i].t[1]);
-  // "Three parts, one system": the three parts lift apart and settle back together
+  // "Every driver, isolated": the drivers lift off their legs and settle back on them. LEGS: how strongly the legs stand out
+  // (they turn blue, everything else goes pale)
+  const LEGS = (t) => sm(ramp(t, 21.2, 23.0)) * (1 - sm(ramp(t, 28.8, 30.0)));
   const EXPLODE = (t) => sm(ramp(t, 21.4, 23.6)) * (1 - sm(ramp(t, 27.2, 29.0)));
   const OFF = {
     horn: [0, 7, 0], hornDriver: [0, 7, 0], hornCover: [0, 7, 0],
@@ -447,8 +449,8 @@
   let L = null, R = null, ready = false, realUp = false;
   const progress = (k) => window.dispatchEvent(new CustomEvent("mt-load", { detail: k })); // the page's loading screen listens
   async function startReal() {
-    try { R = await GS1Real.create(realCv, "/assets/model/gs1-real.bin?v=4", progress); } catch (e) { R = null; console.warn("realistic view off:", e && e.message); }
-    realUp = !!R; if (R) { resize(true); qr = Math.max(0.5, Math.min(1, Math.sqrt(10 / drawReal(REAL(cur) > 0.5 ? cur : 2, 0, "gauge")))); need = true; draw(cur); } else realCv.style.display = "none";
+    try { R = await GS1Real.create(realCv, "/assets/model/gs1-real.bin?v=5", progress); } catch (e) { R = null; console.warn("realistic view off:", e && e.message); }
+    realUp = !!R; if (R) { resize(true); qr = Math.max(0.5, Math.min(1, Math.sqrt(9 / drawReal(REAL(cur) > 0.5 ? cur : 2, 0, "gauge")))); need = true; draw(cur); } else realCv.style.display = "none";
     progress(1); kick();
     start();
   }
@@ -599,8 +601,8 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     const cam = shotAt(t, W / H), sc = SCENE(t), ex = EXPLODE(t), a = lerp(0, S1.a, sc), x = lerp(0, S1.x, sc), z = lerp(0, S1.z, sc), off = {};
     for (const id in OFF) off[id] = OFF[id].map((v) => v * ex);
     const c = Math.cos(a), s_ = Math.sin(a), ex_ = cam.eye[0] - x, ez = cam.eye[2] - z; // turn the eye back into the speaker's frame
-    return R[how]({ vp: M().mul(view(cam), M().place(x, 0, z, a)), eye: [c * ex_ - s_ * ez, cam.eye[1], s_ * ex_ + c * ez], bg: BG, lift: ex, off,
-      blur, q: qr, mid: [0.5 + cam.shift[0] / 2, 0.54 + cam.shift[1] / 2], when: t * 1.7 });
+    return R[how]({ vp: M().mul(view(cam), M().place(x, 0, z, a)), eye: [c * ex_ - s_ * ez, cam.eye[1], s_ * ex_ + c * ez], bg: BG, lift: ex, off, legs: LEGS(t),
+      blur, q: qr, foot: W / H < 1.2 ? [0.24, 0.42] : null, mid: [0.5 + cam.shift[0] / 2, 0.54 + cam.shift[1] / 2], when: t * 1.7 });
   }
   function trackAt(t, i) {
     const cam = shotAt(t, W / H), vp = view(cam), ids = subject(i) || Object.keys(BOUND);
@@ -622,6 +624,7 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
   const clockNow = () => (calm.matches ? 2.2 : performance.now() / 1000); // visitors who ask for less motion get still scenes
   let need = true, cur = 0, target = 0, last = 0, drawnT = -1, q = 1,
     qr = 1, late = 0, movedAt = 0, seenS = 0, smear = 0; // qr: size the realistic picture is drawn at while scrolling, measured at the start and corrected as it goes; smear: motion blur, eased
+  const LOW = matchMedia("(pointer: coarse)").matches ? 0.5 : 0.7; // phones may draw the sketch coarser while moving
   let sized = null;
   function resize(force) {
     const r = stage.getBoundingClientRect();
@@ -722,7 +725,7 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1, up = ready || realUp;
     // the sound, the screen and the lantern-lit room move on their own clock
     const live = ready && inView && !document.hidden && !calm.matches && (cur > 49.6 || (cur > 30.2 && cur < 46.6));
-    if (moved && dt < 200) { slow = dt > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 5 && q > 0.7 && REAL(cur) < 0.5) { q = Math.max(0.7, q * 0.84); slow = 0; sizeGL(); need = true; } }
+    if (moved && dt < 200) { slow = dt > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 5 && q > LOW && REAL(cur) < 0.5) { q = Math.max(LOW, q * 0.84); slow = 0; sizeGL(); need = true; } }
     if (moved) {
       const gap = now - movedAt, run = gap < 120; movedAt = now; // run: in the middle of a scroll, not its first picture
       if (run && REAL(cur) > 0.5) { late = gap > 21 ? late + 1 : Math.max(0, late - 0.4); if (late > 3 && qr > 0.5) { qr = Math.max(0.5, qr * 0.85); late = 0; } }

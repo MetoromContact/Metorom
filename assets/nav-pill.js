@@ -103,11 +103,7 @@
     b.setAttribute("aria-hidden", "true");
     b.innerHTML = "<i></i><i></i><i></i>";
     btn.appendChild(b);
-    // with the menu open, the same button closes it (the page's own close button is hidden in the card)
-    btn.addEventListener("click", (e) => {
-      const close = document.querySelector("#sc-mobile-menu .sc-mobile-close");
-      if (close) { e.preventDefault(); e.stopPropagation(); close.click(); }
-    });
+    // opening and closing is done by assets/shell.js: a second listener here used to close the menu the moment it opened
   }
   function syncMenu() {
     const menu = document.getElementById("sc-mobile-menu");
