@@ -5,6 +5,7 @@ Nothing here is served on the site. Paths inside the scripts point to `/tmp/...`
 - `pages.py`: writes `index.html`, `products/index.html`, `product/index.html`. Run it from the root of a `gh-pages` checkout. Matches the live site as of PR #108. The page texts and the `?v=` numbers are in here.
 - `bake.py` (+ `load.py`): bakes the realistic speaker into `assets/model/gs1-real.bin`. Needs bpy, trimesh, embreex, scipy.
 - `upgrade.py`: run after `bake.py`. Adds the studio HDRI (Poly Haven "Studio Small 03", CC0, `studio_small_03_1k.hdr`), the displacement map and finer cones and beams to `gs1-real.bin`.
+- `sketch.py`: makes the lighter sketch model `gs1.bin` from the one `tools/site/gs1-build.py` writes.
 - `dots/`: `ex.py` and `tw.py` draw the three scenes, `pts.py` turns them into points (`assets/home/dots.bin`). `ex.py` needs the site as it was before PR #106 (commit `aae8016^1`), with the scene functions exposed. `t.html` is the tower scene.
 - `scene.py`, `export.py`, `lineup.py`: product pictures for the line-up.
 - `tests/`: Playwright checks against `localhost:8080`. `t1.py` is the main one (forms with a fake service, console and CSP problems, dead links, no WebGL). `p2.py` takes screenshots of the landing and products pages, `f2.py` of every film chapter, `al.py` of the speaker close up. `go.py` / `G.sh` take screenshots at given scroll positions.

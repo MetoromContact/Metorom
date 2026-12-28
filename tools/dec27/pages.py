@@ -9,7 +9,7 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-{'<meta name="build" content="dec28 legs">' if build else ''}
+{'<meta name="build" content="dec28 phone">' if build else ''}
 <script>/* always the secure address, then the visitor's language before anything is drawn */if(location.protocol==="http:"&&/(^|\\.)metorom\\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5));(function(k,l){{l=new URLSearchParams(location.search).get("lang");try{{if(l==="en"||l==="ja")localStorage.setItem(k,l);else l=localStorage.getItem(k)}}catch(e){{}}document.documentElement.lang=l==="en"?"en":"ja"}})("metorom-sculptural-language")</script>
 <script src="/assets/textedit/preview.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +20,7 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/fonts/inter.css?v=3">
-<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=5">
+<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=6">
 {'<link rel="stylesheet" href="/assets/footer.css?v=5">' if footer else ''}{extra}
 </head>
 <body{bodyattr}>
@@ -55,23 +55,18 @@ HS='''<script src="/assets/dots.js?v=1"></script><script src="/assets/home.js?v=
 '''
 page('/','metorom — People, sound, and space in resonance','metorom — 人と、音と、空間が響きあう。','metorom explores acoustic space design from Kyoto, bringing people, sound, and space into resonance through human-centered and modular design.','京都を拠点に、人と、音と、空間の関係を考えるmetorom。人間中心の視点とモジュラー音響設計から、誰もがくつろぎ、心躍る音の世界を目指します。',HOME,scripts=HS,build=True)
 SHOP='''<main class="shop">
-  <h1 class="sr">'''+two('Products','プロダクト')+'''</h1>
-  <div class="shop__main">
-    <a class="shop__hero" href="/product/"><img src="/assets/lineup/gs1-close.webp" srcset="/assets/lineup/gs1-close-m.webp 900w, /assets/lineup/gs1-close.webp 1900w" sizes="(max-width:899px) 100vw, 65vw" width="1900" height="1300" alt="" fetchpriority="high">
-      <span class="shop__txt"><span class="shop__name">'''+two('Ground Sound I','地音Ⅰ')+'''</span><span class="shop__sub">'''+two('Waiting list open','ウェイティングリスト受付中')+'''</span></span>
-      <span class="shop__view">'''+PLUS+two('Take a look','詳しく見る')+'''</span></a>
-    <footer class="shop__foot">
-      <div><p>'''+two('Site','サイト')+'''</p><ul><li><a href="/">'''+two('Home','ホーム')+'''</a></li><li><a href="/contact/">'''+two('Contact','お問い合わせ')+'''</a></li></ul></div>
-      <div><p>'''+two('Company','会社情報')+'''</p><ul translate="no"><li>合同会社カタピラ</li><li>京都府京都市富永町139-2</li><li>ギオンサンビル4階A</li></ul></div>
-      <div class="shop__brand"><b translate="no">metorom</b><a href="https://www.instagram.com/metorom.kyoto/" target="_blank" rel="noopener">Instagram</a></div>
-      <div class="shop__legal"><a href="mailto:contact@metorom.com">contact@metorom.com</a><span translate="no">© 2026 合同会社カタピラ</span></div>
-    </footer>
+  <h1 class="sr"><span class="en">Products</span><span class="ja">プロダクト</span></h1>
+  <div class="shop__row">
+    <a class="shop__cell shop__cell--link" href="/product/"><span class="shop__txt"><span class="shop__name"><span class="en">Ground Sound I</span><span class="ja">地音Ⅰ</span></span><span class="shop__sub"><span class="en">Waiting list open</span><span class="ja">ウェイティングリスト受付中</span></span></span><img src="/assets/lineup/gs1.webp?v=2" width="1120" height="960" alt="" data-alt-en="Ground Sound I, a dark green floor speaker" data-alt-ja="深緑のフロアスピーカー、地音Ⅰ"><span class="shop__open"><span class="en">Open</span><span class="ja">開く</span></span></a>
+    <div class="shop__cell"><span class="shop__txt"><span class="shop__name"><span class="en">Sandwich Speaker</span><span class="ja">サンドイッチスピーカー</span></span><span class="shop__sub"><span class="en">Coming soon</span><span class="ja">近日公開</span></span></span><img src="/assets/lineup/sandwich.webp" width="560" height="358" alt="Sandwich Speaker" loading="lazy"></div>
+    <div class="shop__cell"><span class="shop__txt"><span class="shop__name"><span class="en">Taiko</span><span class="ja">太鼓</span></span><span class="shop__sub"><span class="en">Coming soon</span><span class="ja">近日公開</span></span></span><span class="shop__glass" aria-hidden="true"></span></div>
   </div>
-  <div class="shop__side">
-    <a class="shop__cell shop__cell--link" href="/product/"><span class="shop__txt"><span class="shop__name">'''+two('Ground Sound I','地音Ⅰ')+'''</span></span><img src="/assets/lineup/gs1.webp?v=2" width="1120" height="960" alt="" data-alt-en="Ground Sound I, a dark green floor speaker" data-alt-ja="深緑のフロアスピーカー、地音Ⅰ"><span class="shop__open">'''+two('Open','開く')+'''</span></a>
-    <div class="shop__cell"><span class="shop__txt"><span class="shop__name">'''+two('Sandwich Speaker','サンドイッチスピーカー')+'''</span><span class="shop__sub">'''+two('Coming soon','近日公開')+'''</span></span><img src="/assets/lineup/sandwich.webp" width="560" height="358" alt="Sandwich Speaker" loading="lazy"></div>
-    <div class="shop__cell"><span class="shop__txt"><span class="shop__name">'''+two('Taiko','太鼓')+'''</span><span class="shop__sub">'''+two('Coming soon','近日公開')+'''</span></span><span class="shop__glass" aria-hidden="true"></span></div>
-  </div>
+  <footer class="shop__foot">
+    <div><p><span class="en">Site</span><span class="ja">サイト</span></p><ul><li><a href="/"><span class="en">Home</span><span class="ja">ホーム</span></a></li><li><a href="/contact/"><span class="en">Contact</span><span class="ja">お問い合わせ</span></a></li></ul></div>
+    <div><p><span class="en">Company</span><span class="ja">会社情報</span></p><ul translate="no"><li>合同会社カタピラ</li><li>京都府京都市富永町139-2</li><li>ギオンサンビル4階A</li></ul></div>
+    <div class="shop__brand"><b translate="no">metorom</b><a href="https://www.instagram.com/metorom.kyoto/" target="_blank" rel="noopener">Instagram</a></div>
+    <div class="shop__legal"><a href="mailto:contact@metorom.com">contact@metorom.com</a><span translate="no">© 2026 合同会社カタピラ</span></div>
+  </footer>
 </main>'''
 page('/products/','Products — metorom','プロダクト — metorom','The metorom line-up: Ground Sound I, Sandwich Speaker and Taiko.','metoromのラインアップ。地音Ⅰ、サンドイッチスピーカー、太鼓。',SHOP,footer=False)
 GS='''<div id="metorom-film"></div>
@@ -88,4 +83,4 @@ GS='''<div id="metorom-film"></div>
   <p class="sc-waitlist__msg" role="status" aria-live="polite"></p>
 </section>
 </main>'''
-page('/product/','Ground Sound I — metorom','地音Ⅰ — metorom','Ground Sound I is a three-way speaker made for listening on the floor.','床に座って聴くための3ウェイスピーカー、地音Ⅰ。',GS,extra='<link rel="stylesheet" href="/assets/film.css?v=30"><link rel="preload" as="fetch" crossorigin href="/assets/model/gs1-real.bin?v=5">',scripts='<script src="/assets/gs1-lines.js?v=16"></script><script src="/assets/gs1-real.js?v=5"></script><script src="/assets/film-lines.js?v=49"></script><script defer src="/assets/waitlist.js?v=5"></script>\n',bodyattr=' data-load')
+page('/product/','Ground Sound I — metorom','地音Ⅰ — metorom','Ground Sound I is a three-way speaker made for listening on the floor.','床に座って聴くための3ウェイスピーカー、地音Ⅰ。',GS,extra='<link rel="stylesheet" href="/assets/film.css?v=31"><link rel="preload" as="fetch" crossorigin href="/assets/model/gs1-real.bin?v=5">',scripts='<script src="/assets/gs1-lines.js?v=16"></script><script src="/assets/gs1-real.js?v=6"></script><script src="/assets/film-lines.js?v=50"></script><script defer src="/assets/waitlist.js?v=5"></script>\n',bodyattr=' data-load')
