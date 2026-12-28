@@ -9,7 +9,7 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-{'<meta name="build" content="dec28 full picture">' if build else ''}
+{'<meta name="build" content="dec28 even scroll">' if build else ''}
 <script>/* always the secure address, then the visitor's language before anything is drawn */if(location.protocol==="http:"&&/(^|\\.)metorom\\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5));(function(k,l){{l=new URLSearchParams(location.search).get("lang");try{{if(l==="en"||l==="ja")localStorage.setItem(k,l);else l=localStorage.getItem(k)}}catch(e){{}}document.documentElement.lang=l==="en"?"en":"ja"}})("metorom-sculptural-language")</script>
 <script src="/assets/textedit/preview.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -96,4 +96,4 @@ GS='''<div id="metorom-film"></div>
   </div>
 </section>
 </main>'''
-page('/product/','Ground Sound I — metorom','地音Ⅰ — metorom','Ground Sound I is a three-way speaker made for listening on the floor.','床に座って聴くための3ウェイスピーカー、地音Ⅰ。',GS,extra='<link rel="stylesheet" href="/assets/film.css?v=32"><link rel="preload" as="fetch" crossorigin href="/assets/model/gs1-real.bin?v=5">',scripts='<script src="/assets/gs1-lines.js?v=16"></script><script src="/assets/gs1-real.js?v=7"></script><script src="/assets/film-lines.js?v=52"></script><script defer src="/assets/waitlist.js?v=7"></script>\n',bodyattr=' data-load')
+page('/product/','Ground Sound I — metorom','地音Ⅰ — metorom','Ground Sound I is a three-way speaker made for listening on the floor.','床に座って聴くための3ウェイスピーカー、地音Ⅰ。',GS,extra='<link rel="stylesheet" href="/assets/film.css?v=32"><link rel="preload" as="fetch" crossorigin href="/assets/model/gs1-real.bin?v=5">',scripts='<script src="/assets/gs1-lines.js?v=16"></script><script src="/assets/gs1-real.js?v=7"></script><script src="/assets/film-lines.js?v=53"></script><script defer src="/assets/waitlist.js?v=7"></script>\n',bodyattr=' data-load')
