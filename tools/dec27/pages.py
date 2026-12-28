@@ -9,7 +9,7 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-{'<meta name="build" content="dec28 ease">' if build else ''}
+{'<meta name="build" content="dec28 full picture">' if build else ''}
 <script>/* always the secure address, then the visitor's language before anything is drawn */if(location.protocol==="http:"&&/(^|\\.)metorom\\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5));(function(k,l){{l=new URLSearchParams(location.search).get("lang");try{{if(l==="en"||l==="ja")localStorage.setItem(k,l);else l=localStorage.getItem(k)}}catch(e){{}}document.documentElement.lang=l==="en"?"en":"ja"}})("metorom-sculptural-language")</script>
 <script src="/assets/textedit/preview.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +20,7 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/fonts/inter.css?v=3">
-<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=7">
+<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=8">
 {'<link rel="stylesheet" href="/assets/footer.css?v=5">' if footer else ''}{extra}
 </head>
 <body{bodyattr}>
@@ -57,7 +57,7 @@ page('/','metorom — People, sound, and space in resonance','metorom — 人と
 SHOP='''<main class="shop">
   <h1 class="sr"><span class="en">Products</span><span class="ja">プロダクト</span></h1>
   <div class="shop__row">
-    <a class="shop__cell shop__cell--link" href="/product/"><span class="shop__txt"><span class="shop__name"><span class="en">Ground Sound I</span><span class="ja">地音Ⅰ</span></span><span class="shop__sub"><span class="en">Waiting list open</span><span class="ja">ウェイティングリスト受付中</span></span></span><img src="/assets/lineup/gs1.webp?v=2" width="1120" height="960" alt="" data-alt-en="Ground Sound I, a dark green floor speaker" data-alt-ja="深緑のフロアスピーカー、地音Ⅰ"><span class="shop__open"><span class="en">Open</span><span class="ja">開く</span></span></a>
+    <a class="shop__cell shop__cell--link" href="/product/"><span class="shop__txt"><span class="shop__name"><span class="en">Ground Sound I</span><span class="ja">地音Ⅰ</span></span><span class="shop__sub"><span class="en">Waiting list open</span><span class="ja">ウェイティングリスト受付中</span></span></span><span class="shop__sun"><img src="/assets/lineup/gs1.webp?v=2" width="1120" height="960" alt="" data-alt-en="Ground Sound I, a dark green floor speaker" data-alt-ja="深緑のフロアスピーカー、地音Ⅰ"><img class="shop__lit" src="/assets/lineup/gs1-lit.webp" width="1120" height="960" alt="" aria-hidden="true"><i class="shop__ray" aria-hidden="true"></i></span><span class="shop__open"><span class="en">Open</span><span class="ja">開く</span></span></a>
     <div class="shop__cell"><span class="shop__txt"><span class="shop__name"><span class="en">Sandwich Speaker</span><span class="ja">サンドイッチスピーカー</span></span><span class="shop__sub"><span class="en">Coming soon</span><span class="ja">近日公開</span></span></span><img src="/assets/lineup/sandwich.webp" width="560" height="358" alt="Sandwich Speaker" loading="lazy"></div>
     <div class="shop__cell"><span class="shop__txt"><span class="shop__name"><span class="en">Taiko</span><span class="ja">太鼓</span></span><span class="shop__sub"><span class="en">Coming soon</span><span class="ja">近日公開</span></span></span><span class="shop__glass" aria-hidden="true"></span></div>
   </div>
@@ -71,20 +71,6 @@ SHOP='''<main class="shop">
 page('/products/','Products — metorom','プロダクト — metorom','The metorom line-up: Ground Sound I, Sandwich Speaker and Taiko.','metoromのラインアップ。地音Ⅰ、サンドイッチスピーカー、太鼓。',SHOP,footer=False)
 GS='''<div id="metorom-film"></div>
 <main>
-<div class="offer">
-<section class="sc-buy" id="buy" aria-labelledby="buy-title">
-  <h2 class="sc-waitlist__title" id="buy-title"><span class="en">Buy Ground Sound I</span><span class="ja">地音Ⅰを購入</span></h2>
-  <form class="sc-buy__form" data-kind="buy" novalidate>
-    <label for="buy-name"><span class="en">Name</span><span class="ja">お名前</span></label><input id="buy-name" name="name" type="text" autocomplete="name" maxlength="80" required>
-    <label for="buy-email"><span class="en">Email</span><span class="ja">メールアドレス</span></label><input id="buy-email" name="email" type="email" inputmode="email" autocomplete="email" required>
-    <span class="sc-buy__label" id="buy-qty"><span class="en">Quantity</span><span class="ja">数量</span></span>
-    <div class="sc-buy__qty" role="group" aria-labelledby="buy-qty"><button type="button" data-step="-1" aria-label="−1">−</button><output aria-live="polite">1</output><button type="button" data-step="1" aria-label="+1">+</button></div>
-    <input class="sr" type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true">
-    <button class="sc-buy__send" type="submit"><span class="en">Request to buy</span><span class="ja">購入を希望する</span></button>
-  </form>
-  <p class="sc-buy__note"><span class="en">Nothing is paid now. We reply with the price and delivery.</span><span class="ja">この時点でお支払いはありません。価格とお届けについて、メールでご案内します。</span></p>
-  <p class="sc-waitlist__msg" role="status" aria-live="polite"></p>
-</section>
 <section class="sc-waitlist" id="waitlist" aria-labelledby="wl-title">
   <h2 class="sc-waitlist__title" id="wl-title"><span class="en">Join the waiting list</span><span class="ja">ウェイティングリストに登録</span></h2>
   <p class="sc-waitlist__count" hidden><b>0</b><span><span class="en">people already on the list</span><span class="ja">人が登録しています</span></span></p>
@@ -95,7 +81,19 @@ GS='''<div id="metorom-film"></div>
     <button type="submit"><span class="en">Join</span><span class="ja">登録</span></button>
   </form>
   <p class="sc-waitlist__msg" role="status" aria-live="polite"></p>
+  <button class="sc-buy__open" type="button" aria-expanded="false" aria-controls="buy"><span class="en">Buy Ground Sound I</span><span class="ja">地音Ⅰを購入</span></button>
+  <div class="sc-buy" id="buy" hidden>
+  <form class="sc-buy__form" data-kind="buy" novalidate>
+    <label for="buy-name"><span class="en">Name</span><span class="ja">お名前</span></label><input id="buy-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+    <label for="buy-email"><span class="en">Email</span><span class="ja">メールアドレス</span></label><input id="buy-email" name="email" type="email" inputmode="email" autocomplete="email" required>
+    <span class="sc-buy__label" id="buy-qty"><span class="en">Quantity</span><span class="ja">数量</span></span>
+    <div class="sc-buy__qty" role="group" aria-labelledby="buy-qty"><button type="button" data-step="-1" aria-label="−1">−</button><output aria-live="polite">1</output><button type="button" data-step="1" aria-label="+1">+</button></div>
+    <input class="sr" type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true">
+    <button class="sc-buy__send" type="submit"><span class="en">Request to buy</span><span class="ja">購入を希望する</span></button>
+  </form>
+  <p class="sc-buy__note"><span class="en">Nothing is paid now. We reply with the price and delivery.</span><span class="ja">この時点でお支払いはありません。価格とお届けについて、メールでご案内します。</span></p>
+  <p class="sc-waitlist__msg" role="status" aria-live="polite"></p>
+  </div>
 </section>
-</div>
 </main>'''
-page('/product/','Ground Sound I — metorom','地音Ⅰ — metorom','Ground Sound I is a three-way speaker made for listening on the floor.','床に座って聴くための3ウェイスピーカー、地音Ⅰ。',GS,extra='<link rel="stylesheet" href="/assets/film.css?v=31"><link rel="preload" as="fetch" crossorigin href="/assets/model/gs1-real.bin?v=5">',scripts='<script src="/assets/gs1-lines.js?v=16"></script><script src="/assets/gs1-real.js?v=6"></script><script src="/assets/film-lines.js?v=51"></script><script defer src="/assets/waitlist.js?v=6"></script>\n',bodyattr=' data-load')
+page('/product/','Ground Sound I — metorom','地音Ⅰ — metorom','Ground Sound I is a three-way speaker made for listening on the floor.','床に座って聴くための3ウェイスピーカー、地音Ⅰ。',GS,extra='<link rel="stylesheet" href="/assets/film.css?v=32"><link rel="preload" as="fetch" crossorigin href="/assets/model/gs1-real.bin?v=5">',scripts='<script src="/assets/gs1-lines.js?v=16"></script><script src="/assets/gs1-real.js?v=7"></script><script src="/assets/film-lines.js?v=52"></script><script defer src="/assets/waitlist.js?v=7"></script>\n',bodyattr=' data-load')
