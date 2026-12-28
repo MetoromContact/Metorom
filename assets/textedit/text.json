@@ -120,8 +120,8 @@
      "items": [
       {
        "id": "products.0",
-       "label": "Heading",
-       "label_ja": "見出し",
+       "label": "Page heading",
+       "label_ja": "ページの見出し",
        "en": "Products",
        "ja": "プロダクト",
        "pv": {
@@ -130,8 +130,8 @@
       },
       {
        "id": "products.1",
-       "label": "Heading",
-       "label_ja": "見出し",
+       "label": "Ground Sound I: name",
+       "label_ja": "地音Ⅰ：名前",
        "en": "Ground Sound I",
        "ja": "地音Ⅰ",
        "pv": {
@@ -140,8 +140,8 @@
       },
       {
        "id": "products.2",
-       "label": "Heading",
-       "label_ja": "見出し",
+       "label": "Ground Sound I: line under the name",
+       "label_ja": "地音Ⅰ：名前の下",
        "en": "Waiting list open",
        "ja": "ウェイティングリスト受付中",
        "pv": {
@@ -149,19 +149,9 @@
        }
       },
       {
-       "id": "products.3",
-       "label": "Heading",
-       "label_ja": "見出し",
-       "en": "Take a look",
-       "ja": "詳しく見る",
-       "pv": {
-        "dom": 1
-       }
-      },
-      {
        "id": "products.4",
-       "label": "Heading",
-       "label_ja": "見出し",
+       "label": "Footer: Site",
+       "label_ja": "フッター：サイト",
        "en": "Site",
        "ja": "サイト",
        "pv": {
@@ -170,8 +160,8 @@
       },
       {
        "id": "products.5",
-       "label": "Heading",
-       "label_ja": "見出し",
+       "label": "Footer: Home",
+       "label_ja": "フッター：ホーム",
        "en": "Home",
        "ja": "ホーム",
        "pv": {
@@ -180,8 +170,8 @@
       },
       {
        "id": "products.7",
-       "label": "Heading",
-       "label_ja": "見出し",
+       "label": "Footer: Contact",
+       "label_ja": "フッター：お問い合わせ",
        "en": "Contact",
        "ja": "お問い合わせ",
        "pv": {
@@ -190,8 +180,8 @@
       },
       {
        "id": "products.8",
-       "label": "Heading",
-       "label_ja": "見出し",
+       "label": "Footer: Company",
+       "label_ja": "フッター：会社情報",
        "en": "Company",
        "ja": "会社情報",
        "pv": {
@@ -200,8 +190,8 @@
       },
       {
        "id": "products.9",
-       "label": "Heading",
-       "label_ja": "見出し",
+       "label": "Ground Sound I: Open",
+       "label_ja": "地音Ⅰ：開く",
        "en": "Open",
        "ja": "開く",
        "pv": {
@@ -210,8 +200,8 @@
       },
       {
        "id": "products.10",
-       "label": "Heading",
-       "label_ja": "見出し",
+       "label": "Sandwich Speaker: name",
+       "label_ja": "サンドイッチスピーカー：名前",
        "en": "Sandwich Speaker",
        "ja": "サンドイッチスピーカー",
        "pv": {
@@ -220,8 +210,8 @@
       },
       {
        "id": "products.11",
-       "label": "Heading",
-       "label_ja": "見出し",
+       "label": "Coming soon",
+       "label_ja": "近日公開",
        "en": "Coming soon",
        "ja": "近日公開",
        "pv": {
@@ -230,8 +220,8 @@
       },
       {
        "id": "products.12",
-       "label": "Heading",
-       "label_ja": "見出し",
+       "label": "Taiko: name",
+       "label_ja": "太鼓：名前",
        "en": "Taiko",
        "ja": "太鼓",
        "pv": {

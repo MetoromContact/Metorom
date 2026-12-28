@@ -449,17 +449,18 @@
   let L = null, R = null, ready = false, realUp = false;
   const progress = (k) => window.dispatchEvent(new CustomEvent("mt-load", { detail: k })); // the page's loading screen listens
   async function startReal() {
-    try { R = await GS1Real.create(realCv, "/assets/model/gs1-real.bin?v=5", progress); } catch (e) { R = null; console.warn("realistic view off:", e && e.message); }
+    try { R = await GS1Real.create(realCv, "/assets/model/gs1-real.bin?v=5", (k) => progress(k * 0.8)); } catch (e) { R = null; console.warn("realistic view off:", e && e.message); }
     realUp = !!R; if (R) { resize(true); qr = Math.max(0.5, Math.min(1, Math.sqrt(9 / drawReal(REAL(cur) > 0.5 ? cur : 2, 0, "gauge")))); need = true; draw(cur); } else realCv.style.display = "none";
-    progress(1); kick();
-    start();
+    // the sketch half is made ready behind the loading screen too: otherwise it would hold up the first scrolling
+    try { await start(); if (ready && realUp) { for (const t of [33, 41, 60]) L.render(sceneAt(t)); drawnT = -1; } } catch (e) { console.warn("sketch:", e && e.message); }
+    need = true; progress(1); kick();
   }
   const M = () => GS1Lines.M;
   const KIT = {};
   let W = 0, H = 0, DPR = 1, box = null;
   async function start() {
     try {
-      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=9");
+      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=10");
     } catch (e) { L = null; }
     if (!L) { root.classList.add("mf--nogl"); return; }
     const parts = L.parts;
@@ -508,6 +509,7 @@
     const d = [v[0] / l, 0, v[2] / l], rt = [d[2], 0, -d[0]];
     return [d[0] * 0.9 - rt[0] * 0.35, 1.25, d[2] * 0.9 - rt[2] * 0.35];
   }
+  const BACK = new Set(["plate", "knob", "connectors", "plugs", "wire"]), SMALL = new Set([...BACK, "hornDriver", "lab12", "midL", "midR"]);
   // everything that is drawn at film time t
   function sceneAt(t) {
     if (t > 49) KIT.screen.set(screenFrame(t, clockNow()));
@@ -518,20 +520,23 @@
     for (const [i, g] of DETAIL) { const w = chapterWin(i, t); dim = Math.max(dim, w); for (const id of GROUP[g]) hi[id] = Math.max(hi[id] || 0, w); }
     const items = [];
     const main = mm.place(lerp(0, S1.x, sc), 0, lerp(0, S1.z, sc), lerp(0, S1.a, sc));
+    // is the camera behind the speaker? only then can the plate with the knobs be seen
+    const behind = (cam.eye[0] - main[12]) * main[0] + (cam.eye[2] - main[14]) * main[2] < 0;
     for (const id of KIT.ids) {
+      if (!behind && (id === "plate" || id === "knob")) continue;
       const h = hi[id] || 0;
       const a = 0.88 * (1 - 0.86 * dim * (1 - h));
       const o = OFF[id], off = o ? [o[0] * ex, o[1] * ex, o[2] * ex] : null;
       const ink = LINE || INK;
       items.push({ mesh: KIT.mesh(id), m: id === "knob" ? mm.mul(main, knobMatrix(knobAt(t, clockNow()).ang)) : main, off, col: [ink[0], ink[1], ink[2], a], solid: true, top: h > 0.5 && dim > 0.3, sketch: true, w: MK ? 0.7 : 0.8, seed: 0.5,
-        wash: MK ? 1 : 0.5, mcol: MK ? MCOL[id] || METAL : null, silW: MK ? 2.6 : 0, shadow: MK });
+        wash: MK ? 1 : 0.5, mcol: MK ? MCOL[id] || METAL : null, silW: MK ? 2.6 : 0, shadow: MK && !SMALL.has(id) });
     }
     // second speaker and the listeners
     const two = win(t, 29.3, 38.5, 0.7) * sc;
     if (two > 0.003) {
       const m2 = mm.place(S2.x, 0, S2.z, S2.a);
-      for (const id of KIT.ids) items.push({ mesh: KIT.mesh(id), m: m2, col: [(LINE || INK)[0], (LINE || INK)[1], (LINE || INK)[2], 0.88 * two], solid: two > 0.01, sketch: true, w: MK ? 0.7 : 0.8, seed: 2.5,
-        wash: MK ? two : 0.5, mcol: MK ? MCOL[id] || METAL : null, silW: MK ? 2.6 : 0, shadow: MK });
+      for (const id of KIT.ids) if (!BACK.has(id)) items.push({ mesh: KIT.mesh(id), m: m2, col: [(LINE || INK)[0], (LINE || INK)[1], (LINE || INK)[2], 0.88 * two], solid: two > 0.01, sketch: true, w: MK ? 0.7 : 0.8, seed: 2.5,
+        wash: MK ? two : 0.5, mcol: MK ? MCOL[id] || METAL : null, silW: MK ? 2.6 : 0, shadow: MK && !SMALL.has(id) });
     }
     const p1 = win(t, 30.0, 38.5, 0.7), p23 = win(t, 38.8, 46.2, 0.7);
     if (p1 > 0.003) items.push({ mesh: KIT.cross, sketch: true, xray: 0.17, wash: MK ? 0 : 0.3, w: 0.9, shadow: MK, seed: 1.7, m: mm.place(66, FLOOR, 0, PI), col: [INK[0], INK[1], INK[2], 0.85 * p1], solid: p1 > 0.01 });
@@ -622,13 +627,14 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
   // ---------- size ----------
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   const clockNow = () => (calm.matches ? 2.2 : performance.now() / 1000); // visitors who ask for less motion get still scenes
+  const PHONE_ = matchMedia("(pointer: coarse)").matches, LOW = PHONE_ ? 0.6 : 0.7; // LOW: how coarse the sketch may be drawn while moving
+  let beat = 0; // phones: when the last picture of a scene that moves by itself was drawn
   let need = true, cur = 0, target = 0, last = 0, drawnT = -1, q = 1,
     qr = 1, late = 0, movedAt = 0, seenS = 0, smear = 0; // qr: size the realistic picture is drawn at while scrolling, measured at the start and corrected as it goes; smear: motion blur, eased
-  const LOW = matchMedia("(pointer: coarse)").matches ? 0.5 : 0.7; // phones may draw the sketch coarser while moving
   let sized = null;
   function resize(force) {
     const r = stage.getBoundingClientRect();
-    const w1 = Math.round(r.width), h1 = Math.round(r.height), d1 = Math.min(2, window.devicePixelRatio || 1);
+    const w1 = Math.round(r.width), h1 = Math.round(r.height), d1 = Math.min(PHONE_ ? 1.6 : 2, window.devicePixelRatio || 1);
     if (force !== true && w1 === W && h1 === H && d1 === DPR && ready === sized) return;
     W = w1; H = h1; DPR = d1; sized = ready;
     box = { dx: 0, dy: 0, dw: W, dh: H };
@@ -717,7 +723,7 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     if (k < 0.998 && ready) L.render(sceneAt(t));
     drawnT = t; need = false;
   }
-  function sharpen() { rest = 0; smear = 0; if (q !== 1) { q = 1; slow = 0; sizeGL(); need = true; } kick(); }
+  function sharpen() { rest = 0; smear = 0; if (q !== 1 && !PHONE_) { q = 1; slow = 0; sizeGL(); need = true; } kick(); }
   function tick(now) {
     raf = 0;
     const dt = last ? now - last : 16, moved = cur !== target;
@@ -732,7 +738,9 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
       const v = run ? Math.abs(s - seenS) * H / Math.max(4, gap) : 0; smear += (0.4 * sm(ramp(v, 1.5, 6)) - smear) * Math.min(1, (run ? gap : 16) / 130); seenS = s;
     }
     if (moved) { clearTimeout(rest); rest = setTimeout(sharpen, 240); }
-    if (up && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) draw(cur, moved && !calm.matches && smear > 0.02 ? smear : 0);
+    // scenes that move by themselves: 30 pictures a second are enough on a phone while nobody scrolls, and it stays cool
+    const due = live && (!PHONE_ || moved || now - beat > 30); if (due) beat = now;
+    if (up && inView && (need || due || Math.abs(cur - drawnT) > 1e-4)) draw(cur, moved && !calm.matches && smear > 0.02 ? smear : 0);
     updateCopy();
     // at rest the realistic picture keeps getting smoother for a few more frames
     const more = !moved && !rest && inView && !document.hidden && R && realUp && REAL(cur) > 0.002 && drawnT === cur && R.refine();
