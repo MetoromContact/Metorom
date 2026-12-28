@@ -467,7 +467,7 @@
   let L = null, R = null, ready = false, realUp = false;
   const progress = (k) => window.dispatchEvent(new CustomEvent("mt-load", { detail: k })); // the page's loading screen listens
   async function startReal() {
-    try { R = await GS1Real.create(realCv, "/assets/model/gs1-real.bin?v=5", (k) => progress(k * 0.8)); } catch (e) { R = null; console.warn("realistic view off:", e && e.message); }
+    try { R = await GS1Real.create(realCv, "/assets/model/gs1-real.bin?v=6", (k) => progress(k * 0.8)); } catch (e) { R = null; console.warn("realistic view off:", e && e.message); }
     realUp = !!R; if (R) { resize(true); qr = Math.max(0.5, Math.min(1, Math.sqrt(9 / drawReal(REAL(cur) > 0.5 ? cur : 2, 0, "gauge")))); need = true; draw(cur); } else realCv.style.display = "none";
     // the sketch half is made ready behind the loading screen too: otherwise it would hold up the first scrolling
     try { await start(); if (ready && realUp) { for (const t of [33, 41, 60]) L.render(sceneAt(t)); drawnT = -1; } } catch (e) { console.warn("sketch:", e && e.message); }
@@ -478,7 +478,7 @@
   let W = 0, H = 0, DPR = 1, box = null;
   async function start() {
     try {
-      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=11");
+      L = await GS1Lines.create(canvas, "/assets/model/gs1.bin?v=12");
     } catch (e) { L = null; }
     if (!L) { root.classList.add("mf--nogl"); return; }
     const parts = L.parts;
@@ -613,8 +613,8 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     for (const [j, g] of DETAIL) if (j === i) return GROUP[g];
     return ["plate", "knob"];
   };
-  const BOUND = { housing: [[-4.79, -6, -12.03], [5.46, 6, 12.03]], lab12: [[4, -5.01, -5.01], [5.74, 5.01, 5.01]], podR: [[-3.05, 6.33, -12.03], [5.61, 12.06, -6.3]], midR: [[4.49, 6.54, -11.82], [5.76, 11.85, -6.51]],
-    podL: [[-3.05, 6.33, 6.3], [5.61, 12.06, 12.03]], midL: [[4.49, 6.54, 6.51], [5.76, 11.85, 11.82]], horn: [[-0.64, 7.84, -6.22], [6.61, 12.06, 6.21]], hornDriver: [[-1.47, 8.86, -1.09], [-0.1, 11.03, 1.09]],
+  const BOUND = { housing: [[-4.79, -6, -12.03], [5.93, 6, 12.03]], lab12: [[4, -5.09, -5.09], [5.93, 5.09, 5.09]], podR: [[-3.05, 6.33, -12.03], [5.9, 12.06, -6.3]], midR: [[4.49, 6.54, -11.82], [5.76, 11.85, -6.51]],
+    podL: [[-3.05, 6.33, 6.3], [5.9, 12.06, 12.03]], midL: [[4.49, 6.54, 6.51], [5.76, 11.85, 11.82]], horn: [[-0.64, 7.84, -6.22], [6.61, 12.06, 6.21]], hornDriver: [[-1.47, 8.86, -1.09], [-0.1, 11.03, 1.09]],
     hornCover: [[-2.21, 8.71, -1.24], [-0.46, 11.19, 1.24]], plate: [[-5.1, -4.81, -10.97], [-3.73, 4.82, -7.35]], knob: [[-5.11, 1.22, -8.31], [-4.79, 1.87, -7.71]] };
   function view(c) { // the camera as one matrix, the same for both pictures
     const m = M(), P = m.persp(c.fov, W / H, 1, 1200); P[8] -= c.shift[0]; P[9] -= c.shift[1]; return m.mul(P, m.look(c.eye, c.target));
