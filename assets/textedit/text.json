@@ -69,88 +69,15 @@
        }
       },
       {
-       "id": "phil.1",
-       "label": "Heading",
-       "label_ja": "見出し",
-       "en": "Nature",
-       "ja": "自然",
-       "pv": {
-        "dom": 1
-       }
-      },
-      {
-       "id": "phil.2",
+       "id": "phil.text",
        "label": "Text",
        "label_ja": "文",
-       "en": "We study how people and nature move, compare the two closely, and build what matters into the design.",
-       "ja": "人と自然の動きを深く見つめ、比べる。そこにある本質的な価値を、設計に生かします。",
+       "en": "We make speakers with nature, tradition and quality in one design. We study how people and nature move, and let that shape the form. From the Japanese way of living close to the floor comes the height, so everyone can sit down and listen at the same level. And bass, midrange and horn each get their own body and their own footing, so nothing disturbs what you hear.",
+       "ja": "自然と、伝統と、品質。その三つをひとつに重ねたスピーカーを届けます。人と自然の動きを深く見つめ、そこから形を導く。床に座る日本の暮らしに高さを合わせ、誰もが腰を下ろし、同じ目線で耳を傾けられるように。そして低音、中域、ホーンのそれぞれに専用の箱と支えを与え、聴こえる音を何にも邪魔させません。",
        "pv": {
         "dom": 1
        },
        "multiline": true
-      },
-      {
-       "id": "phil.3",
-       "label": "Heading",
-       "label_ja": "見出し",
-       "en": "Tradition",
-       "ja": "伝統",
-       "pv": {
-        "dom": 1
-       }
-      },
-      {
-       "id": "phil.4",
-       "label": "Text",
-       "label_ja": "文",
-       "en": "In Japan, life has long happened close to the floor. Our first speaker stands at that height, so everyone can sit down and listen at the same level.",
-       "ja": "日本には、床に座る暮らしがあります。最初のスピーカーは、その高さに合わせました。腰を下ろし、同じ目線で耳を傾けるためです。",
-       "pv": {
-        "dom": 1
-       },
-       "multiline": true
-      },
-      {
-       "id": "phil.5",
-       "label": "Heading",
-       "label_ja": "見出し",
-       "en": "Quality",
-       "ja": "品質",
-       "pv": {
-        "dom": 1
-       }
-      },
-      {
-       "id": "phil.6",
-       "label": "Text",
-       "label_ja": "文",
-       "en": "Bass, midrange and horn each get their own body and their own footing. Nothing disturbs its neighbour, so each one can do its work.",
-       "ja": "低音、中域、ホーン。それぞれに専用の箱と支えを与えました。互いに干渉せず、ひとつひとつが本来の力を発揮します。",
-       "pv": {
-        "dom": 1
-       },
-       "multiline": true
-      },
-      {
-       "id": "path.1",
-       "label": "Ground Sound I: text",
-       "label_ja": "地音Ⅰ：文",
-       "en": "Our first speaker, made for listening on the floor.",
-       "ja": "床に座って聴くための、最初のスピーカー。",
-       "pv": {
-        "dom": 1
-       },
-       "multiline": true
-      },
-      {
-       "id": "path.2",
-       "label": "Link",
-       "label_ja": "リンク",
-       "en": "See Ground Sound I",
-       "ja": "地音Ⅰを見る",
-       "pv": {
-        "dom": 1
-       }
       }
      ]
     },
@@ -174,69 +101,6 @@
        "label_ja": "文",
        "en": "We don’t want to cut people off from the noise. We want people, sound and space to resonate naturally. As the noise fades, ears open and we begin to sense each other. That is where sharing begins, and happiness with it.",
        "ja": "私たちが目指すのは、人を雑音から切り離すことではなく、人と音と空間を自然に共鳴させること。雑音が減ると耳が開き、人は互いに気配を感じ始めます。そこから共有が生まれ、幸福な時間が始まります。",
-       "pv": {
-        "dom": 1
-       },
-       "multiline": true
-      },
-      {
-       "id": "stand.1",
-       "label": "Heading",
-       "label_ja": "見出し",
-       "en": "People first",
-       "ja": "まず、人から",
-       "pv": {
-        "dom": 1
-       }
-      },
-      {
-       "id": "stand.2",
-       "label": "Text",
-       "label_ja": "文",
-       "en": "We start with how people sit, move and listen. Then we shape the sound to fit.",
-       "ja": "人がどう座り、動き、耳を傾けるか。そこから音の形を決めていきます。",
-       "pv": {
-        "dom": 1
-       },
-       "multiline": true
-      },
-      {
-       "id": "stand.3",
-       "label": "Heading",
-       "label_ja": "見出し",
-       "en": "Made to change",
-       "ja": "変化とともに",
-       "pv": {
-        "dom": 1
-       }
-      },
-      {
-       "id": "stand.4",
-       "label": "Text",
-       "label_ja": "文",
-       "en": "Life never stands still. What we make can move, adapt and grow with you.",
-       "ja": "暮らしは、いつも動いています。私たちのつくるものも、あなたと一緒に動き、変わり、育ちます。",
-       "pv": {
-        "dom": 1
-       },
-       "multiline": true
-      },
-      {
-       "id": "stand.5",
-       "label": "Heading",
-       "label_ja": "見出し",
-       "en": "In harmony",
-       "ja": "響きあうこと",
-       "pv": {
-        "dom": 1
-       }
-      },
-      {
-       "id": "stand.6",
-       "label": "Text",
-       "label_ja": "文",
-       "en": "People, spaces and objects that resonate with each other. That is what we are working towards.",
-       "ja": "人と、空間と、ものが響きあうこと。それが、私たちの目指すところです。",
        "pv": {
         "dom": 1
        },
