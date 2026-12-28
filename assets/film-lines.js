@@ -11,9 +11,9 @@
   // t: film time, w: how many screens of scrolling it takes
   const PARTS = [
     { t: [0, 9.7], w: 1.8, side: "l", kind: "intro", en: { title: "Earthed\nSound." }, ja: { title: "腰を下せば、\n心は静まる。" } },
-    { t: [9.7, 12.3], w: 1.9, side: "r", wave: 4, en: { title: "Super\nSubwoofer" }, ja: { title: "スーパー\nサブウーファー" } },
-    { t: [12.3, 15.6], w: 1.9, side: "r", wave: 2, en: { title: "Fine-Tuned\nMidrange" }, ja: { title: "緻密に\n調律した中域" } },
-    { t: [15.6, 20.2], w: 1.9, side: "r", wave: 1.1, en: { title: "Bi-Radial\nDispersion\nHorn" }, ja: { title: "バイラジアル\n拡散ホーン" } },
+    { t: [9.7, 12.3], w: 1.9, side: "r", en: { title: "Super\nSubwoofer" }, ja: { title: "スーパー\nサブウーファー" } },
+    { t: [12.3, 15.6], w: 1.9, side: "r", en: { title: "Fine-Tuned\nMidrange" }, ja: { title: "緻密に\n調律した中域" } },
+    { t: [15.6, 20.2], w: 1.9, side: "r", en: { title: "Bi-Radial\nDispersion\nHorn" }, ja: { title: "バイラジアル\n拡散ホーン" } },
     { t: [20.2, 29.3], w: 2.6, side: "l", en: { title: "Three Parts,\nOne System." }, ja: { title: "3つのパート、\nひとつのシステム。" } },
     { t: [29.3, 38.5], w: 2.6, kind: "scene", en: { title: "Leveled Listening" }, ja: { title: "目線をそろえて聴く" } },
     { t: [38.5, 42.8], w: 1.9, kind: "scene", en: { title: "Together, on the floor" }, ja: { title: "床で、ともに" } },
@@ -68,16 +68,14 @@
   });
   const lang = () => (document.documentElement.lang || "ja").toLowerCase().startsWith("ja") ? "ja" : "en";
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-  // driver headings: a wave runs through the top of the letters (lighter blue above a moving sine
-  // edge). `wave` is the wavelength in em: long and slow for the bass, short and quick for the horn.
   let geom = [];
   function fillCopy() {
     const l = lang();
     PARTS.forEach((p, i) => {
       const pv = window.MTTextPreview && window.MTTextPreview.film(i, l); // text editor preview (assets/textedit/preview.js)
       const c = pv ? { ...p[l], ...pv } : p[l];
-      const H = p.kind === "intro" ? "h1" : "h2", wv = p.wave ? ` mf__title--wave" style="--wl:${p.wave}em;--dur:${(0.6 + p.wave * 0.7).toFixed(2)}s` : "";
-      els[i].innerHTML = `${c.title ? `<${H} class="mf__title${wv}">${esc(c.title)}</${H}>` : ""}`;
+      const H = p.kind === "intro" ? "h1" : "h2";
+      els[i].innerHTML = `${c.title ? `<${H} class="mf__title">${esc(c.title)}</${H}>` : ""}`;
       els[i].dataset.w = "";
       if (geom[i]) { geom[i].ew = -1; geom[i].v = geom[i].tf = null; }
     });
@@ -174,11 +172,11 @@
     back: ["plate", "knob", "connectors", "plugs", "wire"],
   };
   const DETAIL = [[1, "bass"], [2, "pods"], [3, "horn"]];
-  // how much of the picture is the realistic one: all of it, then a dissolve into the sketch as the speaker takes its place
-  const REAL = (t) => 1 - sm(ramp(t, 29.0, 30.8));
+  // from real to sketch: the realistic surface breaks into Voronoi pieces that fall away, and the pencil drawing is underneath
+  const FRAC = (t) => ramp(t, 28.3, 31.0), PAPER = (t) => 1 - sm(ramp(t, 28.5, 29.4)), REAL = (t) => 1 - ramp(t, 30.7, 31.0);
   const chapterWin = (i, t) => win(t, PARTS[i].t[0], PARTS[i].t[1]);
   // "Three parts, one system": the three parts lift apart and settle back together
-  const EXPLODE = (t) => sm(ramp(t, 21.4, 23.6)) * (1 - sm(ramp(t, 27.2, 29.0)));
+  const EXPLODE = (t) => sm(ramp(t, 21.4, 23.6)) * (1 - sm(ramp(t, 26.6, 28.2)));
   const OFF = {
     horn: [0, 7, 0], hornDriver: [0, 7, 0], hornCover: [0, 7, 0],
     hornStand: [0, 3.5, 0], connectors: [0, 3.5, 0], plugs: [0, 3.5, 0], wire: [0, 3.5, 0],
@@ -449,7 +447,7 @@
   let L = null, R = null, ready = false, realUp = false;
   const progress = (k) => window.dispatchEvent(new CustomEvent("mt-load", { detail: k })); // the page's loading screen listens
   async function startReal() {
-    try { R = await GS1Real.create(realCv, "/assets/model/gs1-real.bin?v=2", progress); } catch (e) { R = null; }
+    try { R = await GS1Real.create(realCv, "/assets/model/gs1-real.bin?v=3", progress); } catch (e) { R = null; console.warn("realistic view off:", e && e.message); }
     realUp = !!R; if (R) { resize(true); need = true; draw(cur); } else realCv.style.display = "none";
     progress(1); kick();
     start();
@@ -597,11 +595,12 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     const m = M(), P = m.persp(c.fov, W / H, 1, 1200); P[8] -= c.shift[0]; P[9] -= c.shift[1]; return m.mul(P, m.look(c.eye, c.target));
   }
   // the realistic picture: the same camera, seen from the speaker's own place in the room
-  function drawReal(t) {
+  function drawReal(t, blur) {
     const cam = shotAt(t, W / H), sc = SCENE(t), ex = EXPLODE(t), a = lerp(0, S1.a, sc), x = lerp(0, S1.x, sc), z = lerp(0, S1.z, sc), off = {};
     for (const id in OFF) off[id] = OFF[id].map((v) => v * ex);
     const c = Math.cos(a), s_ = Math.sin(a), ex_ = cam.eye[0] - x, ez = cam.eye[2] - z; // turn the eye back into the speaker's frame
-    R.render({ vp: M().mul(view(cam), M().place(x, 0, z, a)), eye: [c * ex_ - s_ * ez, cam.eye[1], s_ * ex_ + c * ez], bg: BG, lift: ex, off });
+    R.render({ vp: M().mul(view(cam), M().place(x, 0, z, a)), eye: [c * ex_ - s_ * ez, cam.eye[1], s_ * ex_ + c * ez], bg: BG, lift: ex, off,
+      blur, frac: FRAC(t), paper: PAPER(t), mid: [0.5 + cam.shift[0] / 2, 0.54 + cam.shift[1] / 2], when: t * 1.7 });
   }
   function trackAt(t, i) {
     const cam = shotAt(t, W / H), vp = view(cam), ids = subject(i) || Object.keys(BOUND);
@@ -621,7 +620,7 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
   // ---------- size ----------
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   const clockNow = () => (calm.matches ? 2.2 : performance.now() / 1000); // visitors who ask for less motion get still scenes
-  let need = true, cur = 0, target = 0, last = 0, drawnT = -1, q = 1;
+  let need = true, cur = 0, target = 0, last = 0, drawnT = -1, q = 1, qm = 1; // qm: the sharpness this device can hold while scrolling, learnt as it goes
   let sized = null;
   function resize(force) {
     const r = stage.getBoundingClientRect();
@@ -706,15 +705,15 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
 
   // ---------- loop: draws only while something moves ----------
   let raf = 0, slow = 0, rest = 0;
-  function draw(t) {
+  function draw(t, blur = 0) {
     const k = realUp ? REAL(t) : 0;
     if (R) { const o = k.toFixed(3); if (realCv._o !== o) { realCv._o = o; realCv.style.opacity = o; realCv.style.visibility = k > 0.002 ? "visible" : "hidden"; } }
-    const v = k < 0.998 && ready ? "visible" : "hidden"; if (canvas._v !== v) { canvas._v = v; canvas.style.visibility = v; } // nothing drawn yet: nothing shown
-    if (k > 0.002) drawReal(t);
-    if (k < 0.998 && ready) L.render(sceneAt(t));
+    const both = PAPER(t) < 0.998 || k < 0.998, v = both && ready ? "visible" : "hidden"; if (canvas._v !== v) { canvas._v = v; canvas.style.visibility = v; } // nothing drawn yet: nothing shown
+    if (k > 0.002) drawReal(t, blur);
+    if (both && ready) L.render(sceneAt(t));
     drawnT = t; need = false;
   }
-  function sharpen() { rest = 0; if (q !== 1) { q = 1; slow = 0; sizeGL(); need = true; } kick(); }
+  function sharpen() { rest = 0; if (q !== 1) { q = 1; slow = 0; sizeGL(); } need = true; kick(); }
   function tick(now) {
     raf = 0;
     const dt = last ? now - last : 16, moved = cur !== target;
@@ -722,9 +721,10 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     const s = scrollS, inView = s > -1.05 && s < TOTAL + TAIL + 1, up = ready || realUp;
     // the sound, the screen and the lantern-lit room move on their own clock
     const live = ready && inView && !document.hidden && !calm.matches && (cur > 49.6 || (cur > 30.2 && cur < 46.6));
-    if (moved && dt < 200) { slow = dt > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 5 && q > 0.7) { q = Math.max(0.7, q * 0.84); slow = 0; sizeGL(); need = true; } }
+    if (moved && dt < 200) { slow = dt > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 4 && qm > 0.5) { qm = Math.max(0.5, qm * 0.8); slow = 0; } }
+    if (moved && q !== qm) { q = qm; sizeGL(); need = true; }
     if (moved) { clearTimeout(rest); rest = setTimeout(sharpen, 160); }
-    if (up && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) draw(cur);
+    if (up && inView && (need || live || Math.abs(cur - drawnT) > 1e-4)) draw(cur, moved && !calm.matches && dt < 120 ? 0.7 * Math.min(1.6, 16.7 / Math.max(4, dt)) : 0);
     updateCopy();
     // at rest the realistic picture keeps getting smoother for a few more frames
     const more = !moved && !rest && inView && !document.hidden && R && realUp && REAL(cur) > 0.002 && drawnT === cur && R.refine();
