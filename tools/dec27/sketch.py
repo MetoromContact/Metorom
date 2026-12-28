@@ -1,5 +1,5 @@
 """Lighter sketch model. usage: sketch.py <old gs1.bin> <out gs1.bin>
-Same format as tools/site/gs1-build.py writes. Fewer triangles; surfaces and lines that can never be seen are left out;
+Same format as tools/site/gs1-build.py writes. Surfaces and lines that can never be seen are left out, the rest stays exactly as it was; small parts are simplified:
 long straight lines are cut into short ones again, because the pencil stroke takes its wobble from its end points."""
 import numpy as np,json,struct,sys,trimesh,fast_simplification
 from collections import defaultdict
@@ -8,7 +8,7 @@ G={}
 for p in H['parts']:
     f=p['fill']; v=np.frombuffer(b,'<i2',f['vn']*4,base+f['v']).reshape(-1,4)[:,:3].astype(float); i=np.frombuffer(b,'<u4' if f['big'] else '<u2',f['in'],base+f['i']).reshape(-1,3).astype(np.int64)
     u,inv=np.unique(v.astype(int),axis=0,return_inverse=True); i=inv.reshape(-1)[i]; i=i[(i[:,0]!=i[:,1])&(i[:,1]!=i[:,2])&(i[:,0]!=i[:,2])]; G[p['id']]=((u+32767)/65534*sz+lo,i)
-GOAL=dict(housing=7000,lab12=3000,podL=1800,podR=1800,midL=2600,midR=2600,horn=5000,hornCover=900,hornStand=2600,connectors=1500,plugs=500,wire=1500,standL=900,standR=900)
+GOAL=dict(plugs=2500,wire=6000,connectors=5000,hornCover=3000)   # only the small parts at the back are simplified; everything else keeps its exact lines
 body=[k for k in G if not k.startswith('fig')]
 m=trimesh.util.concatenate([trimesh.Trimesh(*G[k],process=False) for k in body]); ray=trimesh.ray.ray_pyembree.RayMeshIntersector(m)
 n=96; q=np.arange(n)+.5; ct=1-q/n; ph=2.39996*q; D=np.c_[np.sqrt(1-ct*ct)*np.cos(ph),np.sqrt(1-ct*ct)*np.sin(ph),ct]
@@ -24,13 +24,8 @@ def put(x):
     x+=b'\0'*((4-len(x)%4)%4); pack.append(x); o=off; off+=len(x); return o
 Q=lambda v:np.clip(np.round((v-lo)/sz*65534-32767),-32768,32767).astype('<i2')
 for p in H['parts']:
-    k=p['id']; v,f=G[k]; n0=len(f); fig=k.startswith('fig'); goal=min(GOAL.get(k,len(f)),len(f)) if not fig else 5200
-    if fig: # the figures come in unjoined pieces: join what touches
-        from scipy.spatial import cKDTree
-        from scipy.sparse import coo_matrix
-        from scipy.sparse.csgraph import connected_components
-        pr=cKDTree(v).query_pairs(.012,output_type='ndarray'); lab=connected_components(coo_matrix((np.ones(len(pr)),(pr[:,0],pr[:,1])),shape=(len(v),)*2))[1]; cnt=np.bincount(lab); v=np.stack([np.bincount(lab,v[:,c]) for c in range(3)],1)/cnt[:,None]; f=lab[f]; f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]; f=f[np.unique(np.sort(f,1),axis=0,return_index=True)[1]]
-        ee=np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1); _,ct_=np.unique(ee,axis=0,return_counts=True); print('  joined',len(v),len(f),'open edges',(ct_==1).sum(),'>2',(ct_>2).sum())
+    k=p['id']; v,f=G[k]; n0=len(f); fig=k.startswith('fig'); goal=min(GOAL.get(k,len(f)),len(f)) if not fig else len(f)
+    exact=goal>=len(f)
     if goal<len(f): v,f=fast_simplification.simplify(v.astype(np.float32),f.astype(np.int32),target_count=goal,agg=1 if k=='housing' else 7 if fig else 3); v=v.astype(float); f=f.astype(np.int64)
     c=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]); l=np.linalg.norm(c,axis=1); f=f[l>1e-9]; fn=c[l>1e-9]/l[l>1e-9][:,None]
     vis=np.ones(len(f),bool) if fig else np.any([seen(np.einsum('i,nij->nj',np.array(w_),v[f]),fn) for w_ in((1/3,1/3,1/3),(.9,.05,.05),(.05,.9,.05),(.05,.05,.9),(.48,.48,.04),(.04,.48,.48),(.48,.04,.48))],0)
@@ -42,7 +37,7 @@ for p in H['parts']:
         if not vis[ts].any(): continue
         bd=len(ts)!=2; n1,n2=fn[ts[0]],fn[ts[-1] if len(ts)>1 else ts[0]]
         if not bd and n1@n2>.9995: continue
-        s=max(1,int(np.ceil(np.linalg.norm(v[y]-v[x])/1.4))) if not fig else 1
+        s=max(1,int(np.ceil(np.linalg.norm(v[y]-v[x])/1.4))) if not exact else 1
         for i in range(s): E.append((v[x]+(v[y]-v[x])*i/s,v[x]+(v[y]-v[x])*(i+1)/s,n1,n2,bd))
     f=f[vis]; u,inv=np.unique(f,return_inverse=True); f=inv.reshape(-1,3); w=v[u]; big=len(w)>65535
     fill=np.zeros((len(w),4),'<i2'); fill[:,:3]=Q(w); eb=np.zeros((len(E)*2,16),np.uint8)
