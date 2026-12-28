@@ -9,7 +9,7 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-{'<meta name="build" content="dec28 story">' if build else ''}
+{'<meta name="build" content="dec28 story text">' if build else ''}
 <script>/* always the secure address, then the visitor's language before anything is drawn */if(location.protocol==="http:"&&/(^|\\.)metorom\\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5));(function(k,l){{l=new URLSearchParams(location.search).get("lang");try{{if(l==="en"||l==="ja")localStorage.setItem(k,l);else l=localStorage.getItem(k)}}catch(e){{}}document.documentElement.lang=l==="en"?"en":"ja"}})("metorom-sculptural-language")</script>
 <script src="/assets/textedit/preview.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +20,7 @@ def page(path,ten,tja,den,dja,body,extra='',scripts='',bodyattr='',footer=True,b
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/fonts/inter.css?v=3">
-<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=9">
+<link rel="stylesheet" href="/assets/shell.css?v=1"><link rel="stylesheet" href="/assets/site.css?v=10">
 {'<link rel="stylesheet" href="/assets/footer.css?v=5">' if footer else ''}{extra}
 </head>
 <body{bodyattr}>
@@ -45,26 +45,12 @@ HOME='''<main class="home" id="top">
 </main>
 <section class="story">
   <div class="say"><h2 class="big" data-fade><span class="en">Why we started</span><span class="ja">はじまり</span></h2><p class="lead" data-fade><span class="en">The world got loud. Globalization, digitalization, consumption: everything speeds up and arrives at once. It drives us forward, but too much of it quietly breaks the harmony of our senses. We started metorom to bring that harmony back.</span><span class="ja">世界は、騒がしくなりました。国際化、電子化、消費化。あらゆるものが加速し、同時に押し寄せます。刺激は人を前進させますが、過剰な刺激は、感覚の調和を静かに崩していきます。その調和を取り戻すために、metoromを始めました。</span></p></div>
-  <div class="story__wide"><img src="/assets/story/field.webp" srcset="/assets/story/field-s.webp 900w, /assets/story/field.webp 1800w" sizes="100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="" data-alt-en="Two Ground Sound I speakers on a meadow below the mountains" data-alt-ja="山のふもとの草原に置かれた2台の地音Ⅰ"></div>
 </section>
 <section class="phil">
-  <h2 class="big" data-fade><span class="en">What we provide</span><span class="ja">私たちが届けるもの</span></h2>
-  <article><img src="/assets/story/nature.webp" srcset="/assets/story/nature-s.webp 800w, /assets/story/nature.webp 1400w" sizes="(max-width:899px) 100vw, 58vw" width="1400" height="933" loading="lazy" decoding="async" alt="" data-alt-en="Ground Sound I among ferns in a cedar forest" data-alt-ja="杉林のシダの中に置かれた地音Ⅰ"><div data-fade><h3><span class="en">Nature</span><span class="ja">自然</span></h3><p class="lead"><span class="en">We study how people and nature move, compare the two closely, and build what matters into the design.</span><span class="ja">人と自然の動きを深く見つめ、比べる。そこにある本質的な価値を、設計に生かします。</span></p></div></article>
-  <article><img src="/assets/story/tradition.webp" srcset="/assets/story/tradition-s.webp 800w, /assets/story/tradition.webp 1400w" sizes="(max-width:899px) 100vw, 58vw" width="1400" height="933" loading="lazy" decoding="async" alt="" data-alt-en="Two Ground Sound I speakers low on the ground beside a lake" data-alt-ja="湖のほとりの地面に置かれた2台の地音Ⅰ"><div data-fade><h3><span class="en">Tradition</span><span class="ja">伝統</span></h3><p class="lead"><span class="en">In Japan, life has long happened close to the floor. Our first speaker stands at that height, so everyone can sit down and listen at the same level.</span><span class="ja">日本には、床に座る暮らしがあります。最初のスピーカーは、その高さに合わせました。腰を下ろし、同じ目線で耳を傾けるためです。</span></p></div></article>
-  <article><img src="/assets/story/quality.webp" srcset="/assets/story/quality-s.webp 800w, /assets/story/quality.webp 1170w" sizes="(max-width:899px) 100vw, 58vw" width="1170" height="1050" loading="lazy" decoding="async" alt="" data-alt-en="Close view of Ground Sound I from below, dark green lacquer" data-alt-ja="下から見上げた、深緑の塗装の地音Ⅰ"><div data-fade><h3><span class="en">Quality</span><span class="ja">品質</span></h3><p class="lead"><span class="en">Bass, midrange and horn each get their own body and their own footing. Nothing disturbs its neighbour, so each one can do its work.</span><span class="ja">低音、中域、ホーン。それぞれに専用の箱と支えを与えました。互いに干渉せず、ひとつひとつが本来の力を発揮します。</span></p></div></article>
-  <ol class="path">
-    <li data-fade class="is-now"><h3><span class="en">Ground Sound I</span><span class="ja">地音Ⅰ</span></h3><p class="lead"><span class="en">Our first speaker, made for listening on the floor.</span><span class="ja">床に座って聴くための、最初のスピーカー。</span></p><a class="go" href="/product/"><span class="en">See Ground Sound I</span><span class="ja">地音Ⅰを見る</span>'''+ARROW+'''</a></li>
-    <li data-fade><h3><span class="en">Sandwich Speaker</span><span class="ja">サンドイッチスピーカー</span></h3><p class="lead"><span class="en">Coming soon</span><span class="ja">近日公開</span></p></li>
-    <li data-fade><h3><span class="en">Taiko</span><span class="ja">太鼓</span></h3><p class="lead"><span class="en">Coming soon</span><span class="ja">近日公開</span></p></li>
-  </ol>
+  <div class="say"><h2 class="big" data-fade><span class="en">What we provide</span><span class="ja">私たちが届けるもの</span></h2><p class="lead" data-fade><span class="en">We make speakers with nature, tradition and quality in one design. We study how people and nature move, and let that shape the form. From the Japanese way of living close to the floor comes the height, so everyone can sit down and listen at the same level. And bass, midrange and horn each get their own body and their own footing, so nothing disturbs what you hear.</span><span class="ja">自然と、伝統と、品質。その三つをひとつに重ねたスピーカーを届けます。人と自然の動きを深く見つめ、そこから形を導く。床に座る日本の暮らしに高さを合わせ、誰もが腰を下ろし、同じ目線で耳を傾けられるように。そして低音、中域、ホーンのそれぞれに専用の箱と支えを与え、聴こえる音を何にも邪魔させません。</span></p></div>
 </section>
 <section class="stand">
   <div class="say"><h2 class="big" data-fade><span class="en">Our dream for the future</span><span class="ja">めざす未来</span></h2><p class="lead" data-fade><span class="en">We don’t want to cut people off from the noise. We want people, sound and space to resonate naturally. As the noise fades, ears open and we begin to sense each other. That is where sharing begins, and happiness with it.</span><span class="ja">私たちが目指すのは、人を雑音から切り離すことではなく、人と音と空間を自然に共鳴させること。雑音が減ると耳が開き、人は互いに気配を感じ始めます。そこから共有が生まれ、幸福な時間が始まります。</span></p></div>
-  <ul>
-    <li data-fade><h3><span class="en">People first</span><span class="ja">まず、人から</span></h3><p class="lead"><span class="en">We start with how people sit, move and listen. Then we shape the sound to fit.</span><span class="ja">人がどう座り、動き、耳を傾けるか。そこから音の形を決めていきます。</span></p></li>
-    <li data-fade><h3><span class="en">Made to change</span><span class="ja">変化とともに</span></h3><p class="lead"><span class="en">Life never stands still. What we make can move, adapt and grow with you.</span><span class="ja">暮らしは、いつも動いています。私たちのつくるものも、あなたと一緒に動き、変わり、育ちます。</span></p></li>
-    <li data-fade><h3><span class="en">In harmony</span><span class="ja">響きあうこと</span></h3><p class="lead"><span class="en">People, spaces and objects that resonate with each other. That is what we are working towards.</span><span class="ja">人と、空間と、ものが響きあうこと。それが、私たちの目指すところです。</span></p></li>
-  </ul>
 </section>'''
 HS='''<script src="/assets/dots.js?v=1"></script><script src="/assets/home.js?v=2"></script><script src="/assets/dot-scenes.js?v=1"></script>
 '''
