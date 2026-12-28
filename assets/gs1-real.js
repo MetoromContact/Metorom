@@ -151,7 +151,7 @@ window.GS1Real = (() => {
   void main(){ vec3 c = texture(a, u).rgb * 4.0; for (int i = 0; i < 4; i++) { vec2 d = i == 0 ? vec2(1,0) : i == 1 ? vec2(-1,0) : i == 2 ? vec2(0,1) : vec2(0,-1); c += texture(a, u + d * px).rgb * 2.0; }
     for (int i = 0; i < 4; i++) { vec2 d = vec2(i < 2 ? 1.0 : -1.0, i % 2 == 0 ? 1.0 : -1.0); c += texture(a, u + d * px).rgb; } o = vec4(c / 16.0 * k, 1.0); }`;
   const FS_P = `#version 300 es
-  precision highp float; precision highp sampler2D; in vec2 u; uniform sampler2D a, dp, vol, blo; uniform mat4 inv, was; uniform float blur, paper; uniform vec2 px, sc, foot; uniform vec3 bg; out vec4 o;
+  precision highp float; precision highp sampler2D; in vec2 u; uniform sampler2D a, dp, vol, blo; uniform mat4 inv, was; uniform float blur, paper; uniform vec2 px, sc; out vec4 o;
   vec4 pic(vec2 q){ return texture(a, clamp(q * sc, px * 0.5, sc - px * 0.5)); }
   float haze(){ vec2 e = 1.2 / vec2(textureSize(vol, 0)); return texture(vol, u).r * 0.25 + 0.125 * (texture(vol, u + vec2(e.x, 0.0)).r + texture(vol, u - vec2(e.x, 0.0)).r + texture(vol, u + vec2(0.0, e.y)).r + texture(vol, u - vec2(0.0, e.y)).r)
     + 0.0625 * (texture(vol, u + e).r + texture(vol, u - e).r + texture(vol, u + vec2(e.x, -e.y)).r + texture(vol, u + vec2(-e.x, e.y)).r); }
@@ -161,7 +161,7 @@ window.GS1Real = (() => {
       if (l > 0.7) { float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5; vec4 m = vec4(0.0); for (int i = 0; i < 8; i++) m += pic(u + v * ((float(i) + 0.5 + j) / 8.0 - 0.5)); c = m / 8.0; } }
     float on = min(1.0, c.a * 2.0), al = max(paper, on), s = haze() * paper * mix(1.0, 0.16, on); vec3 r = c.rgb;
     r += s * vec3(1.0, 0.985, 0.95) * (1.0 - r) * 0.95;
-    vec3 b = texture(blo, u).rgb; b = 1.0 - exp(-b * 0.8); r += b * (1.0 - r); al = max(al, max(b.r, b.g) * step(paper, 0.99)); r = mix(bg, r, smoothstep(foot.x, foot.y, u.y)); o = vec4(r * al, al); }`; // foot: on phones the picture fades into the page under it
+    vec3 b = texture(blo, u).rgb; b = 1.0 - exp(-b * 0.8); r += b * (1.0 - r); al = max(al, max(b.r, b.g) * step(paper, 0.99)); o = vec4(r * al, al); }`;
   const FS_C = `#version 300 es
   precision highp float; uniform sampler2D a; uniform vec2 sc; in vec2 u; out vec4 o; void main(){ o = texture(a, min(u * sc, sc - 0.5 / vec2(textureSize(a, 0)))); }`;
 
@@ -292,7 +292,7 @@ window.GS1Real = (() => {
       gl.useProgram(G.up.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       for (let k = BL - 1; k > 0; k--) { const a = T["b" + k], to = T["b" + (k - 1)]; bind(G.up, "a", 0, a.t); gl.uniform2f(G.up.u.px, 1 / a.w, 1 / a.h); gl.uniform1f(G.up.u.k, 0.9); full(G.up, to.f, to.w, to.h); } gl.disable(gl.BLEND);
       const Q = G.post; gl.useProgram(Q.p); bind(Q, "a", 0, T.one.t); bind(Q, "dp", 1, T.depth.t); bind(Q, "vol", 2, T.air.t); bind(Q, "blo", 3, T.b0.t); gl.uniformMatrix4fv(Q.u.inv, false, inv); gl.uniform1f(Q.u.paper, paper); gl.uniform2f(Q.u.px, 1 / W, 1 / H); gl.uniform2f(Q.u.sc, sx, sy);
-      gl.uniform1f(Q.u.blur, lite ? 0 : blur); gl.uniform2f(Q.u.foot, s.foot ? s.foot[0] : -2, s.foot ? s.foot[1] : -1); gl.uniform3fv(Q.u.bg, s.bg); gl.uniformMatrix4fv(Q.u.was, false, before || s.vp); if (s.now) full(Q, null, W, H); else { full(Q, T.out.f, w, h); outX = sx; outY = sy; }
+      gl.uniform1f(Q.u.blur, lite ? 0 : blur); gl.uniformMatrix4fv(Q.u.was, false, before || s.vp); if (s.now) full(Q, null, W, H); else { full(Q, T.out.f, w, h); outX = sx; outY = sy; }
     }
     /* s: { vp, eye, bg, lift (0 together … 1 lifted apart), off: { part: [x,y,z] }, legs (0 … 1: legs in blue, the rest pale), blur (0 none … 1 the whole way since the last picture), q (size while moving, 0.5 … 1),
        mid (where the backdrop is brightest), when (clock for the dust) } */

@@ -1,4 +1,4 @@
-/* Product page: the waiting list and, next to it, the purchase request (no payment, only a message). Sends the email to Web3Forms (the same inbox as the footer newsletter),
+/* Product page: the waiting list and, under it, the purchase request (no payment, only a message). Sends the email to Web3Forms (the same inbox as the footer newsletter),
    with its own subject, and shows the result under the form. The section itself is rendered by the product page. */
 (() => {
   "use strict";
@@ -25,6 +25,8 @@
     new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { io.disconnect(); showCount(n); } }).observe(countBox);
   }).catch(() => {});
   document.addEventListener("click", (ev) => { // quantity: 1 to 20
+    const op = ev.target.closest && ev.target.closest(".sc-buy__open");
+    if (op) { const p = document.getElementById("buy"), on = p.hidden; p.hidden = !on; op.setAttribute("aria-expanded", on); if (on) document.getElementById("buy-name").focus({ preventScroll: true }); return; }
     const b = ev.target.closest && ev.target.closest(".sc-buy__qty button"); if (!b) return;
     const o = b.parentElement.querySelector("output"); o.textContent = Math.max(1, Math.min(20, +o.textContent + +b.dataset.step));
   });
@@ -32,7 +34,7 @@
     const form = ev.target;
     if (!form.classList || !(form.classList.contains("sc-waitlist__form") || form.classList.contains("sc-buy__form"))) return;
     ev.preventDefault();
-    const buy = form.dataset.kind === "buy", box = form.closest("section"), msg = box && box.querySelector(".sc-waitlist__msg"), btn = form.querySelector("[type=submit]");
+    const buy = form.dataset.kind === "buy", box = buy ? form.closest(".sc-buy") : form.closest("section"), msg = box && box.querySelector(".sc-waitlist__msg"), btn = form.querySelector("[type=submit]");
     const name = buy ? form.elements.name.value.trim() : "", qty = buy ? +form.querySelector("output").textContent : 0;
     const email = (form.email.value || "").trim();
     const say = (k, state) => { if (msg) { msg.textContent = txt(k); msg.dataset.state = state; } };
