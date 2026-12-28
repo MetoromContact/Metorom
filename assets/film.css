@@ -25,8 +25,8 @@
 /* line film: the words sit straight on the paper, with no glow or box behind them */
 .mf--lines .mf__title,.mf--lines .mf__body,.mf--lines.is-dark .mf__title,.mf--lines.is-dark .mf__body{text-shadow:none!important}
 .mf--nogl .mf__stage{background:#f4f3ef url(/assets/lineup/gs1.webp?v=2) center/min(80vw,900px) no-repeat}
-/* phones: the drawing fades into the paper above the words, so text never sits on dense lines */
-.mf--lines.is-portrait .mf__copy::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(244,243,239,0) 58%,#f4f3ef 76%)}
+/* phones: the picture runs to the bottom of the screen; the camera keeps the speaker above the words */
+.mf.is-portrait .mf__part--high{bottom:auto;top:clamp(100px,14svh,124px)}
 
 /* the GROUND SOUND wordmark behind the opening screen: ink on the paper, faint, leaving with the intro */
 .mf__mark{position:absolute;right:3%;bottom:4%;width:clamp(140px,15vw,260px);height:auto;aspect-ratio:308.1/146;pointer-events:none;mix-blend-mode:multiply;opacity:calc(.22 * var(--mark,1));transition:opacity .2s linear}

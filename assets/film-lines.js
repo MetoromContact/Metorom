@@ -61,7 +61,7 @@
   const fade = root.querySelector(".mf__fade");
   const els = PARTS.map((p, i) => {
     const d = document.createElement("div");
-    d.className = `mf__part mf__part--${p.kind || "detail"} mf__part--${p.side || "l"}`;
+    d.className = `mf__part mf__part--${p.kind || "detail"} mf__part--${p.side || "l"}${i === 9 ? " mf__part--high" : ""}`; // high: on phones this title stands at the top, over the blank part of the plate
     d.dataset.i = i;
     copyBox.appendChild(d);
     return d;
@@ -134,8 +134,8 @@
     back2: { tg: [-4.9, 0.4, -9.2], yaw: PI + 0.28, pitch: 0.1, dist: 27, sx: -0.34, sy: 0 },
     room: { tg: [30, 16, -4], yaw: 0.95, pitch: 0.36, dist: 196, sx: 0.3, sy: -0.1 },
     room2: { tg: [30, 16, -4], yaw: 0.78, pitch: 0.32, dist: 184, sx: 0.32, sy: -0.1 },
-    profile: { tg: SCREEN, yaw: PI - 0.12, pitch: 0.05, dist: 5.6, sx: -0.34, sy: 0 },
-    profile2: { tg: SCREEN, yaw: PI - 0.03, pitch: 0.03, dist: 5.1, sx: -0.34, sy: 0 },
+    profile: { tg: SCREEN, yaw: PI - 0.12, pitch: 0.05, dist: 5.6, sx: -0.34, sy: 0, ph: { sx: -0.36, sy: -0.06 } },
+    profile2: { tg: SCREEN, yaw: PI - 0.03, pitch: 0.03, dist: 5.1, sx: -0.34, sy: 0, ph: { sx: -0.36, sy: -0.06 } },
   };
   const KEYS = [[0, "intro0"], [9.0, "intro1"], [10.6, "bass"], [11.7, "bass"], [13.1, "pods"], [14.7, "pods"],
     [16.7, "horn"], [19.2, "horn"], [21.8, "legs"], [28.6, "legs2"], [31.0, "level"], [37.8, "level2"], [39.6, "together"], [42.2, "together2"],
@@ -143,11 +143,21 @@
     [51.3, "profile"], [53.2, "profile"], [55.6, "profile2"], [58.4, "room"], [END, "room2"]];
   // phones: the camera steps back until the picture fills the width above the words. `ph` gives a scene its own
   // framing there: `span` is how much width (in model units, at the subject) must fit, whatever the phone's shape.
-  const PHONE = {};
+  const PHONE = {}, FIT = { pods: 1, horn: 1, back: 1, back2: 1 };
   const phoneShot = (n, ar) => {
     const key = n + ar.toFixed(3); if (PHONE[key]) return PHONE[key];
     const s = SHOT[n], p = s.ph || {}, far = s.dist * Math.min(2.1, Math.max(1, 0.92 / ar));
-    return (PHONE[key] = { ...s, ...p, dist: p.span ? Math.max(far, p.span / (2 * Math.tan(0.3) * ar)) : far, sx: 0, sy: 0.26 });
+    const o = { ...s, dist: p.span ? Math.max(far, p.span / (2 * Math.tan(0.3) * ar)) : far, sx: 0, sy: 0.26, ...p };
+    if (n in FIT) { // close-ups: step back until the speaker fits between the menu and the title, and set its foot just above the title
+      for (let k = 0; k < 40; k++) {
+        const { sin, cos } = Math, e = [cos(o.pitch) * cos(o.yaw), sin(o.pitch), cos(o.pitch) * sin(o.yaw)], rt = [e[2], 0, -e[0]], rl = Math.hypot(rt[0], rt[2]), f_ = 1 / Math.tan(0.3); let lo = 9, hi = -9;
+        const see = (x, y, z) => { const d = [x - o.tg[0], y - o.tg[1], z - o.tg[2]], w = o.dist - (d[0] * e[0] + d[1] * e[1] + d[2] * e[2]), X = f_ / ar * (d[0] * rt[0] + d[2] * rt[2]) / rl / w; if (w < 1 || Math.abs(X) > 1.02) return;
+          const Y = f_ * (d[1] * cos(o.pitch) - (d[0] * cos(o.yaw) + d[2] * sin(o.yaw)) * sin(o.pitch)) / w; lo = Math.min(lo, Y); hi = Math.max(hi, Y); };
+        for (let q = 0; q <= 24; q++) { const z = -12 + q; for (const x of [-4.8, 5.5]) { see(x, -6, z); see(x, 6, z); if (Math.abs(z) > 6) see(x, 9.2 + Math.sqrt(Math.max(0, 8.2 - (Math.abs(z) - 9.17) ** 2)), z); else see(x, 12, z); } if (q < 11) for (const z2 of [-12, 12]) see(-4.8 + q, -6, z2); }
+        o.sy = -0.47 - lo; if (hi + o.sy < 0.70) break; o.dist *= 1.05;
+      }
+    }
+    return (PHONE[key] = o);
   };
   function shotAt(t, ar) {
     let i = 0;
@@ -607,7 +617,7 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
     for (const id in OFF) off[id] = OFF[id].map((v) => v * ex);
     const c = Math.cos(a), s_ = Math.sin(a), ex_ = cam.eye[0] - x, ez = cam.eye[2] - z; // turn the eye back into the speaker's frame
     return R[how]({ vp: M().mul(view(cam), M().place(x, 0, z, a)), eye: [c * ex_ - s_ * ez, cam.eye[1], s_ * ex_ + c * ez], bg: BG, lift: ex, off, legs: LEGS(t),
-      blur, q: qr, foot: W / H < 1.2 ? [0.24, 0.42] : null, mid: [0.5 + cam.shift[0] / 2, 0.54 + cam.shift[1] / 2], when: t * 1.7 });
+      blur, q: qr, mid: [0.5 + cam.shift[0] / 2, 0.54 + cam.shift[1] / 2], when: t * 1.7 });
   }
   function trackAt(t, i) {
     const cam = shotAt(t, W / H), vp = view(cam), ids = subject(i) || Object.keys(BOUND);
@@ -635,7 +645,7 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
   let sized = null;
   function resize(force) {
     const r = stage.getBoundingClientRect();
-    const w1 = Math.round(r.width), h1 = Math.round(r.height), d1 = Math.min(PHONE_ ? 1.6 : 2, window.devicePixelRatio || 1);
+    const w1 = Math.round(r.width), h1 = Math.round(r.height), d1 = Math.min(2, window.devicePixelRatio || 1);
     if (force !== true && w1 === W && h1 === H && d1 === DPR && ready === sized) return;
     W = w1; H = h1; DPR = d1; sized = ready;
     box = { dx: 0, dy: 0, dw: W, dh: H };
