@@ -464,7 +464,7 @@
       {
        "id": "wl.done",
        "label": "Message after joining",
-       "en": "You're in line. When Ground Sound I is ready to play, you'll hear it from us first.",
+       "en": "You’re in line. When Ground Sound I is ready to play, you’ll hear it from us first.",
        "ja": "受付完了。地音Ⅰが鳴らせる日が来たら、まずあなたにお知らせします。",
        "multiline": true,
        "pv": {
@@ -475,8 +475,8 @@
       {
        "id": "wl.invalid",
        "label": "Email not valid",
-       "en": "Please enter a valid email address.",
-       "ja": "正しいメールアドレスを入力してください。",
+       "en": "Not sent yet. Please enter a valid email address.",
+       "ja": "まだ送信されていません。正しいメールアドレスを入力してください。",
        "pv": {
         "wl": "invalid"
        },
@@ -485,8 +485,8 @@
       {
        "id": "wl.error",
        "label": "Sending failed",
-       "en": "That didn't go through. Please try again in a moment.",
-       "ja": "送信できませんでした。少し時間をおいて、もう一度お試しください。",
+       "en": "Not sent yet. Please try again in a moment.",
+       "ja": "まだ送信されていません。少し時間をおいて、もう一度お試しください。",
        "multiline": true,
        "pv": {
         "wl": "error"
@@ -558,7 +558,7 @@
        "id": "buy.done",
        "label": "Message after sending",
        "label_ja": "送信後のメッセージ",
-       "en": "Thank you. We'll write to you soon with the price and delivery.",
+       "en": "Thank you. We’ll write to you soon with the price and delivery.",
        "ja": "ありがとうございます。価格とお届けについて、近日中にメールでご連絡します。",
        "pv": {
         "wl": "buyDone"
@@ -1085,7 +1085,7 @@
       {
        "id": "foot.nlDone",
        "label": "Newsletter — thank-you message",
-       "en": "You're in. Our next letter is yours.",
+       "en": "You’re in. Our next letter is yours.",
        "ja": "登録完了。次の便りを、お届けします。",
        "pv": {
         "foot": "nlDone"
@@ -1095,8 +1095,8 @@
       {
        "id": "foot.nlInvalid",
        "label": "Newsletter — email not valid",
-       "en": "Please enter a valid email address.",
-       "ja": "正しいメールアドレスを入力してください。",
+       "en": "Not sent yet. Please enter a valid email address.",
+       "ja": "まだ送信されていません。正しいメールアドレスを入力してください。",
        "pv": {
         "foot": "nlInvalid"
        },
@@ -1105,8 +1105,8 @@
       {
        "id": "foot.nlError",
        "label": "Newsletter — sending failed",
-       "en": "Something went wrong. Please try again, or write to contact@metorom.com.",
-       "ja": "送信できませんでした。もう一度お試しいただくか、contact@metorom.com までご連絡ください。",
+       "en": "Not sent yet. Please try again, or write to contact@metorom.com.",
+       "ja": "まだ送信されていません。もう一度お試しいただくか、contact@metorom.com までご連絡ください。",
        "multiline": true,
        "pv": {
         "foot": "nlError"

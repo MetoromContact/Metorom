@@ -81,7 +81,7 @@ window.GS1Lines = (() => {
     if (mode == 2) { // cast shadow on the floor: grey marker with diagonal hatching
       float h = smoothstep(0.42, 0.5, fract((fc.x + fc.y) * 0.09)) * (1.0 - smoothstep(0.5, 0.58, fract((fc.x + fc.y) * 0.09)));
       float st = noise(vec3(fc.x * 0.05, fc.y * 0.004, 3.0));
-      o = vec4(mix(col.rgb, vec3(0.42, 0.43, 0.47), wash.a * (0.38 + 0.12 * st + 0.35 * h)), 1.0); return;
+      o = vec4(mix(col.rgb, vec3(0.40, 0.42, 0.55), wash.a * (0.38 + 0.12 * st + 0.35 * h)), 1.0); return;
     }
     vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
     if (dot(n, eye - vW) < 0.0) n = -n;

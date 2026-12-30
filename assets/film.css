@@ -1,6 +1,6 @@
 /* Ground Sound I — scroll-driven film (product page). The picture fills the window and its
    edge colour carries into the page, so the render reads as part of the page, not a box. */
-.mf{position:relative;background:var(--mf-bot,#f2f2f2);font-family:Manrope,"Helvetica Neue",Arial,sans-serif;color:#101d8f}
+.mf{position:relative;background:var(--mf-bot,#f2f2f2);color:var(--ink)}
 .mf__stage{position:sticky;top:0;height:100svh;overflow:hidden;contain:layout paint;background:linear-gradient(var(--mf-top,#f2f2f2) var(--mf-split,50%),var(--mf-bot,#f2f2f2) var(--mf-split,50%))}
 /* the canvas is the frame's own size; film.js sets its on-screen size and position, and the compositor scales it */
 .mf__canvas{position:absolute;left:0;top:0;display:block;transform-origin:0 0;will-change:transform}
@@ -12,19 +12,19 @@
 .mf__part--detail .mf__title{font-size:clamp(1.8rem,3.1vw,3.6rem)}
 .mf__part--intro{width:min(330px,22vw)}
 .mf__part--intro .mf__title{font-size:clamp(2.2rem,4.2vw,4.8rem);line-height:1.02}
-.mf__part--scene{top:clamp(104px,16vh,170px);left:clamp(24px,5vw,80px);width:auto;max-width:80vw}
+.mf__part--scene{top:clamp(104px,16svh,170px);left:var(--gut);width:auto;max-width:80vw}
 .mf__part--scene .mf__title{font-size:clamp(2.1rem,4.2vw,4.5rem);line-height:1.02}
 .mf.is-dark{color:#fff}
 .mf.is-dark .mf__title,.mf.is-dark .mf__body{text-shadow:0 0 16px var(--mf-top),0 0 34px var(--mf-top)}
 .mf__fade{position:absolute;inset:0;background:var(--mf-end,#fff);opacity:0;pointer-events:none}
 /* Phones and tall windows: the picture sits in the upper half, the words below it. */
-.mf.is-portrait .mf__part{left:22px;right:22px;top:auto;width:auto;bottom:clamp(56px,10svh,96px);transform:none!important}
+.mf.is-portrait .mf__part{left:var(--gut);right:var(--gut);top:auto;width:auto;bottom:clamp(56px,10svh,96px);transform:none!important}
 .mf.is-portrait .mf__title{font-size:clamp(1.6rem,7.4vw,2.6rem)}
 .mf.is-portrait .mf__part--intro .mf__title,.mf.is-portrait .mf__part--scene .mf__title{font-size:clamp(1.9rem,8.2vw,3.2rem)}
 .mf.is-portrait .mf__part--detail .mf__title,.mf.is-portrait .mf__part--detail .mf__body,.mf.is-portrait .mf__part--intro .mf__title,.mf.is-portrait .mf__part--intro .mf__body{text-shadow:none}
 /* line film: the words sit straight on the paper, with no glow or box behind them */
 .mf--lines .mf__title,.mf--lines .mf__body,.mf--lines.is-dark .mf__title,.mf--lines.is-dark .mf__body{text-shadow:none!important}
-.mf--nogl .mf__stage{background:#f4f3ef url(/assets/lineup/gs1.webp?v=3) center/min(80vw,900px) no-repeat}
+.mf--nogl .mf__stage{background:#f4f5fb url(/assets/lineup/gs1.webp?v=3) center/min(80vw,900px) no-repeat}
 /* phones: the picture runs to the bottom of the screen; the camera keeps the speaker above the words */
 .mf.is-portrait .mf__part--high{bottom:auto;top:clamp(100px,14svh,124px)}
 
@@ -39,4 +39,4 @@
 html:not([lang="en"]) .mf__title{line-height:1.18;letter-spacing:-.01em}
 .mf__part--scene:last-child .mf__title{font-size:clamp(1.8rem,3.3vw,3.7rem)}
 /* phones: blurring the moving picture behind the menu bar costs more than the picture itself; a nearly solid bar looks the same */
-@media (pointer:coarse){body:has(#metorom-film) .sc-nav-shell{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(251,251,248,.95)!important}}
+@media (pointer:coarse){body:has(#metorom-film) .sc-nav-shell{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(250,250,254,.95)!important}}

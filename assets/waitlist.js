@@ -4,10 +4,10 @@
   "use strict";
   const KEY = "31d04c29-1092-476e-b757-a9bc68aeb89e";
   const COPY = {
-    en: { sending: "Joining…", done: "You're in line. When Ground Sound I is ready to play, you'll hear it from us first.", invalid: "Please enter a valid email address.", error: "That didn't go through. Please try again in a moment.",
-      buySending: "Sending…", buyDone: "Thank you. We'll write to you soon with the price and delivery.", buyName: "Please enter your name." },
-    ja: { sending: "送信中…", done: "受付完了。地音Ⅰが鳴らせる日が来たら、まずあなたにお知らせします。", invalid: "正しいメールアドレスを入力してください。", error: "送信できませんでした。少し時間をおいて、もう一度お試しください。",
-      buySending: "送信中…", buyDone: "ありがとうございます。価格とお届けについて、近日中にメールでご連絡します。", buyName: "お名前を入力してください。" },
+    en: { sending: "Joining…", done: "You’re in line. When Ground Sound I is ready to play, you’ll hear it from us first.", invalid: "Not sent yet. Please enter a valid email address.", error: "Not sent yet. Please try again in a moment.",
+      buySending: "Sending…", buyDone: "Thank you. We’ll write to you soon with the price and delivery.", buyName: "Not sent yet. Please enter your name." },
+    ja: { sending: "送信中…", done: "受付完了。地音Ⅰが鳴らせる日が来たら、まずあなたにお知らせします。", invalid: "まだ送信されていません。正しいメールアドレスを入力してください。", error: "まだ送信されていません。少し時間をおいて、もう一度お試しください。",
+      buySending: "送信中…", buyDone: "ありがとうございます。価格とお届けについて、近日中にメールでご連絡します。", buyName: "まだ送信されていません。お名前を入力してください。" },
   };
   const lang = () => ((document.documentElement.lang || "").toLowerCase().startsWith("ja") ? "ja" : "en");
   const txt = (k) => { const pv = window.MTTextPreview && window.MTTextPreview.waitlist && window.MTTextPreview.waitlist(lang()); return (pv && pv[k] != null ? pv[k] : COPY[lang()][k]); };
