@@ -13,3 +13,5 @@ Nothing here is served on the site. Paths inside the scripts point to `/tmp/...`
   `shot.py <name> <w> <h> <dpr> <chapter>:<0-1> …` photographs film chapters, `perf.py` compares the renderer's speed with an older one.
   `ed.py` edits every text in the editor and checks that it shows on the real page.
 - `preview/`: `build.py` makes the offline version that opens by double click, `t.py` clicks through it.
+
+- Design system: `assets/tokens.css` on the site. `tests/audit.py` measures text sizes, colours, wrapped buttons and sideways scroll on every page; `tests/focus.py` tabs through every page and checks the focus ring; `tests/share.py` makes the share previews in `assets/share/`; `tests/forms.py` sends every form against a stand-in; `tests/craft.py` is the one-time change of Dec 30 (do not run it again).
