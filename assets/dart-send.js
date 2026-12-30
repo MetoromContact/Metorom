@@ -79,12 +79,12 @@
 
   const css = `
   .dt-over{position:absolute;z-index:50;pointer-events:none;--blue:#101d8f}
-  .dt-face{position:absolute;top:0;bottom:0;left:0;right:0;background:var(--blue);border-radius:6px;color:#fff;display:grid;place-items:center;font:500 14px/1 Manrope,sans-serif;white-space:nowrap;overflow:hidden;transition:left ${SHRINK}ms cubic-bezier(.4,0,.2,1),right ${SHRINK}ms cubic-bezier(.4,0,.2,1),border-radius ${SHRINK}ms}
+  .dt-face{position:absolute;top:0;bottom:0;left:0;right:0;background:var(--blue);border-radius:999px;color:#fff;display:grid;place-items:center;font:600 16px/1 Inter,sans-serif;white-space:nowrap;overflow:hidden;transition:left ${SHRINK}ms cubic-bezier(.4,0,.2,1),right ${SHRINK}ms cubic-bezier(.4,0,.2,1),border-radius ${SHRINK}ms}
   .dt-face span{transition:opacity ${SHRINK * 0.6}ms linear}
   .dt-air{position:absolute;overflow:visible;opacity:0}
   .dt-facet{--l:.7;fill:color-mix(in oklab,#4d5ad8 calc(var(--l) * 100%),#0a135e);stroke:color-mix(in oklab,#4d5ad8 calc(var(--l) * 100%),#0a135e);stroke-linejoin:round;paint-order:stroke fill}
   .dt-wake path{fill:none;stroke:rgba(16,29,143,.45);stroke-width:.023;stroke-linecap:round}
-  .dt-verdict{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--blue);font:600 15px/1 Manrope,sans-serif;opacity:0}
+  .dt-verdict{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--blue);font:600 16px/1 Inter,sans-serif;opacity:0}
   .dt-verdict svg{width:16px;height:16px;overflow:visible}
   .dt-verdict path{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100}`;
 

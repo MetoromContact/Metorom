@@ -108,7 +108,7 @@
   // two looks: a product-design marker sketch (default) and watercolour (/product/?look=watercolour)
   const LOOK = /wash|watercolou?r/.test(location.search) ? "wash" : "marker";
   const MK = LOOK === "marker";
-  const BG = [0.957, 0.953, 0.937]; // #f4f3ef
+  const BG = [0.957, 0.961, 0.984]; // --paper, #f4f5fb
   const BLUE = [0.16, 0.2, 0.6], DARK = [0.2, 0.21, 0.25], METAL = [0.6, 0.62, 0.67], SKIN = [0.66, 0.68, 0.76];
   const MCOL = { housing: BLUE, podL: BLUE, podR: BLUE, horn: BLUE, hornCover: BLUE,
     lab12: DARK, midL: DARK, midR: DARK, plate: METAL, hornDriver: METAL, hornStand: METAL, standL: METAL, standR: METAL,
@@ -717,7 +717,7 @@ for (const it of KIT.furn) items.push({ mesh: it.mesh, m: null, col: [INK[0], IN
         return;
       }
       if (!g.mid) layoutPart(i);
-      const m = Math.max(24, W * 0.05);
+      const m = Math.max(24, W * 0.037); // the page's left edge, --gut
       const X = (n) => box.dx + n * box.dw, Y = (n) => box.dy + n * box.dh;
       const pl = PLACE[i], mid = g.mid;
       if (g.ew < 0) {

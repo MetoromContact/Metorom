@@ -1,0 +1,25 @@
+/* contact: the same grid as the rest of the site, heading on the left, form on the right; no frame, no corner marks */
+body{margin:0}
+.sc-talk{display:block!important;min-height:100svh;padding:clamp(128px,18svh,188px) var(--gut) clamp(72px,8vw,128px)!important;color:var(--ink)}
+.sc-talk>div{max-width:none!important;margin:0!important}
+.sc-talk>div>div{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:24px;border:0!important;box-shadow:none!important;background:none!important}
+.sc-talk>div>div>svg{display:none}
+.sc-talk>div>div>div:nth-of-type(1){grid-column:1/8!important}
+.sc-talk>div>div>div:nth-of-type(1)>div{padding:0!important}
+.sc-talk h1{margin:0;font-size:clamp(2.3rem,5.6vw,6rem)!important;letter-spacing:-.03em!important;line-height:1.02!important;text-wrap:balance}
+html:not([lang="en"]) .sc-talk h1{letter-spacing:-.01em!important;line-height:1.2!important}
+.sc-talk h1+p{margin:24px 0 0!important;max-width:26em!important;font-size:var(--text)!important;line-height:1.6!important;color:var(--mut)!important;text-wrap:pretty}
+.sc-talk>div>div>div:nth-of-type(2){grid-column:8/13!important;padding:0!important;border:0!important;background:none!important;align-items:flex-start!important}
+.sc-talk form{display:grid;gap:20px}.sc-talk form>*{margin:0!important}
+.sc-talk label{font-size:var(--text-s)!important;font-weight:600!important;line-height:1.4!important}
+.sc-talk :is(input:not(.sc-talk__trap),select){height:52px!important;padding:0 22px!important;border-radius:var(--pill)!important}
+.sc-talk textarea{padding:14px 22px!important;border-radius:var(--round)!important;line-height:1.5!important;resize:vertical}
+.sc-talk :is(input:not(.sc-talk__trap),select,textarea){font-size:16px!important;border:1px solid var(--field)!important;background-color:#fff!important;box-shadow:none!important;color:var(--ink)}
+.sc-talk .sc-talk__topic{background-position:right 20px center!important}
+.sc-talk form button{height:56px!important;border-radius:var(--pill)!important;font-size:16px!important;font-weight:600!important;box-shadow:none!important;cursor:pointer}
+@media (hover:hover){.sc-talk form button:hover{background:var(--deep)!important}}
+.sc-talk__status{font-size:var(--text-s)!important;line-height:1.5!important;color:var(--mut)!important}
+@media (max-width:899px){.sc-talk{padding-top:112px!important}.sc-talk>div>div{display:block!important}.sc-talk>div>div>div:nth-of-type(2){margin-top:36px}}
+.mt-shell .sc-nav-cta{background:var(--night)!important;color:#fff!important}
+@media (hover:hover){.mt-shell .sc-nav-cta:hover{background:var(--ink)!important}}
+.sc-skip{font-size:15px!important;background:var(--night)!important;border-radius:var(--pill)}

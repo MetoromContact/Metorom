@@ -1,0 +1,26 @@
+/* metorom design system. Every page loads this file first; colours, sizes, corners, shadows and the focus ring live only here.
+   One hue: every tint and shade below is the brand navy (hue 234) made lighter or darker. */
+:root{
+  --ink:#101d8f;          /* navy: headings, dots, buttons */
+  --deep:#1b2583;         /* full-width dark sections */
+  --night:#0d1135;        /* near-black: the Contact button */
+  --mut:#474e90;          /* running text on white or paper */
+  --on-ink:#cbcff6;       /* running text on navy */
+  --paper:#f4f5fb;        /* quiet sections */
+  --wash:#e8eaf7;         /* highlight behind a link you point at */
+  --line:#c5c9e7;         /* the few hairlines */
+  --field:#7d84bf;        /* edge of a form field */
+  --glass:rgba(250,250,254,.78);--glass-solid:rgba(250,250,254,.93);
+  --gut:max(3.7vw,24px);  /* the one left and right edge of every page */
+  --text-s:clamp(.9375rem,1vw,1rem);--text:clamp(1rem,1.2vw,1.2rem); /* nothing readable is smaller than 14px */
+  --pill:999px;--round:24px;
+  --shadow-s:0 0 0 1px rgba(16,29,143,.07),0 10px 28px rgba(16,29,143,.09);
+  --shadow:0 0 0 1px rgba(16,29,143,.08),0 16px 40px rgba(16,29,143,.14);
+  --ring:var(--ink)}
+html{hanging-punctuation:first last;overflow-x:clip}
+/* buttons keep their words on one line */
+button,[role=button],.go,.sc-nav-cta,.sc-mobile-menu__cta{white-space:nowrap}
+/* keyboard focus is always visible */
+html body :focus-visible{outline:2px solid var(--ring)!important;outline-offset:3px}
+.stand,.sc-waitlist,.shop__cell--link{--ring:#fff}
+code,kbd,samp,pre{font-variant-numeric:slashed-zero;font-feature-settings:"zero"}

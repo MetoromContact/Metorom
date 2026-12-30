@@ -35,16 +35,18 @@
   fetch("/assets/home/dots.bin?v=1").then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then((buf) => {
     const h = new Uint32Array(buf, 0, 4); let at = 16;
     const S = cvs.map((cv, i) => { const s = make(cv, new Uint8Array(buf, at, h[i] * 6), h[i]); at += h[i] * 6; return s; });
+    let cutBy = () => 1;
     function size() {
-      for (const s of S) { const w = s.cv.clientWidth, d = Math.min(3, window.devicePixelRatio || 1); if (!w || (w === s.w && d === s.dpr)) continue;
+      for (const s of S) { const w = s.cv.clientWidth, d = Math.min(3, window.devicePixelRatio || 1) * cutBy(); if (!w || (w === s.w && d === s.dpr)) continue;
         s.w = w; s.dpr = d; s.cv.width = s.cv.height = Math.round(w * d);
         s.count = Math.round(s.n * Math.min(1, 0.55 + w / 800)); s.size = Math.max(1 / d, Math.min(2, 0.42 + w / 460)); s.draw(performance.now() / 1000); } // small dots get fewer, finer points
     }
     size(); new ResizeObserver(size).observe(cvs[0]);
     for (const cv of cvs) cv.classList.add("is-up");
-    let raf = 0, last = 0, seen = true;
+    let raf = 0, last = 0, seen = true, slow = 0, cut = 1; // cut: a device that falls under 24 pictures a second draws fewer pixels
     const run = () => { if (!raf && seen && !document.hidden && !still.matches && S[0].moves) raf = requestAnimationFrame(tick); };
-    function tick(now) { raf = 0; const dt = Math.min(60, now - last); last = now;
+    function tick(now) { raf = 0; const gap = now - last, dt = Math.min(60, gap); last = now;
+      if (gap < 250) { slow = gap > 38 ? slow + 1 : Math.max(0, slow - 0.25); if (slow > 10 && cut > 0.4) { cut *= 0.75; slow = 0; cutBy = () => cut; size(); } }
       for (const s of S) { s.amp += ((s.cv.closest(".dot").classList.contains("is-on") ? 0.75 : 0.32) * Math.min(1.2, s.w / 420) - s.amp) * (1 - Math.exp(-dt / 350)); s.draw(now / 1000); } run(); }
     new IntersectionObserver((e) => { seen = e[0].isIntersecting; run(); }).observe(cvs[0].closest(".dots"));
     document.addEventListener("visibilitychange", run); still.addEventListener("change", () => { S.forEach((s) => s.draw(0)); run(); }); run();
